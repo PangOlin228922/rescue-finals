@@ -1153,7 +1153,7 @@
   // =========================================================
   function startNetLevel(levelNum) {
     if (levelNum > state.unlockedLevel) {
-      showNetMapToast(`🔒 第 ${levelNum} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
+      showNetMapToast(`第 ${levelNum} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
       return;
     }
     state.view = 'play';
@@ -1211,7 +1211,7 @@
       const st = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
       state.gradeResult = {
         passed: true, type: 'success',
-        message: `🎉 恭喜通過第 ${p.level} 關（${st}）！${p.kind === 'osi' ? 'OSI 階層、設備對應與對等通訊完全正確' : '網路設備與拓樸連線 100% 正確'}，${newlyUnlocked ? `已解鎖第 ${p.level + 1} 關！` : '可挑戰下一關或重玩衝三星！'}`
+        message: `恭喜通過第 ${p.level} 關（${st}）！${p.kind === 'osi' ? 'OSI 階層、設備對應與對等通訊完全正確' : '網路設備與拓樸連線 100% 正確'}，${newlyUnlocked ? `已解鎖第 ${p.level + 1} 關！` : '可挑戰下一關或重玩衝三星！'}`
       };
       renderAll();
       return;
@@ -1249,20 +1249,20 @@
     let msg = '';
     if (p.kind === 'topo') {
       const check = validateTopoRule(state.challengeTopo, p.rule);
-      if (check.passed) msg = '💡 看起來已經完成囉，請按「✓ 送出答案檢查」！';
-      else if (profile.hintStyle === 'fuzzy') msg = `💡 模糊提示：請確認本題關鍵設備數量與連接對象（${p.requirements[0]}）。`;
-      else msg = `💡 下一步提示：${check.msg}`;
+      if (check.passed) msg = '看起來已經完成囉，請按「✓ 送出答案檢查」！';
+      else if (profile.hintStyle === 'fuzzy') msg = `模糊提示：請確認本題關鍵設備數量與連接對象（${p.requirements[0]}）。`;
+      else msg = `下一步提示：${check.msg}`;
     } else {
       const osi = state.challengeOsi, cfg = p.osiConfig;
       const missingL = cfg.missingLayers.find(ln => osi.layers[ln] !== ln);
       if (missingL) {
         const layerObj = OSI_LAYERS.find(l => l.num === missingL);
         msg = profile.hintStyle === 'fuzzy'
-          ? `💡 模糊提示：檢查看看第 ${missingL} 層（口訣由下往上：實、資、網、傳、會、表、應）。`
-          : `💡 下一步提示：第 ${missingL} 層應放入「${layerObj.name}」（${layerObj.role}）。`;
+          ? `模糊提示：檢查看看第 ${missingL} 層（口訣由下往上：實、資、網、傳、會、表、應）。`
+          : `下一步提示：第 ${missingL} 層應放入「${layerObj.name}」（${layerObj.role}）。`;
       } else {
         const check = validateOsiCanvas(osi, cfg);
-        msg = check.passed ? '💡 全部都放對了，快按「✓ 送出答案檢查」！' : `💡 提示：${check.brief}`;
+        msg = check.passed ? '全部都放對了，快按「✓ 送出答案檢查」！' : `提示：${check.brief}`;
       }
     }
     state.gradeResult = { passed: false, type: 'info', message: msg };
@@ -1359,11 +1359,11 @@
       } else if (node.type === 'router') {
         g.appendChild(svgCreate('text', { x, y: y, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '900', fill: d.stroke, 'pointer-events': 'none' }, '⇄ ROUTER'));
       } else if (node.type === 'gateway') {
-        g.appendChild(svgCreate('text', { x, y: y, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '900', fill: d.stroke, 'pointer-events': 'none' }, '⛩ GATEWAY'));
+        g.appendChild(svgCreate('text', { x, y: y, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '900', fill: d.stroke, 'pointer-events': 'none' }, 'GATEWAY'));
       } else if (node.type === 'bridge') {
         g.appendChild(svgCreate('text', { x, y: y, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '900', fill: d.stroke, 'pointer-events': 'none' }, '⫘ BRIDGE'));
       } else if (node.type === 'repeater') {
-        g.appendChild(svgCreate('text', { x, y: y, 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '900', fill: d.stroke, 'pointer-events': 'none' }, '⚡ REPEATER'));
+        g.appendChild(svgCreate('text', { x, y: y, 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '900', fill: d.stroke, 'pointer-events': 'none' }, 'REPEATER'));
       } else if (node.type === 'modem') {
         g.appendChild(svgCreate('text', { x, y: y, 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '900', fill: d.stroke, 'pointer-events': 'none' }, '∿ MODEM'));
       }
@@ -2077,7 +2077,7 @@
       wb.type = 'button';
       wb.id = 'btn-net-wire-tool';
       wb.className = `flow-dock-tool${state.wireToolActive ? ' active' : ''}`;
-      wb.innerHTML = `<span>🔌 ${state.wireToolActive ? '拉網路線中（點此關閉）' : '拉網路線工具'}</span>`;
+      wb.innerHTML = `<span>${state.wireToolActive ? '拉網路線中（點此關閉）' : '拉網路線工具'}</span>`;
       wb.addEventListener('click', () => { state.wireToolActive = !state.wireToolActive; renderAll(); });
       dock.appendChild(wb);
       return;
@@ -2120,7 +2120,7 @@
         const chip = document.createElement('div');
         chip.className = `flow-dock-item${used ? ' placed' : ''}`;
         chip.dataset.osiDevice = cid;
-        chip.innerHTML = `<span style="font-size:11px;">🔌</span><span>${card.label}</span>`;
+        chip.innerHTML = `<span>${card.label}</span>`;
         bindDockDrag(chip, { kind: 'osi_device', cardId: cid, label: card.label });
         dock.appendChild(chip);
       });
@@ -2137,7 +2137,7 @@
         const chip = document.createElement('div');
         chip.className = `flow-dock-item${used ? ' placed' : ''}`;
         chip.dataset.osiRole = rid;
-        chip.innerHTML = `<span style="font-size:11px;">📋</span><span>${card.label}</span>`;
+        chip.innerHTML = `<span>${card.label}</span>`;
         bindDockDrag(chip, { kind: 'osi_role', cardId: rid, label: card.label });
         dock.appendChild(chip);
       });
@@ -2152,7 +2152,7 @@
         const chip = document.createElement('div');
         chip.className = `flow-dock-item${used ? ' placed' : ''}`;
         chip.dataset.osiEnv = ev.id;
-        chip.innerHTML = `<span style="font-size:11px;">🗂️</span><span>${ev.label}</span>`;
+        chip.innerHTML = `<span>${ev.label}</span>`;
         bindDockDrag(chip, { kind: 'osi_env', cardId: ev.id, label: ev.label });
         dock.appendChild(chip);
       });
@@ -2191,7 +2191,7 @@
         tile.innerHTML = `<span class="tile-tag">${tagText}</span><span class="tile-lock">🔒</span><span style="font-size:12px;font-weight:700;">第 ${lv} 關</span>`;
         tile.addEventListener('click', () => {
           tile.classList.remove('shake', 'tile-shake'); void tile.offsetWidth; tile.classList.add('shake', 'tile-shake');
-          showNetMapToast(`🔒 第 ${lv} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
+          showNetMapToast(`第 ${lv} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
         });
       } else {
         tile.className = `level-tile ${isCleared ? 'cleared' : 'current'}`;
@@ -2255,7 +2255,7 @@
     else {
       btnHint.classList.remove('hidden');
       const rem = profile.maxHints === Infinity ? '∞' : Math.max(0, profile.maxHints - state.hintsUsed);
-      const pf = profile.hintStyle === 'fuzzy' ? '💡 模糊提示' : '💡 提示下一步';
+      const pf = profile.hintStyle === 'fuzzy' ? '模糊提示' : '提示下一步';
       btnHint.textContent = profile.maxHints === Infinity ? pf : `${pf}（剩 ${rem}）`;
       btnHint.disabled = passed || state.showSolution || (profile.maxHints !== Infinity && state.hintsUsed >= profile.maxHints);
     }
