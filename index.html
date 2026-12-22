@@ -1,0 +1,3689 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>搶救期末考｜計算機概論互動闖關平台</title>
+  <meta name="description" content="搶救期末考！涵蓋磁碟排程演算法（FCFS / SSCF / SCAN / C-SCAN / LOOK / C-LOOK）、程式流程控制流程圖與網路通訊（OSI 七層模型、四大拓樸與網路設備）的互動拖曳繪圖與無限闖關學習網站。" />
+  <meta property="og:title" content="搶救期末考｜計算機概論互動闖關平台" />
+  <meta property="og:description" content="磁碟排程、程式流程控制流程圖、OSI 七層模型與網路拓樸——用滑鼠拖曳繪圖＋無限闖關一次搶救計概期末考！" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #d9dde5;
+      --border-strong: #9aa3b2;
+      --text: #111827;
+      --text-muted: #525d6f;
+      --ink: #111111;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #93c5fd;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #86efac;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fcd34d;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fca5a5;
+      --star-gold: #f59e0b;
+      --star-empty: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 44px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 頂部標題與模式切換 */
+    .header-card {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mode-btn:hover { color: var(--text); }
+
+    .mode-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn.challenge-active {
+      background: linear-gradient(135deg, #1d4ed8, #4338ca);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    .algo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid #eceff4;
+    }
+
+    .algo-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .algo-btn:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .algo-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    /* =========================================================
+       憤怒鳥風格選關地圖介面
+       ========================================================= */
+    .map-card {
+      padding: 20px 22px 22px;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 34%, #f8fafc 100%);
+      border-color: #bfdbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .map-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .map-world-title h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-world-title p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .map-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .star-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #b45309;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .map-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    }
+
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes frontierGlow {
+      0%, 100% { box-shadow: 0 5px 0 #1e3a8a, 0 0 0 0 rgba(37, 99, 235, 0.35); }
+      50% { box-shadow: 0 5px 0 #1e3a8a, 0 0 0 6px rgba(37, 99, 235, 0); }
+    }
+
+    .level-tile {
+      position: relative;
+      appearance: none;
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 14px 10px 12px;
+      min-height: 106px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      font-family: inherit;
+      user-select: none;
+    }
+
+    /* 已通關關卡（暖陽金／天空藍厚實按鈕感） */
+    .level-tile.cleared {
+      background: linear-gradient(180deg, #ffffff 0%, #fef9c3 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 5px 0 #d97706, 0 8px 16px rgba(217, 119, 6, 0.14);
+      color: #78350f;
+    }
+
+    .level-tile.cleared:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 #d97706, 0 12px 20px rgba(217, 119, 6, 0.2);
+    }
+
+    .level-tile.cleared:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #d97706;
+    }
+
+    /* 最新解鎖可挑戰關卡（焦點主藍） */
+    .level-tile.current {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border-color: #1e40af;
+      color: #ffffff;
+      animation: frontierGlow 2.2s infinite;
+    }
+
+    .level-tile.current:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.05);
+    }
+
+    .level-tile.current:active {
+      transform: translateY(2px);
+    }
+
+    /* 鎖定關卡（不可跳關） */
+    .level-tile.locked {
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8;
+      color: #64748b;
+      cursor: not-allowed;
+      opacity: 0.82;
+    }
+
+    .level-tile.locked.shake {
+      animation: tileShake 0.35s ease;
+    }
+
+    .tile-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .level-tile.cleared .tile-tag {
+      background: rgba(245, 158, 11, 0.18);
+      color: #92400e;
+    }
+
+    .level-tile.current .tile-tag {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .level-tile.locked .tile-tag {
+      background: rgba(148, 163, 184, 0.22);
+      color: #64748b;
+    }
+
+    .tile-number {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .tile-lock {
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    .tile-stars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .star-on { color: #f59e0b; text-shadow: 0 1px 1px rgba(120, 53, 15, 0.25); }
+    .star-off { color: rgba(148, 163, 184, 0.55); }
+    .level-tile.current .star-off { color: rgba(255, 255, 255, 0.45); }
+
+    .map-toast {
+      display: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .map-toast.visible { display: block; }
+
+    .map-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .world-pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .world-page-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 145px;
+      text-align: center;
+    }
+
+    .hint-roadmap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .roadmap-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    /* 闖關遊玩任務卡 */
+    .challenge-card {
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-color: #c7d2fe;
+      background: linear-gradient(180deg, #f8faff 0%, #ffffff 42%);
+    }
+
+    .challenge-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .level-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tier-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tier-pill.tier-hard {
+      border-color: var(--warning-border);
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .tier-pill.tier-extreme {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .assist-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .assist-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .assist-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e2e8f0;
+    }
+
+    .assist-dot.on { background: var(--accent); }
+    .assist-dot.on.low { background: var(--warning); }
+
+    .challenge-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .challenge-metrics strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .mission-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+
+    .mission-box.wide { grid-column: span 2; }
+    @media (max-width: 680px) { .mission-box.wide { grid-column: span 1; } }
+
+    .mission-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mission-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mission-value.algo-highlight { color: var(--accent); }
+
+    .queue-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .q-badge.placed {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+      text-decoration: line-through;
+      opacity: 0.78;
+    }
+
+    .q-badge.inserted {
+      background: var(--warning-soft);
+      border-color: #f59e0b;
+      color: var(--warning);
+    }
+
+    .q-badge.inserted.placed {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    /* 突發事件橫幅 */
+    @keyframes interruptPulse {
+      0% { transform: scale(0.985); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { transform: scale(1.005); box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    .interrupt-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 1.5px solid #f59e0b;
+      background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%);
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 600;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .interrupt-banner.visible {
+      display: flex;
+      animation: interruptPulse 0.65s ease-out 2;
+    }
+
+    .interrupt-icon { font-size: 18px; line-height: 1.2; flex-shrink: 0; }
+    .interrupt-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+
+    /* 批改結果橫幅 */
+    .feedback-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .feedback-banner.visible { display: flex; }
+    .feedback-banner.success { background: var(--success-soft); border: 1.5px solid var(--success-border); color: var(--success); }
+    .feedback-banner.error { background: var(--danger-soft); border: 1.5px solid var(--danger-border); color: var(--danger); }
+    .feedback-banner.info { background: var(--accent-soft); border: 1.5px solid var(--accent-border); color: var(--accent); }
+
+    /* 控制工具與拖曳區 */
+    .toolbar-card {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dock-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .drag-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px dashed var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .drag-token:hover { background: #dbeafe; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .drag-token:active { cursor: grabbing; transform: scale(0.98); }
+    .drag-token.head-token { border-color: #111827; background: #f3f4f6; color: #111827; }
+    .drag-token.head-token:hover { background: #e5e7eb; }
+    .drag-token.mode-selected { border-style: solid; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); }
+
+    .token-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .token-dot.solid { background: #111111; box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #111111; }
+    .token-dot.queue { background: var(--accent); }
+
+    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+    }
+
+    .segmented button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .segmented button + button { border-left: 1px solid var(--border); }
+    .segmented button.active { background: var(--text); color: #ffffff; }
+    .segmented.dimmed { opacity: 0.45; }
+
+    .range-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .range-select {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .btn.primary:hover:not(:disabled) { background: #1e40af; }
+    .btn.success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn.success:hover:not(:disabled) { background: #166534; }
+    .btn.danger:hover:not(:disabled) { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
+
+    /* 主圖表區 */
+    .diagram-card { padding: 14px 16px 12px; position: relative; overflow: hidden; }
+
+    .diagram-hint-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .hint-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .hint-badge strong { color: var(--accent); }
+    .hint-badge.faded { opacity: 0.7; font-size: 12px; }
+
+    .svg-stage {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: crosshair;
+      position: relative;
+    }
+
+    .svg-stage svg { width: 100%; height: auto; display: block; }
+    .diagram-serif { font-family: "Times New Roman", "PMingLiU", "MingLiU", "Noto Serif TC", Georgia, serif; }
+    .draggable-dot { cursor: ew-resize; }
+    .draggable-dot:hover .dot-halo { opacity: 0.25; }
+    .draggable-dot.is-dragging .dot-halo { opacity: 0.36; }
+
+    /* 佇列標籤列與統計區 */
+    .summary-card { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .queue-editor-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .section-label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); min-width: 78px; }
+    .chips-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .chip.head-chip { background: #111827; border-color: #111827; color: #ffffff; }
+    .chip.queue-chip { cursor: grab; }
+    .chip.queue-chip:active { cursor: grabbing; }
+    .chip.queue-chip.drag-over { border-color: var(--accent); background: var(--accent-soft); }
+    .chip.step-correct { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+    .chip.step-wrong { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+    .chip-order { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .chip-remove {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.55;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .chip-remove:hover { opacity: 1; color: var(--danger); }
+    .chip.head-chip .chip-remove:hover { color: #fca5a5; }
+    .empty-chip-hint { font-size: 12.5px; color: #94a3b8; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .stat-title { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); margin-top: 2px; }
+    .stat-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .formula-bar {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .formula-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); word-break: break-all; flex: 1; }
+    .wrap-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+    .floating-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.92);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+
+    /* 頂層主主題切換導覽列 */
+    .subject-nav-card {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-color: #334155;
+      color: #ffffff;
+    }
+
+    .subject-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .subject-brand span.sub-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .subject-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .subject-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 7px 15px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subject-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .subject-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 程式流程控制專屬樣式 */
+    .flow-code-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 720px) { .flow-code-wrap { grid-template-columns: 1fr; } }
+
+    .code-slot {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .code-placeholder {
+      flex: 1;
+      border-radius: 10px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .code-card {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 15px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .code-card:hover {
+      border-color: #60a5fa;
+    }
+
+    .code-card.is-floating {
+      position: fixed;
+      z-index: 65;
+      min-width: 250px;
+      max-width: min(460px, calc(100vw - 24px));
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+      border-color: #3b82f6;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.36), 0 0 0 2px rgba(59, 130, 246, 0.45);
+    }
+
+    .code-card.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.48), 0 0 0 2px rgba(96, 165, 250, 0.85);
+    }
+
+    .code-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .code-mini-btn {
+      appearance: none;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .code-mini-btn:hover {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .code-pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #f8fafc;
+      white-space: pre-wrap;
+    }
+
+    .flow-mission-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .flow-mission-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .flow-mission-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .flow-dock-bar {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flow-dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flow-dock-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: #111111;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+    }
+
+    .flow-dock-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: var(--accent); }
+    .flow-dock-item:active { cursor: grabbing; transform: scale(0.97); }
+    .flow-dock-item.is-placed,
+    .flow-dock-item.placed { opacity: 0.55; border-style: dashed; background: var(--surface-subtle); }
+
+    .net-mission-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 760px) {
+      .net-mission-wrap { grid-template-columns: 1fr; }
+    }
+
+    .net-mission-main {
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .net-mission-badge {
+      align-self: flex-start;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .net-checklist-card {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flow-used-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--success);
+      margin-left: 2px;
+    }
+
+    .flow-dock-divider {
+      width: 1px;
+      height: 26px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .flow-dock-tool {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .flow-dock-tool:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .flow-dock-tool.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .flow-dock-label {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px dashed #111111;
+      background: #ffffff;
+      color: #111111;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .flow-dock-label:hover { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-1px); }
+    .flow-dock-label:active { cursor: grabbing; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 頂層主主題切換列：磁碟排程演算法 / 程式流程控制 / 網路通訊 -->
+    <div class="card subject-nav-card">
+      <div class="subject-brand">
+        <span>🚑 搶救期末考</span>
+        <span class="sub-tag">計算機概論三主題闖關</span>
+      </div>
+      <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
+        <button id="btn-subject-disk" class="subject-tab active" role="tab">💿 磁碟排程演算法</button>
+        <button id="btn-subject-flow" class="subject-tab" role="tab">🔀 程式流程控制</button>
+        <button id="btn-subject-net" class="subject-tab" role="tab">🌐 網路通訊</button>
+      </div>
+    </div>
+
+    <!-- ==================== 主主題 A：磁碟排程演算法 ==================== -->
+    <div id="subject-disk" style="display:flex;flex-direction:column;gap:14px;">
+    <!-- 頂部：模式切換與演算法分頁 -->
+    <div class="card header-card">
+      <div class="header-top">
+        <div class="title-group">
+          <h1>磁碟排程演算法互動繪圖器</h1>
+          <p id="algo-desc">FCFS（先來先服務）：完全依照佇列請求到達的順序依序移動讀寫頭。</p>
+        </div>
+        <div class="mode-switcher" role="tablist" aria-label="程式模式">
+          <button id="mode-free" class="mode-btn active" role="tab">自由繪圖模式</button>
+          <button id="mode-challenge" class="mode-btn" role="tab">闖關模式（無限關 ∞）</button>
+        </div>
+      </div>
+
+      <div id="free-algo-tabs" class="algo-tabs" role="tablist" aria-label="磁碟排程演算法">
+        <button class="algo-btn active" data-algo="FCFS" role="tab">FCFS</button>
+        <button class="algo-btn" data-algo="SSCF" role="tab" title="Shortest Seek Time / Cylinder First（最短搜尋時間優先）">SSCF (SSTF)</button>
+        <button class="algo-btn" data-algo="SCAN" role="tab">SCAN</button>
+        <button class="algo-btn" data-algo="C-SCAN" role="tab">C-SCAN</button>
+        <button class="algo-btn" data-algo="LOOK" role="tab">LOOK</button>
+        <button class="algo-btn" data-algo="C-LOOK" role="tab">C-LOOK</button>
+      </div>
+    </div>
+
+    <!-- 憤怒鳥風格選關地圖介面（闖關模式・選關頁） -->
+    <div id="challenge-map-panel" class="card map-card hidden">
+      <div class="map-header">
+        <div class="map-world-title">
+          <h2 id="map-world-heading">世界 1：磁碟排程啟蒙</h2>
+          <p id="map-world-sub">必須由第 1 關依序過關解鎖，已解鎖關卡可隨時切換重玩衝 3 星，不可跳關！</p>
+        </div>
+        <div class="map-summary-bar">
+          <span class="star-counter-pill">★ <span id="map-total-stars">0</span></span>
+          <button id="btn-map-continue" class="btn primary">▶ 挑戰第 1 關</button>
+          <button id="btn-map-reset" class="btn danger">重置進度</button>
+        </div>
+      </div>
+
+      <div id="map-toast" class="map-toast"></div>
+
+      <div id="map-grid" class="map-grid" aria-label="關卡選擇格線"></div>
+
+      <div class="map-footer">
+        <div class="world-pager">
+          <button id="btn-world-prev" class="btn">‹ 上一世界</button>
+          <span id="world-page-label" class="world-page-label">世界 1（第 1–15 關）</span>
+          <button id="btn-world-next" class="btn">下一世界 ›</button>
+        </div>
+        <div class="hint-roadmap">
+          <span>輔助漸消規則：</span>
+          <span class="roadmap-pill">Lv 1–2 完整引導</span>
+          <span class="roadmap-pill">Lv 3–4 有限提示</span>
+          <span class="roadmap-pill">Lv 5–6 模糊提示</span>
+          <span class="roadmap-pill">Lv 7–9 嚴格考驗</span>
+          <span class="roadmap-pill">Lv 10+ 無提示大師</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 闖關模式專屬出題面板（闖關模式・遊玩頁） -->
+    <div id="challenge-play-panel" class="card challenge-card hidden">
+      <div class="challenge-top">
+        <div class="level-badges">
+          <button id="btn-back-map" class="btn">☰ 選關地圖</button>
+          <span id="ch-level-badge" class="level-pill">第 1 關</span>
+          <span id="ch-tier-badge" class="tier-pill">新手暖身</span>
+          <span id="ch-assist-meter" class="assist-meter" title="隨關卡推進，輔助與提示會逐步淡出消失"></span>
+        </div>
+        <div class="challenge-metrics">
+          <span>連勝：<strong id="ch-streak">0</strong></span>
+          <span>已解鎖：<strong id="ch-unlocked">1</strong> 關</span>
+          <span id="ch-best-stars-wrap">本關最佳：<strong id="ch-best-stars">☆☆☆</strong></span>
+        </div>
+      </div>
+
+      <div class="mission-grid">
+        <div class="mission-box">
+          <div class="mission-label">指定實作方式（演算法）</div>
+          <div id="ch-algo-text" class="mission-value algo-highlight">FCFS</div>
+        </div>
+        <div class="mission-box">
+          <div class="mission-label">讀寫頭啟始位置 / 磁柱範圍</div>
+          <div id="ch-head-text" class="mission-value">25</div>
+        </div>
+        <div class="mission-box wide">
+          <div id="ch-queue-label" class="mission-label">題目佇列資料</div>
+          <div id="ch-queue-badges" class="queue-badges"></div>
+        </div>
+      </div>
+
+      <div id="ch-interrupt-banner" class="interrupt-banner">
+        <span class="interrupt-icon">⚡</span>
+        <div id="ch-interrupt-list" class="interrupt-list"></div>
+      </div>
+
+      <div id="ch-feedback-banner" class="feedback-banner">
+        <div id="ch-feedback-text"></div>
+        <div id="ch-feedback-actions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+
+    <!-- 繪圖工作區（選關地圖頁時自動隱藏） -->
+    <div id="workspace-area" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- 工具列 -->
+      <div class="card toolbar-card">
+        <div class="dock-group">
+          <div id="token-head" class="drag-token head-token" title="按住並拖曳到下方圖表，設定或移動讀寫頭啟始位置">
+            <span class="token-dot solid"></span>
+            <span>拖曳放讀寫頭</span>
+          </div>
+          <div id="token-queue" class="drag-token" title="按住並拖曳到下方圖表，新增下一步移動位置">
+            <span class="token-dot queue"></span>
+            <span id="token-queue-label">拖曳加後續位置</span>
+          </div>
+        </div>
+
+        <!-- 自由繪圖模式控制項 -->
+        <div id="free-controls" class="controls-group">
+          <div id="dir-group" class="segmented dimmed" title="SCAN / C-SCAN / LOOK / C-LOOK 的初始移動方向">
+            <button id="dir-right" class="active" data-dir="right">往右 →</button>
+            <button id="dir-left" data-dir="left">← 往左</button>
+          </div>
+          <label class="range-label">
+            範圍
+            <select id="max-track-select" class="range-select">
+              <option value="99" selected>0 – 99</option>
+              <option value="199">0 – 199</option>
+            </select>
+          </label>
+          <button id="btn-play" class="btn primary" disabled>▶ 播放動畫</button>
+          <button id="btn-sample" class="btn">載入範例</button>
+          <button id="btn-undo" class="btn" disabled>復原</button>
+          <button id="btn-clear" class="btn danger" disabled>清空</button>
+          <button id="btn-export" class="btn" disabled>匯出 PNG</button>
+        </div>
+
+        <!-- 闖關模式控制項（提示與解答會隨關卡推進自動減少／消失） -->
+        <div id="challenge-controls" class="controls-group hidden">
+          <button id="btn-ch-check" class="btn primary" disabled>✓ 送出答案檢查</button>
+          <button id="btn-ch-hint" class="btn">💡 提示下一步</button>
+          <button id="btn-ch-solution" class="btn">檢視解答</button>
+          <button id="btn-ch-reroll" class="btn" title="同關卡難度重新隨機出題">換一題</button>
+          <button id="btn-ch-undo" class="btn" disabled>復原</button>
+          <button id="btn-ch-reset" class="btn danger" disabled>清空重畫</button>
+          <button id="btn-ch-next" class="btn success hidden">下一關 →</button>
+        </div>
+      </div>
+
+      <!-- 主繪圖畫布 -->
+      <div class="card diagram-card">
+        <div id="diagram-hint-bar" class="diagram-hint-bar">
+          <div id="step-hint" class="hint-badge">
+            操作提示：直接在下方橫線或空白處<strong>按住滑鼠並左右拖曳</strong>，放上<strong>讀寫頭啟始位置</strong>
+          </div>
+          <div id="extra-hint" style="font-size: 12px;">
+            已放置的圓點可左右拖曳微調 · 方向鍵 ← / → 微調 ±1 · 右鍵可刪除
+          </div>
+        </div>
+
+        <div id="svg-stage" class="svg-stage">
+          <svg id="diagram-svg" viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div id="legend-bar" style="display: none; margin-top: 8px; font-size: 12px; color: var(--text-muted); gap: 16px; flex-wrap: wrap; align-items: center;">
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; background: #111111; display: inline-block;"></span>
+            讀寫頭 / 移動節點（可拖曳）
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid #111111; background: #ffffff; display: inline-block;"></span>
+            磁碟端點自動折返點
+          </span>
+          <span style="display: inline-flex; align-items: center; gap: 6px;">
+            <span style="width: 20px; border-top: 2px dashed #64748b; display: inline-block;"></span>
+            循環折返移動（不服務）
+          </span>
+          <span id="legend-solution" style="display: none; align-items: center; gap: 6px; color: var(--success); font-weight: 600;">
+            <span style="width: 20px; border-top: 2px dashed #15803d; display: inline-block;"></span>
+            標準答案路徑對照
+          </span>
+        </div>
+      </div>
+
+      <!-- 底部：目前位置晶片與統計 -->
+      <div class="card summary-card">
+        <div class="queue-editor-row">
+          <span id="chips-section-label" class="section-label">目前位置</span>
+          <div id="chips-container" class="chips-wrap">
+            <span class="empty-chip-hint">尚未設定讀寫頭與佇列位置，請使用滑鼠在上方圖表拖曳放置。</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-title">目前演算法</div>
+            <div id="stat-algo" class="stat-value">FCFS</div>
+            <div id="stat-dir" class="stat-sub">依照到達順序移動</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">總移動磁柱數</div>
+            <div id="stat-total" class="stat-value">—</div>
+            <div id="stat-steps" class="stat-sub">尚未建立路徑</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">平均搜尋距離</div>
+            <div id="stat-avg" class="stat-value">—</div>
+            <div id="stat-count" class="stat-sub">佇列請求數：0</div>
+          </div>
+        </div>
+
+        <div id="formula-bar" class="formula-bar" style="display: none;">
+          <div id="formula-text" class="formula-text"></div>
+          <label id="wrap-toggle-label" class="wrap-toggle" style="display: none;">
+            <input id="wrap-toggle" type="checkbox" checked />
+            折返移動計入總移動量
+          </label>
+        </div>
+      </div>
+    </div>
+    </div><!-- /#subject-disk -->
+
+    <!-- ==================== 主主題 B：程式流程控制 ==================== -->
+    <div id="subject-flow" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- 流程控制標題與子模式切換 -->
+      <div class="card header-card">
+        <div class="header-top">
+          <div class="title-group">
+            <h1>程式流程控制互動繪圖器</h1>
+            <p>依據題目給定的 C 語言控制流程，拖曳教科書流程圖圖形、箭頭與 True(非0) / False(0) 標籤還原流程圖！</p>
+          </div>
+          <div class="mode-switcher" role="tablist" aria-label="流程控制子模式">
+            <button id="flow-submode-challenge" class="mode-btn challenge-active" role="tab">闖關模式（無限關 ∞）</button>
+            <button id="flow-submode-free" class="mode-btn" role="tab">自由繪圖模式</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 憤怒鳥風格選關地圖（程式流程控制專用） -->
+      <div id="flow-map-panel" class="card map-card">
+        <div class="map-header">
+          <div class="map-world-title">
+            <h2 id="flow-map-world-heading">世界 1：流程控制啟蒙</h2>
+            <p>嚴格由第 1 關依序過關解鎖（if → if-else → while → do-while → for → 巢狀／break／continue／switch 貫穿），可回頭換關刷 3 星，不可跳關！</p>
+          </div>
+          <div class="map-summary-bar">
+            <span class="star-counter-pill">★ <span id="flow-map-total-stars">0</span></span>
+            <button id="btn-flow-map-continue" class="btn primary">▶ 挑戰第 1 關</button>
+            <button id="btn-flow-map-reset" class="btn danger">重置進度</button>
+          </div>
+        </div>
+
+        <div id="flow-map-toast" class="map-toast hidden"></div>
+        <div id="flow-map-grid" class="map-grid" aria-label="程式流程控制關卡格線"></div>
+
+        <div class="map-footer">
+          <div class="world-pager">
+            <button id="btn-flow-world-prev" class="btn">‹ 上一世界</button>
+            <span id="flow-world-page-label" class="world-page-label">世界 1（第 1–15 關）</span>
+            <button id="btn-flow-world-next" class="btn">下一世界 ›</button>
+          </div>
+          <div class="hint-roadmap">
+            <span>輔助漸消規則：</span>
+            <span class="roadmap-pill">Lv 1–2 完整引導</span>
+            <span class="roadmap-pill">Lv 3–4 有限提示</span>
+            <span class="roadmap-pill">Lv 5–6 模糊提示</span>
+            <span class="roadmap-pill">Lv 7–9 嚴格考驗</span>
+            <span class="roadmap-pill">Lv 10+ 無提示大師</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 闖關出題卡（顯示 C 語言題目程式碼與輔助強度） -->
+      <div id="flow-play-panel" class="card challenge-card hidden">
+        <div class="challenge-top">
+          <div class="level-badges">
+            <button id="btn-flow-back-map" class="btn">☰ 選關地圖</button>
+            <span id="flow-level-badge" class="level-pill">第 1 關</span>
+            <span id="flow-tier-badge" class="tier-pill">新手暖身</span>
+            <span id="flow-assist-meter" class="assist-meter"></span>
+          </div>
+          <div class="challenge-metrics">
+            <span>連勝：<strong id="flow-streak">0</strong></span>
+            <span>已解鎖：<strong id="flow-unlocked">1</strong> 關</span>
+            <span>本關最佳：<strong id="flow-best-stars">☆☆☆</strong></span>
+          </div>
+        </div>
+
+        <div class="flow-code-wrap">
+          <div id="flow-code-slot" class="code-slot">
+            <div id="flow-code-placeholder" class="code-placeholder hidden">
+              <span>📌 題目程式碼已懸浮拖出，可隨時拖到畫布旁對照</span>
+              <button id="btn-flow-code-redock-ph" type="button" class="btn">↩ 收回原位</button>
+            </div>
+            <div id="flow-code-card" class="code-card" title="按住並拖動可將題目程式碼框自由懸浮放置於畫布旁">
+              <div class="code-card-head">
+                <span>⠿ 題目程式碼（按住拖動可懸浮）</span>
+                <button id="btn-flow-code-float" type="button" class="code-mini-btn">📌 懸浮</button>
+              </div>
+              <pre id="flow-code-block" class="code-pre"></pre>
+            </div>
+          </div>
+          <div class="flow-mission-note">
+            <div id="flow-puzzle-title" class="flow-mission-title">單向選擇結構（if）</div>
+            <div id="flow-distractor-note" class="flow-mission-desc"></div>
+          </div>
+        </div>
+
+        <div id="flow-feedback-banner" class="feedback-banner">
+          <div id="flow-feedback-text"></div>
+          <div id="flow-feedback-actions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <!-- 流程圖繪圖工作區 -->
+      <div id="flow-workspace" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- 圖形元件匣＋操作鈕 -->
+        <div class="card flow-dock-bar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">空白流程圖圖形與標籤元件匣（拖曳至畫布後自行輸入運算式與敘述內容）</span>
+
+            <div id="flow-challenge-controls" class="controls-group">
+              <button id="btn-flow-check" class="btn primary" disabled>✓ 送出答案檢查</button>
+              <button id="btn-flow-hint" class="btn">💡 提示下一步</button>
+              <button id="btn-flow-solution" class="btn">檢視解答</button>
+              <button id="btn-flow-reroll" class="btn">換一題</button>
+              <button id="btn-flow-undo" class="btn" disabled>復原</button>
+              <button id="btn-flow-reset" class="btn danger" disabled>清空畫布</button>
+              <button id="btn-flow-next" class="btn success hidden">下一關 →</button>
+            </div>
+
+            <div id="flow-free-controls" class="controls-group hidden">
+              <button id="btn-flow-free-sample" class="btn">載入 for 範例</button>
+              <button id="btn-flow-free-undo" class="btn" disabled>復原</button>
+              <button id="btn-flow-free-clear" class="btn danger" disabled>清空</button>
+              <button id="btn-flow-free-export" class="btn">匯出 PNG</button>
+            </div>
+          </div>
+
+          <div id="flow-shape-dock" class="flow-dock-row"></div>
+        </div>
+
+        <!-- 主 SVG 流程圖畫布 -->
+        <div class="card diagram-card">
+          <div id="flow-hint-bar" class="diagram-hint-bar">
+            <div id="flow-step-hint" class="hint-badge"></div>
+            <div style="font-size:12px;">雙擊或點 ✎ 編輯文字 · 右鍵刪除 · 點擊菱形箭頭切換 T / F</div>
+          </div>
+
+          <div class="svg-stage" style="cursor:default;">
+            <svg id="flow-svg" viewBox="0 0 880 560" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#subject-flow -->
+
+    <!-- ==================== 主主題 C：網路通訊（OSI / 網路運作方式 / 拓樸 / 設備） ==================== -->
+    <div id="subject-net" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card header-card">
+        <div class="header-top">
+          <div class="title-group">
+            <h1>網路通訊互動組網與 OSI 繪圖器</h1>
+            <p>拖曳教材中的網路設備與網路線建立主從／對等／混合式網路、四大拓樸與互聯網，並拖放還原 OSI 七層參考模型！</p>
+          </div>
+          <div class="mode-switcher" role="tablist" aria-label="網路通訊子模式">
+            <button id="net-submode-challenge" class="mode-btn challenge-active" role="tab">闖關模式（無限關 ∞）</button>
+            <button id="net-submode-free" class="mode-btn" role="tab">自由練習模式</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 憤怒鳥風格選關地圖（網路通訊專用） -->
+      <div id="net-map-panel" class="card map-card">
+        <div class="map-header">
+          <div class="map-world-title">
+            <h2 id="net-map-world-heading">世界 1：網路拓樸與 OSI 啟蒙</h2>
+            <p>由第 1 關依序過關解鎖（星狀 → 匯流排 → OSI 階層 → 環狀 → 主從式 → 對等式 → 網狀 → 橋接器／路由器／閘道器互聯網與全 OSI 考驗），不可跳關！</p>
+          </div>
+          <div class="map-summary-bar">
+            <span class="star-counter-pill">★ <span id="net-map-total-stars">0</span></span>
+            <button id="btn-net-map-continue" class="btn primary">▶ 挑戰第 1 關</button>
+            <button id="btn-net-map-reset" class="btn danger">重置進度</button>
+          </div>
+        </div>
+
+        <div id="net-map-toast" class="map-toast hidden"></div>
+        <div id="net-map-grid" class="map-grid" aria-label="網路通訊關卡格線"></div>
+
+        <div class="map-footer">
+          <div class="world-pager">
+            <button id="btn-net-world-prev" class="btn">‹ 上一世界</button>
+            <span id="net-world-page-label" class="world-page-label">世界 1（第 1–15 關）</span>
+            <button id="btn-net-world-next" class="btn">下一世界 ›</button>
+          </div>
+          <div class="hint-roadmap">
+            <span>輔助漸消規則：</span>
+            <span class="roadmap-pill">Lv 1–2 完整引導</span>
+            <span class="roadmap-pill">Lv 3–4 有限提示</span>
+            <span class="roadmap-pill">Lv 5–6 模糊提示</span>
+            <span class="roadmap-pill">Lv 7–9 嚴格考驗</span>
+            <span class="roadmap-pill">Lv 10+ 無提示大師</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 闖關出題任務卡 -->
+      <div id="net-play-panel" class="card challenge-card hidden">
+        <div class="challenge-top">
+          <div class="level-badges">
+            <button id="btn-net-back-map" class="btn">☰ 選關地圖</button>
+            <span id="net-level-badge" class="level-pill">第 1 關</span>
+            <span id="net-tier-badge" class="tier-pill">新手暖身</span>
+            <span id="net-assist-meter" class="assist-meter"></span>
+          </div>
+          <div class="challenge-metrics">
+            <span>連勝：<strong id="net-streak">0</strong></span>
+            <span>已解鎖：<strong id="net-unlocked">1</strong> 關</span>
+            <span>本關最佳：<strong id="net-best-stars">☆☆☆</strong></span>
+          </div>
+        </div>
+
+        <div class="net-mission-wrap">
+          <div class="net-mission-main">
+            <span id="net-mission-badge" class="net-mission-badge">8-6-2 網路拓樸</span>
+            <div id="net-puzzle-title" class="flow-mission-title">星狀拓樸</div>
+            <div id="net-puzzle-desc" class="flow-mission-desc"></div>
+          </div>
+          <div class="net-checklist-card">
+            <div style="font-size:12px;font-weight:800;color:var(--text-muted);">本關組建需求清單</div>
+            <div id="net-checklist-box" style="display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+        </div>
+
+        <div id="net-feedback-banner" class="feedback-banner">
+          <div id="net-feedback-text"></div>
+          <div id="net-feedback-actions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <!-- 網路通訊工作區 -->
+      <div id="net-workspace" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card flow-dock-bar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <span id="net-dock-title" style="font-size:12.5px;font-weight:700;color:var(--text-muted);">網路設備元件匣</span>
+
+            <div id="net-challenge-controls" class="controls-group">
+              <button id="btn-net-check" class="btn primary" disabled>✓ 送出答案檢查</button>
+              <button id="btn-net-hint" class="btn">💡 提示下一步</button>
+              <button id="btn-net-solution" class="btn">檢視解答</button>
+              <button id="btn-net-reroll" class="btn">換一題</button>
+              <button id="btn-net-undo" class="btn" disabled>復原</button>
+              <button id="btn-net-reset" class="btn danger" disabled>清空畫布</button>
+              <button id="btn-net-next" class="btn success hidden">下一關 →</button>
+            </div>
+
+            <div id="net-free-controls" class="controls-group hidden">
+              <button id="net-free-kind-topo" class="btn primary">🖧 拓樸／架構畫布</button>
+              <button id="net-free-kind-osi" class="btn">📚 OSI 七層模型</button>
+              <button id="btn-net-free-sample" class="btn">載入教材範例</button>
+              <button id="btn-net-free-undo" class="btn" disabled>復原</button>
+              <button id="btn-net-free-clear" class="btn danger">清空</button>
+              <button id="btn-net-free-export" class="btn">匯出 PNG</button>
+            </div>
+          </div>
+
+          <div id="net-palette-dock" class="flow-dock-row"></div>
+        </div>
+
+        <div class="card diagram-card">
+          <div id="net-hint-bar" class="diagram-hint-bar">
+            <div id="net-step-hint" class="hint-badge"></div>
+            <div id="net-extra-hint" style="font-size:12px;"></div>
+          </div>
+
+          <div class="svg-stage" style="cursor:default;">
+            <svg id="net-svg" viewBox="0 0 880 560" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#subject-net -->
+  </div>
+
+  <div id="floating-ghost" class="floating-ghost"></div>
+  <div id="flow-floating-ghost" class="floating-ghost"></div>
+  <div id="net-floating-ghost" class="floating-ghost"></div>
+
+  <script>
+    // =========================================================
+    // 演算法定義與漸進提示消失規則
+    // =========================================================
+    const ALGO_META = {
+      'FCFS': {
+        label: 'FCFS',
+        desc: 'FCFS（先來先服務）：完全依照佇列請求到達的順序依序移動讀寫頭。',
+        usesDirection: false,
+        hasWrap: false
+      },
+      'SSCF': {
+        label: 'SSCF (SSTF)',
+        desc: 'SSCF / SSTF（最短搜尋時間優先）：每次選擇距離目前讀寫頭最近的下一個磁柱。',
+        usesDirection: false,
+        hasWrap: false
+      },
+      'SCAN': {
+        label: 'SCAN',
+        desc: 'SCAN（電梯掃描演算法）：朝指定方向一路掃描至磁碟邊緣（0 或最大磁柱）折返，服務另一側並碰到對側邊緣才算結束。',
+        usesDirection: true,
+        hasWrap: false
+      },
+      'C-SCAN': {
+        label: 'C-SCAN',
+        desc: 'C-SCAN（循環掃描演算法）：單方向掃描至端點後直接折返至另一端點（不服務），再同方向繼續掃描。',
+        usesDirection: true,
+        hasWrap: true
+      },
+      'LOOK': {
+        label: 'LOOK',
+        desc: 'LOOK（改良式掃描）：朝指定方向服務至該方向最後一個請求即折返，不必走到磁碟最端點。',
+        usesDirection: true,
+        hasWrap: false
+      },
+      'C-LOOK': {
+        label: 'C-LOOK',
+        desc: 'C-LOOK（循環 LOOK）：單方向服務至最後一個請求後，直接跳回另一側最遠請求並同方向繼續服務。',
+        usesDirection: true,
+        hasWrap: true
+      }
+    };
+
+    // 隨關卡推進，提示與輔助會逐步淡出消失
+    function getHintProfile(level) {
+      if (level <= 2) {
+        return {
+          dots: 5, label: '完整引導',
+          queueCheckmarks: true,
+          showStepHintBar: 'full',
+          maxHints: Infinity,
+          hintStyle: 'exact',
+          solutionMode: 'always',
+          gradeDetail: 'full',
+          markWrongDot: true
+        };
+      }
+      if (level <= 4) {
+        return {
+          dots: 4, label: '有限提示',
+          queueCheckmarks: true,
+          showStepHintBar: 'short',
+          maxHints: 2,
+          hintStyle: 'exact',
+          solutionMode: 'always',
+          gradeDetail: 'full',
+          markWrongDot: true
+        };
+      }
+      if (level <= 6) {
+        return {
+          dots: 3, label: '模糊提示',
+          queueCheckmarks: true,
+          showStepHintBar: 'minimal',
+          maxHints: 1,
+          hintStyle: 'fuzzy',
+          solutionMode: 'after2Fails',
+          gradeDetail: 'stepOnly',
+          markWrongDot: true
+        };
+      }
+      if (level <= 9) {
+        return {
+          dots: 2, label: '嚴格考驗',
+          queueCheckmarks: false,
+          showStepHintBar: 'none',
+          maxHints: 0,
+          hintStyle: 'none',
+          solutionMode: 'none',
+          gradeDetail: 'minimal',
+          markWrongDot: true
+        };
+      }
+      return {
+        dots: 0, label: '無提示大師',
+        queueCheckmarks: false,
+        showStepHintBar: 'none',
+        maxHints: 0,
+        hintStyle: 'none',
+        solutionMode: 'none',
+        gradeDetail: 'blind',
+        markWrongDot: false
+      };
+    }
+
+    function getLevelTierMeta(level) {
+      if (level <= 2) return { short: '暖身', name: '新手暖身', cls: '' };
+      if (level <= 4) return { short: '基礎', name: '基礎排程', cls: '' };
+      if (level <= 6) return { short: '突發', name: '突發考驗', cls: 'tier-hard' };
+      if (level <= 9) return { short: '刁鑽', name: '刁鑽進階', cls: 'tier-hard' };
+      if (level <= 14) return { short: '魔鬼', name: '魔鬼排程', cls: 'tier-extreme' };
+      return { short: '煉獄', name: '無限煉獄', cls: 'tier-extreme' };
+    }
+
+    const STORAGE_KEY = 'disk_sched_campaign_v2';
+    const LEVELS_PER_WORLD = 15;
+    const SVG_WIDTH = 860, PAD_L = 56, PAD_R = 56, TRACK_W = SVG_WIDTH - PAD_L - PAD_R;
+
+    function loadCampaignProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            unlockedLevel: Math.max(1, Number(parsed.unlockedLevel) || 1),
+            stars: parsed.stars && typeof parsed.stars === 'object' ? parsed.stars : {},
+            streak: Math.max(0, Number(parsed.streak) || 0)
+          };
+        }
+      } catch (_) {}
+      return { unlockedLevel: 1, stars: {}, streak: 0 };
+    }
+
+    function saveCampaignProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          unlockedLevel: challengeState.unlockedLevel,
+          stars: challengeState.stars,
+          streak: challengeState.streak
+        }));
+      } catch (_) {}
+    }
+
+    const freeState = {
+      algo: 'FCFS', direction: 'right', maxTrack: 99, includeWrapSeek: true,
+      head: null, queue: [], nextId: 1, undoStack: [], canvasMode: 'auto', selectedNode: null
+    };
+
+    const savedCampaign = loadCampaignProgress();
+    const challengeState = {
+      view: 'map', // 'map'（憤怒鳥選關介面） | 'play'（關卡遊玩）
+      worldPage: Math.ceil(savedCampaign.unlockedLevel / LEVELS_PER_WORLD),
+      unlockedLevel: savedCampaign.unlockedLevel, // 嚴格從第 1 關解鎖，不可跳關
+      stars: savedCampaign.stars,                 // { [level]: 1|2|3 }
+      streak: savedCampaign.streak,
+      level: 1,
+      puzzle: null,
+      userHead: null,
+      userSteps: [],
+      nextId: 1,
+      undoStack: [],
+      canvasMode: 'auto',
+      selectedNode: null,
+      gradeResult: null,
+      showSolution: false,
+      wrongAttempts: 0,
+      hintsUsed: 0,
+      viewedSolution: false,
+      resetConfirmArmed: false,
+      mapToastTimer: null
+    };
+
+    let appMode = 'free';
+    let dragSession = null, paletteDrag = null, hoverTrack = null, hoverNodeKey = null, animState = null;
+
+    // DOM 參照
+    const svgEl = document.getElementById('diagram-svg');
+    const algoDescEl = document.getElementById('algo-desc');
+    const modeFreeBtn = document.getElementById('mode-free');
+    const modeChallengeBtn = document.getElementById('mode-challenge');
+    const freeAlgoTabsEl = document.getElementById('free-algo-tabs');
+    const challengeMapPanel = document.getElementById('challenge-map-panel');
+    const challengePlayPanel = document.getElementById('challenge-play-panel');
+    const workspaceArea = document.getElementById('workspace-area');
+    const freeControlsEl = document.getElementById('free-controls');
+    const challengeControlsEl = document.getElementById('challenge-controls');
+    const dirGroupEl = document.getElementById('dir-group');
+    const maxTrackSelect = document.getElementById('max-track-select');
+    const diagramHintBar = document.getElementById('diagram-hint-bar');
+    const stepHintEl = document.getElementById('step-hint');
+    const extraHintEl = document.getElementById('extra-hint');
+    const legendBarEl = document.getElementById('legend-bar');
+    const legendSolutionEl = document.getElementById('legend-solution');
+    const chipsSectionLabel = document.getElementById('chips-section-label');
+    const chipsContainer = document.getElementById('chips-container');
+    const statAlgoEl = document.getElementById('stat-algo');
+    const statDirEl = document.getElementById('stat-dir');
+    const statTotalEl = document.getElementById('stat-total');
+    const statStepsEl = document.getElementById('stat-steps');
+    const statAvgEl = document.getElementById('stat-avg');
+    const statCountEl = document.getElementById('stat-count');
+    const formulaBarEl = document.getElementById('formula-bar');
+    const formulaTextEl = document.getElementById('formula-text');
+    const wrapToggleLabel = document.getElementById('wrap-toggle-label');
+    const wrapToggleEl = document.getElementById('wrap-toggle');
+    const tokenHeadEl = document.getElementById('token-head');
+    const tokenQueueEl = document.getElementById('token-queue');
+    const tokenQueueLabel = document.getElementById('token-queue-label');
+    const floatingGhostEl = document.getElementById('floating-ghost');
+    const btnPlay = document.getElementById('btn-play');
+    const btnSample = document.getElementById('btn-sample');
+    const btnUndo = document.getElementById('btn-undo');
+    const btnClear = document.getElementById('btn-clear');
+    const btnExport = document.getElementById('btn-export');
+
+    // 選關地圖 DOM
+    const mapWorldHeading = document.getElementById('map-world-heading');
+    const mapTotalStars = document.getElementById('map-total-stars');
+    const btnMapContinue = document.getElementById('btn-map-continue');
+    const btnMapReset = document.getElementById('btn-map-reset');
+    const mapToastEl = document.getElementById('map-toast');
+    const mapGridEl = document.getElementById('map-grid');
+    const btnWorldPrev = document.getElementById('btn-world-prev');
+    const btnWorldNext = document.getElementById('btn-world-next');
+    const worldPageLabel = document.getElementById('world-page-label');
+
+    // 遊玩面板 DOM
+    const btnBackMap = document.getElementById('btn-back-map');
+    const chLevelBadge = document.getElementById('ch-level-badge');
+    const chTierBadge = document.getElementById('ch-tier-badge');
+    const chAssistMeter = document.getElementById('ch-assist-meter');
+    const chStreakEl = document.getElementById('ch-streak');
+    const chUnlockedEl = document.getElementById('ch-unlocked');
+    const chBestStarsEl = document.getElementById('ch-best-stars');
+    const chAlgoText = document.getElementById('ch-algo-text');
+    const chHeadText = document.getElementById('ch-head-text');
+    const chQueueLabel = document.getElementById('ch-queue-label');
+    const chQueueBadges = document.getElementById('ch-queue-badges');
+    const chInterruptBanner = document.getElementById('ch-interrupt-banner');
+    const chInterruptList = document.getElementById('ch-interrupt-list');
+    const chFeedbackBanner = document.getElementById('ch-feedback-banner');
+    const chFeedbackText = document.getElementById('ch-feedback-text');
+    const chFeedbackActions = document.getElementById('ch-feedback-actions');
+    const btnChCheck = document.getElementById('btn-ch-check');
+    const btnChHint = document.getElementById('btn-ch-hint');
+    const btnChSolution = document.getElementById('btn-ch-solution');
+    const btnChReroll = document.getElementById('btn-ch-reroll');
+    const btnChUndo = document.getElementById('btn-ch-undo');
+    const btnChReset = document.getElementById('btn-ch-reset');
+    const btnChNext = document.getElementById('btn-ch-next');
+
+    // =========================================================
+    // 核心演算法運算（含教科書 SCAN 邊緣結束規則與突發插隊排程）
+    // =========================================================
+    function computeSchedule(algo, head, queue, direction, maxTrack, includeWrapSeek) {
+      if (head === null) return { steps: [], sequence: [], totalSeek: 0, formulaParts: [] };
+      const steps = [{ value: head, type: 'head', id: 'head', isWrapJump: false }];
+      const items = queue.map((item, idx) => ({ ...item, order: idx }));
+      if (items.length === 0) return { steps, sequence: [], totalSeek: 0, formulaParts: [] };
+
+      if (algo === 'FCFS') {
+        for (const it of items) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+      } else if (algo === 'SSCF') {
+        const remaining = [...items];
+        let current = head;
+        while (remaining.length > 0) {
+          let bestIdx = 0, bestDist = Math.abs(remaining[0].value - current);
+          for (let i = 1; i < remaining.length; i++) {
+            const dist = Math.abs(remaining[i].value - current);
+            if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+            else if (dist === bestDist) {
+              const cm = direction === 'right' ? remaining[bestIdx].value >= current : remaining[bestIdx].value <= current;
+              const nm = direction === 'right' ? remaining[i].value >= current : remaining[i].value <= current;
+              if (nm && !cm) bestIdx = i;
+            }
+          }
+          const chosen = remaining.splice(bestIdx, 1)[0];
+          steps.push({ value: chosen.value, type: 'queue', id: chosen.id, isWrapJump: false });
+          current = chosen.value;
+        }
+      } else if (algo === 'SCAN') {
+        if (direction === 'right') {
+          const right = items.filter(i => i.value >= head).sort((a, b) => a.value - b.value || a.order - b.order);
+          const left = items.filter(i => i.value < head).sort((a, b) => b.value - a.value || a.order - b.order);
+          for (const it of right) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          if (steps[steps.length - 1].value !== maxTrack) steps.push({ value: maxTrack, type: 'boundary', isWrapJump: false });
+          if (left.length > 0) {
+            for (const it of left) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+            if (steps[steps.length - 1].value !== 0) steps.push({ value: 0, type: 'boundary', isWrapJump: false });
+          }
+        } else {
+          const left = items.filter(i => i.value <= head).sort((a, b) => b.value - a.value || a.order - b.order);
+          const right = items.filter(i => i.value > head).sort((a, b) => a.value - b.value || a.order - b.order);
+          for (const it of left) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          if (steps[steps.length - 1].value !== 0) steps.push({ value: 0, type: 'boundary', isWrapJump: false });
+          if (right.length > 0) {
+            for (const it of right) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+            if (steps[steps.length - 1].value !== maxTrack) steps.push({ value: maxTrack, type: 'boundary', isWrapJump: false });
+          }
+        }
+      } else if (algo === 'C-SCAN') {
+        if (direction === 'right') {
+          const right = items.filter(i => i.value >= head).sort((a, b) => a.value - b.value || a.order - b.order);
+          const left = items.filter(i => i.value < head).sort((a, b) => a.value - b.value || a.order - b.order);
+          for (const it of right) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          if (left.length > 0) {
+            if (steps[steps.length - 1].value !== maxTrack) steps.push({ value: maxTrack, type: 'boundary', isWrapJump: false });
+            if (left[0].value === 0) left.forEach((it, idx) => steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: idx === 0 }));
+            else {
+              steps.push({ value: 0, type: 'boundary', isWrapJump: true });
+              for (const it of left) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+            }
+          }
+        } else {
+          const left = items.filter(i => i.value <= head).sort((a, b) => b.value - a.value || a.order - b.order);
+          const right = items.filter(i => i.value > head).sort((a, b) => b.value - a.value || a.order - b.order);
+          for (const it of left) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          if (right.length > 0) {
+            if (steps[steps.length - 1].value !== 0) steps.push({ value: 0, type: 'boundary', isWrapJump: false });
+            if (right[0].value === maxTrack) right.forEach((it, idx) => steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: idx === 0 }));
+            else {
+              steps.push({ value: maxTrack, type: 'boundary', isWrapJump: true });
+              for (const it of right) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+            }
+          }
+        }
+      } else if (algo === 'LOOK') {
+        if (direction === 'right') {
+          const right = items.filter(i => i.value >= head).sort((a, b) => a.value - b.value || a.order - b.order);
+          const left = items.filter(i => i.value < head).sort((a, b) => b.value - a.value || a.order - b.order);
+          for (const it of right) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          for (const it of left) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+        } else {
+          const left = items.filter(i => i.value <= head).sort((a, b) => b.value - a.value || a.order - b.order);
+          const right = items.filter(i => i.value > head).sort((a, b) => a.value - b.value || a.order - b.order);
+          for (const it of left) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          for (const it of right) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+        }
+      } else if (algo === 'C-LOOK') {
+        if (direction === 'right') {
+          const right = items.filter(i => i.value >= head).sort((a, b) => a.value - b.value || a.order - b.order);
+          const left = items.filter(i => i.value < head).sort((a, b) => a.value - b.value || a.order - b.order);
+          for (const it of right) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          left.forEach((it, idx) => steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: idx === 0 }));
+        } else {
+          const left = items.filter(i => i.value <= head).sort((a, b) => b.value - a.value || a.order - b.order);
+          const right = items.filter(i => i.value > head).sort((a, b) => b.value - a.value || a.order - b.order);
+          for (const it of left) steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: false });
+          right.forEach((it, idx) => steps.push({ value: it.value, type: 'queue', id: it.id, isWrapJump: idx === 0 }));
+        }
+      }
+
+      return finalizeScheduleMetrics(steps, includeWrapSeek);
+    }
+
+    function finalizeScheduleMetrics(steps, includeWrapSeek) {
+      const sequence = steps.slice(1).map(s => s.value);
+      let totalSeek = 0;
+      const formulaParts = [];
+      for (let i = 1; i < steps.length; i++) {
+        const from = steps[i - 1].value, to = steps[i].value, diff = Math.abs(to - from);
+        const counted = includeWrapSeek || !steps[i].isWrapJump;
+        if (counted) totalSeek += diff;
+        formulaParts.push({ from, to, diff, isWrapJump: Boolean(steps[i].isWrapJump), counted });
+      }
+      return { steps, sequence, totalSeek, formulaParts };
+    }
+
+    function computeDynamicSchedule(algo, head, initialQueue, direction, maxTrack, activeEvents, includeWrapSeek = true) {
+      let sched = computeSchedule(algo, head, initialQueue, direction, maxTrack, includeWrapSeek);
+      if (!activeEvents || activeEvents.length === 0) return sched;
+
+      const sortedEvents = [...activeEvents].sort((a, b) => a.triggerStep - b.triggerStep);
+      let fullSteps = sched.steps.map(s => ({ ...s }));
+      let allQueueItems = initialQueue.map(q => ({ ...q }));
+      let nextInsertedId = 10000;
+
+      for (const ev of sortedEvents) {
+        if (ev.triggerStep >= fullSteps.length) break;
+        const prefix = fullSteps.slice(0, ev.triggerStep + 1).map(s => ({ ...s }));
+        const servedIds = new Set(prefix.filter(s => s.type === 'queue').map(s => s.id));
+        const remaining = allQueueItems.filter(q => !servedIds.has(q.id));
+        const newlyAdded = ev.values.map(v => ({ id: nextInsertedId++, value: v, isInserted: true }));
+        allQueueItems = [...allQueueItems, ...newlyAdded];
+        const nextQueue = [...remaining, ...newlyAdded];
+
+        const headAtEv = prefix[prefix.length - 1].value;
+        let dirAtEv = direction;
+        if (algo === 'SCAN' || algo === 'LOOK') {
+          for (let i = prefix.length - 1; i >= 1; i--) {
+            const d = prefix[i].value - prefix[i - 1].value;
+            if (d !== 0) { dirAtEv = d > 0 ? 'right' : 'left'; break; }
+          }
+        }
+        const suffix = computeSchedule(algo, headAtEv, nextQueue, dirAtEv, maxTrack, includeWrapSeek);
+        prefix[prefix.length - 1].eventBadge = ev.values;
+        fullSteps = [...prefix, ...suffix.steps.slice(1)];
+      }
+      return finalizeScheduleMetrics(fullSteps, includeWrapSeek);
+    }
+
+    // =========================================================
+    // 無限關卡生成器（漸進難度 + 刁鑽陷阱 + 突發插入事件）
+    // =========================================================
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function hasSscfTie(head, queueValues) {
+      const rem = [...queueValues];
+      let cur = head;
+      while (rem.length > 0) {
+        let minD = Infinity, minVals = new Set();
+        for (const v of rem) {
+          const d = Math.abs(v - cur);
+          if (d < minD) { minD = d; minVals = new Set([v]); }
+          else if (d === minD) minVals.add(v);
+        }
+        if (minVals.size > 1) return true;
+        const chosen = [...minVals][0];
+        rem.splice(rem.indexOf(chosen), 1);
+        cur = chosen;
+      }
+      return false;
+    }
+
+    function generatePuzzle(level) {
+      const tier = getLevelTierMeta(level);
+      let maxTrack, queueSize, algoPool, eventCount, insertPerEvent, trickyLevel;
+
+      if (level === 1) {
+        maxTrack = 99; queueSize = 3; algoPool = ['FCFS']; eventCount = 0; insertPerEvent = 0; trickyLevel = 0;
+      } else if (level === 2) {
+        maxTrack = 99; queueSize = 4; algoPool = ['SSCF']; eventCount = 0; insertPerEvent = 0; trickyLevel = 0;
+      } else if (level === 3) {
+        maxTrack = 99; queueSize = 4; algoPool = ['SCAN', 'LOOK']; eventCount = 0; insertPerEvent = 0; trickyLevel = 1;
+      } else if (level === 4) {
+        maxTrack = 99; queueSize = 5; algoPool = ['SCAN', 'LOOK', 'C-SCAN', 'C-LOOK']; eventCount = 0; insertPerEvent = 0; trickyLevel = 1;
+      } else if (level <= 6) {
+        maxTrack = 99; queueSize = level === 5 ? 5 : 6;
+        algoPool = level === 5 ? ['SSCF', 'SCAN', 'LOOK', 'FCFS'] : ['C-SCAN', 'C-LOOK', 'SCAN', 'SSCF'];
+        eventCount = 1; insertPerEvent = 1; trickyLevel = 2;
+      } else if (level <= 9) {
+        maxTrack = 99; queueSize = Math.min(7, 5 + Math.floor((level - 5) / 2));
+        algoPool = ['SSCF', 'SCAN', 'C-SCAN', 'LOOK', 'C-LOOK', 'FCFS'];
+        eventCount = Math.random() < 0.8 ? 1 : 0; insertPerEvent = 1; trickyLevel = 3;
+      } else if (level <= 14) {
+        maxTrack = Math.random() < 0.65 ? 199 : 99;
+        queueSize = Math.min(9, 6 + Math.floor((level - 8) / 2));
+        algoPool = ['SSCF', 'SCAN', 'C-SCAN', 'LOOK', 'C-LOOK', 'FCFS'];
+        eventCount = Math.random() < 0.9 ? (level >= 12 && Math.random() < 0.45 ? 2 : 1) : 0;
+        insertPerEvent = (eventCount === 1 && Math.random() < 0.5) ? 2 : 1; trickyLevel = 4;
+      } else {
+        maxTrack = Math.random() < 0.8 ? 199 : 99;
+        queueSize = Math.min(11, 8 + Math.floor((level - 14) / 3));
+        algoPool = ['SSCF', 'SCAN', 'C-SCAN', 'LOOK', 'C-LOOK', 'FCFS'];
+        eventCount = Math.random() < 0.65 ? 2 : 1; insertPerEvent = Math.random() < 0.45 ? 2 : 1; trickyLevel = 5;
+      }
+
+      const algo = pickRandom(algoPool);
+      const direction = (level <= 3 && algo !== 'FCFS') ? 'right' : (Math.random() < 0.5 ? 'right' : 'left');
+      let head, values;
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const used = new Set();
+        if (trickyLevel === 0) {
+          head = randInt(4, 15) * 5;
+          used.add(head);
+          values = [];
+          while (values.length < queueSize) {
+            const v = randInt(1, 19) * 5;
+            if (!used.has(v)) { used.add(v); values.push(v); }
+          }
+        } else {
+          head = randInt(Math.round(maxTrack * 0.18), Math.round(maxTrack * 0.82));
+          used.add(head);
+          values = [];
+          const minB = trickyLevel >= 3 ? 1 : 4, maxB = trickyLevel >= 3 ? maxTrack - 1 : maxTrack - 4;
+          const leftTarget = Math.max(1, Math.floor(queueSize * 0.4));
+          const rightTarget = Math.max(1, queueSize - leftTarget);
+          const addUnique = (v) => {
+            const c = Math.max(minB, Math.min(maxB, Math.round(v)));
+            if (!used.has(c)) { used.add(c); values.push(c); return true; }
+            return false;
+          };
+
+          if (trickyLevel >= 3) {
+            addUnique(Math.random() < 0.5 ? randInt(1, 5) : randInt(maxTrack - 5, maxTrack - 1));
+            const nearGap = randInt(3, 8);
+            addUnique(head + nearGap);
+            addUnique(head - (nearGap + randInt(1, 3)));
+          }
+          let s = 0;
+          while (values.filter(v => v < head).length < leftTarget && values.length < queueSize && s++ < 80) {
+            if (trickyLevel >= 2 && values.length > 0 && Math.random() < 0.45) {
+              const anc = pickRandom(values.filter(v => v < head).concat([head]));
+              addUnique(anc - randInt(2, Math.max(6, Math.round(maxTrack * 0.08))));
+            } else addUnique(randInt(minB, head - 1));
+          }
+          s = 0;
+          while (values.filter(v => v > head).length < rightTarget && values.length < queueSize && s++ < 80) {
+            if (trickyLevel >= 2 && values.length > 0 && Math.random() < 0.45) {
+              const anc = pickRandom(values.filter(v => v > head).concat([head]));
+              addUnique(anc + randInt(2, Math.max(6, Math.round(maxTrack * 0.08))));
+            } else addUnique(randInt(head + 1, maxB));
+          }
+          s = 0;
+          while (values.length < queueSize && s++ < 100) addUnique(randInt(minB, maxB));
+          values = shuffle(values);
+        }
+
+        if (algo === 'SSCF' && hasSscfTie(head, values)) continue;
+        if (ALGO_META[algo].usesDirection && (!values.some(v => v < head) || !values.some(v => v > head))) continue;
+        break;
+      }
+
+      const initialQueue = values.map((v, i) => ({ id: i + 1, value: v }));
+      const allUsed = new Set([head, ...values]);
+      const events = [];
+
+      if (eventCount > 0) {
+        let curEvents = [];
+        for (let eIdx = 0; eIdx < eventCount; eIdx++) {
+          const curSched = computeDynamicSchedule(algo, head, initialQueue, direction, maxTrack, curEvents, true);
+          const prevTrigger = curEvents.length > 0 ? curEvents[curEvents.length - 1].triggerStep : 0;
+          const candidateSteps = [];
+          for (let si = Math.max(1, prevTrigger + 2); si <= curSched.steps.length - 2; si++) {
+            if (curSched.steps[si].type === 'queue') candidateSteps.push(si);
+          }
+          if (candidateSteps.length === 0) break;
+
+          const triggerStep = candidateSteps[Math.min(candidateSteps.length - 1, randInt(0, Math.min(2, candidateSteps.length - 1)))];
+          const headAtTrigger = curSched.steps[triggerStep].value;
+          const prefix = curSched.steps.slice(0, triggerStep + 1);
+          const servedIds = new Set(prefix.filter(s => s.type === 'queue').map(s => s.id));
+          const remVals = [
+            ...initialQueue.filter(q => !servedIds.has(q.id)).map(q => q.value),
+            ...curEvents.flatMap(ev => ev.values)
+          ];
+
+          const insertedVals = [];
+          for (let k = 0; k < insertPerEvent; k++) {
+            let chosen = null;
+            for (let t = 0; t < 60; t++) {
+              let cand;
+              if (algo === 'SSCF' || algo === 'FCFS') {
+                const offset = randInt(2, Math.max(8, Math.round(maxTrack * 0.1))) * (Math.random() < 0.5 ? 1 : -1);
+                cand = Math.max(1, Math.min(maxTrack - 1, headAtTrigger + offset));
+              } else {
+                const sign = Math.random() < 0.5 ? 1 : -1;
+                cand = Math.max(1, Math.min(maxTrack - 1, headAtTrigger + sign * randInt(3, Math.max(12, Math.round(maxTrack * 0.2)))));
+              }
+              if (allUsed.has(cand)) continue;
+              if (algo === 'SSCF' && hasSscfTie(headAtTrigger, [...remVals, ...insertedVals, cand])) continue;
+              chosen = cand;
+              break;
+            }
+            if (chosen !== null) { allUsed.add(chosen); insertedVals.push(chosen); }
+          }
+          if (insertedVals.length > 0) {
+            const evObj = { id: eIdx + 1, triggerStep, triggerTrack: headAtTrigger, values: insertedVals, triggered: false };
+            curEvents.push(evObj);
+            events.push(evObj);
+          }
+        }
+      }
+
+      return {
+        level,
+        tierName: tier.name,
+        tierClass: tier.cls,
+        algo, direction, maxTrack, head, initialQueue, events
+      };
+    }
+
+    // 嚴格檢查不可跳關：僅允許進入 <= unlockedLevel 的關卡
+    function startChallengeLevel(levelNum) {
+      if (levelNum > challengeState.unlockedLevel) {
+        showMapToast(`🔒 第 ${levelNum} 關尚未解鎖！必須先通過第 ${challengeState.unlockedLevel} 關。`);
+        return;
+      }
+      stopAnimation();
+      challengeState.view = 'play';
+      challengeState.level = levelNum;
+      challengeState.worldPage = Math.ceil(levelNum / LEVELS_PER_WORLD);
+      challengeState.puzzle = generatePuzzle(levelNum);
+      challengeState.userHead = null;
+      challengeState.userSteps = [];
+      challengeState.nextId = 1;
+      challengeState.undoStack = [];
+      challengeState.canvasMode = 'auto';
+      challengeState.selectedNode = null;
+      challengeState.gradeResult = null;
+      challengeState.showSolution = false;
+      challengeState.wrongAttempts = 0;
+      challengeState.hintsUsed = 0;
+      challengeState.viewedSolution = false;
+      challengeState.resetConfirmArmed = false;
+      hoverTrack = null;
+      hoverNodeKey = null;
+      renderAll();
+    }
+
+    function openLevelMap() {
+      stopAnimation();
+      challengeState.view = 'map';
+      challengeState.resetConfirmArmed = false;
+      challengeState.worldPage = Math.ceil(challengeState.level / LEVELS_PER_WORLD);
+      renderAll();
+    }
+
+    function showMapToast(msg) {
+      mapToastEl.textContent = msg;
+      mapToastEl.classList.add('visible');
+      if (challengeState.mapToastTimer) clearTimeout(challengeState.mapToastTimer);
+      challengeState.mapToastTimer = setTimeout(() => {
+        mapToastEl.classList.remove('visible');
+      }, 2400);
+    }
+
+    function getChallengeExpected(includeAllEvents = false) {
+      const p = challengeState.puzzle;
+      if (!p) return { steps: [], sequence: [], totalSeek: 0, formulaParts: [] };
+      const activeEvents = includeAllEvents ? p.events : p.events.filter(e => e.triggered);
+      return computeDynamicSchedule(p.algo, p.head, p.initialQueue, p.direction, p.maxTrack, activeEvents, true);
+    }
+
+    function getUserChallengeSteps() {
+      const steps = [];
+      if (challengeState.userHead !== null) steps.push({ value: challengeState.userHead, type: 'head', id: 'head', isWrapJump: false });
+      for (const s of challengeState.userSteps) steps.push({ value: s.value, type: 'queue', id: s.id, isWrapJump: false });
+      return steps;
+    }
+
+    function checkChallengeInterrupts() {
+      const p = challengeState.puzzle;
+      if (!p || p.events.length === 0) return false;
+      let newlyTriggered = false;
+      const userSteps = getUserChallengeSteps();
+
+      for (const ev of p.events) {
+        if (ev.triggered) continue;
+        const priorTriggered = p.events.filter(e => e.triggered);
+        const expectedBefore = computeDynamicSchedule(p.algo, p.head, p.initialQueue, p.direction, p.maxTrack, priorTriggered, true);
+        if (userSteps.length >= ev.triggerStep + 1) {
+          let ok = true;
+          for (let i = 0; i <= ev.triggerStep; i++) {
+            if (!expectedBefore.steps[i] || userSteps[i].value !== expectedBefore.steps[i].value) { ok = false; break; }
+          }
+          if (ok) {
+            ev.triggered = true;
+            newlyTriggered = true;
+            challengeState.gradeResult = null;
+          }
+        }
+        break;
+      }
+
+      if (newlyTriggered) {
+        chInterruptBanner.classList.remove('visible');
+        void chInterruptBanner.offsetWidth;
+      }
+      return newlyTriggered;
+    }
+
+    function gradeChallenge() {
+      const p = challengeState.puzzle;
+      if (!p) return;
+      const profile = getHintProfile(p.level);
+
+      if (checkChallengeInterrupts()) {
+        challengeState.gradeResult = {
+          passed: false, type: 'info', firstWrongIdx: -1,
+          message: '⚡ 剛剛觸發了突發插入事件！請依照新加入的磁柱請求，繼續完成剩餘路徑後再送出檢查。'
+        };
+        renderAll();
+        return;
+      }
+
+      const userSteps = getUserChallengeSteps();
+      const expected = getChallengeExpected(false);
+      const expSteps = expected.steps;
+      const hasPendingEvents = p.events.some(e => !e.triggered);
+
+      const failWith = (firstWrongIdx, fullMsg, stepOnlyMsg, minimalMsg) => {
+        challengeState.wrongAttempts += 1;
+        let msg;
+        if (profile.gradeDetail === 'full') msg = fullMsg;
+        else if (profile.gradeDetail === 'stepOnly') msg = stepOnlyMsg;
+        else if (profile.gradeDetail === 'minimal') msg = minimalMsg;
+        else msg = '❌ 還原路徑不正確，請重新檢查每一步順序與邊界／突發規則！（本關為無提示大師模式）';
+
+        challengeState.gradeResult = {
+          passed: false,
+          type: 'error',
+          firstWrongIdx: profile.markWrongDot ? firstWrongIdx : -1,
+          message: msg
+        };
+        renderAll();
+      };
+
+      if (userSteps.length === 0) {
+        failWith(0,
+          `請先在畫布上拖曳放上讀寫頭啟始位置（${p.head}）與後續移動位置！`,
+          '請先在畫布上放置讀寫頭與後續移動位置！',
+          '畫布尚未放置任何節點。'
+        );
+        return;
+      }
+
+      const minLen = Math.min(userSteps.length, expSteps.length);
+      for (let i = 0; i < minLen; i++) {
+        if (userSteps[i].value !== expSteps[i].value) {
+          const got = userSteps[i].value, want = expSteps[i].value;
+          let fullMsg = '';
+          if (i === 0) fullMsg = `讀寫頭啟始位置不正確：你放在 ${got}，題目指定為 ${want}。`;
+          else if (expSteps[i].type === 'boundary' && (p.algo === 'SCAN' || p.algo === 'C-SCAN')) fullMsg = `第 ${i} 步有誤（你放在 ${got}）：${p.algo} 必須先移動至磁碟邊緣端點（${want}）！`;
+          else if ((got === 0 || got === p.maxTrack) && (p.algo === 'LOOK' || p.algo === 'C-LOOK')) fullMsg = `第 ${i} 步有誤（你放在 ${got}）：${p.algo} 不必走到磁碟最端點，到達最後一個請求即可直接折返／跳回！`;
+          else if (p.algo === 'C-SCAN' || p.algo === 'C-LOOK') fullMsg = `第 ${i} 步位置有誤（你放在 ${got}）：請注意 ${p.algo} 折返後仍須維持「${p.direction === 'right' ? '由小到大往右' : '由大到小往左'}」同方向服務。`;
+          else if (p.algo === 'SSCF') {
+            const prevVal = expSteps[i - 1].value;
+            fullMsg = `第 ${i} 步位置有誤（你放在 ${got}，距 ${prevVal} 為 ${Math.abs(got - prevVal)}）：目前還有距離 ${prevVal} 更近的未服務磁柱！`;
+          } else {
+            fullMsg = `第 ${i} 步位置有誤（你放在 ${got}），請重新確認 ${ALGO_META[p.algo].label} 的移動順序（可直接左右拖曳紅點修正）。`;
+          }
+          const stepOnlyMsg = i === 0
+            ? '讀寫頭啟始位置不正確，請重新確認題目數值。'
+            : `第 ${i} 步位置不正確（已標紅點），請重新核對演算法順序。`;
+          const minimalMsg = '路徑中有錯誤節點（已標記紅點），請自行檢視修正。';
+          failWith(i, fullMsg, stepOnlyMsg, minimalMsg);
+          return;
+        }
+      }
+
+      if (userSteps.length < expSteps.length || hasPendingEvents) {
+        const missingOnlyFinalScanEdge = !hasPendingEvents &&
+          p.algo === 'SCAN' &&
+          userSteps.length === expSteps.length - 1 &&
+          expSteps[expSteps.length - 1].type === 'boundary';
+        const fullMsg = missingOnlyFinalScanEdge
+          ? `前面步驟完全正確！但依教科書 SCAN 規則，最後還須碰到磁碟邊緣（${expSteps[expSteps.length - 1].value}）才算結束！`
+          : `目前前 ${userSteps.length - 1} 步完全正確！但還尚未完成全部移動，請繼續往後拖曳放置下一步。`;
+        const stepOnlyMsg = '目前路徑尚未完整，請檢查是否遺漏後續步驟或端點。';
+        const minimalMsg = '路徑尚未完成，步數不足。';
+        failWith(userSteps.length, fullMsg, stepOnlyMsg, minimalMsg);
+        return;
+      }
+
+      if (userSteps.length > expSteps.length) {
+        failWith(expSteps.length,
+          `前面路徑都正確，但多放置了 ${userSteps.length - expSteps.length} 個多餘節點（請右鍵刪除或復原）。`,
+          '路徑包含多餘的節點，請刪減後再檢查。',
+          '路徑步數過多，請檢查多餘節點。'
+        );
+        return;
+      }
+
+      // 過關！計算星等（1~3 星）並解鎖下一關
+      let earnedStars = 3;
+      if (challengeState.viewedSolution || challengeState.wrongAttempts >= 3) earnedStars = 1;
+      else if (challengeState.wrongAttempts > 0 || challengeState.hintsUsed > 0) earnedStars = 2;
+
+      const prevStars = challengeState.stars[p.level] || 0;
+      challengeState.stars[p.level] = Math.max(prevStars, earnedStars);
+      if (p.level >= challengeState.unlockedLevel) {
+        challengeState.unlockedLevel = p.level + 1;
+      }
+      challengeState.streak += 1;
+      saveCampaignProgress();
+
+      const starText = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+      const eventBonus = p.events.some(e => e.triggered) ? '，並完美應對了突發插隊事件' : '';
+      challengeState.gradeResult = {
+        passed: true,
+        type: 'success',
+        firstWrongIdx: -1,
+        earnedStars,
+        message: `🎉 恭喜通過第 ${p.level} 關（${starText}）${eventBonus}！總移動磁柱數 = ${expected.totalSeek}，已解鎖第 ${p.level + 1} 關！`
+      };
+      renderAll();
+    }
+
+    function giveChallengeHint() {
+      const p = challengeState.puzzle;
+      if (!p) return;
+      const profile = getHintProfile(p.level);
+      if (profile.maxHints === 0 || challengeState.hintsUsed >= profile.maxHints) return;
+
+      challengeState.hintsUsed += 1;
+      const userSteps = getUserChallengeSteps();
+      const expSteps = getChallengeExpected(false).steps;
+      let msg = null;
+
+      for (let i = 0; i < expSteps.length; i++) {
+        if (!userSteps[i] || userSteps[i].value !== expSteps[i].value) {
+          const target = expSteps[i];
+          const isEdit = Boolean(userSteps[i]);
+
+          if (profile.hintStyle === 'exact') {
+            if (i === 0) {
+              msg = `💡 提示：讀寫頭啟始位置應放在「${target.value}」。`;
+            } else if (target.type === 'boundary' && i === expSteps.length - 1 && p.algo === 'SCAN') {
+              msg = `💡 提示：依教科書 SCAN 規則，最後一步（第 ${i} 步）須碰到磁碟邊緣「${target.value}」才算結束！`;
+            } else if (target.type === 'boundary') {
+              msg = `💡 提示：第 ${i} 步應移動至磁碟端點「${target.value}」（${p.algo} 規則）。`;
+            } else {
+              msg = isEdit
+                ? `💡 提示：第 ${i} 步應調整為「${target.value}」（目前為 ${userSteps[i].value}）。`
+                : `💡 提示：第 ${i} 步的下一個目標磁柱是「${target.value}」。`;
+            }
+          } else {
+            // 模糊提示（Lv 5–6：只給方向與區間，不直接給確切數字）
+            if (i === 0) {
+              msg = '💡 模糊提示：請先確認第一個點對準題目指定的讀寫頭啟始位置。';
+            } else if (target.type === 'boundary') {
+              msg = `💡 模糊提示：第 ${i} 步請留意 ${p.algo} 的磁碟邊緣端點規則！`;
+            } else {
+              const prevVal = expSteps[i - 1].value;
+              const side = target.value > prevVal ? '右側（數值較大方向）' : '左側（數值較小方向）';
+              const low = Math.max(0, Math.floor(target.value / 15) * 15);
+              const high = Math.min(p.maxTrack, low + 15);
+              msg = `💡 模糊提示：第 ${i} 步應從 ${prevVal} 往${side}尋找，目標落於 ${low}～${high} 區間內。`;
+            }
+          }
+          break;
+        }
+      }
+
+      if (!msg && userSteps.length > expSteps.length) {
+        msg = '💡 提示：前面步驟都正確，請刪除最後多餘的節點。';
+      }
+      challengeState.gradeResult = {
+        passed: false, type: 'info', firstWrongIdx: -1,
+        message: msg || '💡 看起來已經完整了，請按「送出答案檢查」！'
+      };
+      renderAll();
+    }
+
+    // =========================================================
+    // 憤怒鳥風格選關地圖渲染
+    // =========================================================
+    function renderLevelMap() {
+      const page = challengeState.worldPage;
+      const startLv = (page - 1) * LEVELS_PER_WORLD + 1;
+      const endLv = page * LEVELS_PER_WORLD;
+
+      const worldTitles = [
+        '世界 1：磁碟排程啟蒙',
+        '世界 2：無限煉獄領域',
+        '世界 3：極速磁臂試煉'
+      ];
+      const worldName = page <= worldTitles.length ? worldTitles[page - 1] : `世界 ${page}：無盡磁柱深淵`;
+      mapWorldHeading.textContent = worldName;
+      worldPageLabel.textContent = `世界 ${page}（第 ${startLv}–${endLv} 關）`;
+
+      const totalStars = Object.values(challengeState.stars).reduce((acc, s) => acc + (Number(s) || 0), 0);
+      mapTotalStars.textContent = String(totalStars);
+      btnMapContinue.textContent = `▶ 挑戰第 ${challengeState.unlockedLevel} 關`;
+      btnMapReset.textContent = challengeState.resetConfirmArmed ? '再點一次確認重置' : '重置進度';
+
+      btnWorldPrev.disabled = page <= 1;
+      const maxBrowsePage = Math.ceil(challengeState.unlockedLevel / LEVELS_PER_WORLD) + 1;
+      btnWorldNext.disabled = page >= maxBrowsePage;
+
+      mapGridEl.innerHTML = '';
+      for (let lv = startLv; lv <= endLv; lv++) {
+        const isUnlocked = lv <= challengeState.unlockedLevel;
+        const stars = challengeState.stars[lv] || 0;
+        const isCleared = stars > 0;
+        const isCurrent = lv === challengeState.unlockedLevel && !isCleared;
+        const tier = getLevelTierMeta(lv);
+
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.dataset.level = String(lv);
+
+        if (!isUnlocked) {
+          tile.className = 'level-tile locked';
+          tile.title = `需先通過第 ${challengeState.unlockedLevel} 關才能解鎖`;
+          tile.innerHTML = `
+            <span class="tile-tag">${tier.short}</span>
+            <span class="tile-lock">🔒</span>
+            <span style="font-size:12px;font-weight:700;">第 ${lv} 關</span>
+          `;
+          tile.addEventListener('click', () => {
+            tile.classList.remove('shake');
+            void tile.offsetWidth;
+            tile.classList.add('shake');
+            showMapToast(`🔒 第 ${lv} 關尚未解鎖！不可跳關，請先通過第 ${challengeState.unlockedLevel} 關。`);
+          });
+        } else {
+          tile.className = `level-tile ${isCleared ? 'cleared' : 'current'}`;
+          tile.title = isCleared
+            ? `第 ${lv} 關（已過關 ${stars} 星，點擊可換關重玩）`
+            : `點擊開始挑戰第 ${lv} 關`;
+          const starsHtml = [1, 2, 3].map(s =>
+            `<span class="${s <= stars ? 'star-on' : 'star-off'}">${s <= stars ? '★' : '☆'}</span>`
+          ).join('');
+          tile.innerHTML = `
+            <span class="tile-tag">${isCurrent ? 'PLAY · ' + tier.short : tier.short}</span>
+            <span class="tile-number">${lv}</span>
+            <span class="tile-stars" aria-label="${stars} 顆星">${starsHtml}</span>
+          `;
+          tile.addEventListener('click', () => startChallengeLevel(lv));
+        }
+
+        mapGridEl.appendChild(tile);
+      }
+    }
+
+    // =========================================================
+    // 座標換算、Undo 與 SVG 繪圖引擎
+    // =========================================================
+    function getActiveMaxTrack() {
+      return appMode === 'challenge' && challengeState.puzzle ? challengeState.puzzle.maxTrack : freeState.maxTrack;
+    }
+    const trackToX = (val) => PAD_L + (val / getActiveMaxTrack()) * TRACK_W;
+    function clientToSvgPoint(clientX, clientY) {
+      const rect = svgEl.getBoundingClientRect(), vb = svgEl.viewBox.baseVal;
+      return {
+        x: ((clientX - rect.left) / rect.width) * vb.width,
+        y: ((clientY - rect.top) / rect.height) * vb.height,
+        inside: clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom
+      };
+    }
+    const svgXToTrack = (svgX) => Math.round(Math.max(0, Math.min(1, (svgX - PAD_L) / TRACK_W)) * getActiveMaxTrack());
+
+    function takeSnapshot() {
+      if (appMode === 'challenge') return { userHead: challengeState.userHead, userSteps: challengeState.userSteps.map(s => ({ ...s })), nextId: challengeState.nextId };
+      return { head: freeState.head, queue: freeState.queue.map(q => ({ ...q })), nextId: freeState.nextId };
+    }
+    function pushUndo(snapshot) {
+      const stack = appMode === 'challenge' ? challengeState.undoStack : freeState.undoStack;
+      stack.push(snapshot || takeSnapshot());
+      if (stack.length > 60) stack.shift();
+    }
+    function restoreUndo() {
+      stopAnimation();
+      if (appMode === 'challenge') {
+        if (challengeState.undoStack.length === 0) return;
+        const snap = challengeState.undoStack.pop();
+        challengeState.userHead = snap.userHead;
+        challengeState.userSteps = snap.userSteps;
+        challengeState.nextId = snap.nextId;
+        challengeState.gradeResult = null;
+      } else {
+        if (freeState.undoStack.length === 0) return;
+        const snap = freeState.undoStack.pop();
+        freeState.head = snap.head;
+        freeState.queue = snap.queue;
+        freeState.nextId = snap.nextId;
+      }
+      renderAll();
+    }
+
+    function wrapCommaNumbers(prefix, numbers, maxCharsPerLine) {
+      if (numbers.length === 0) return [prefix];
+      const lines = [];
+      let current = prefix;
+      numbers.forEach((num, idx) => {
+        const piece = (idx === 0 ? '' : ', ') + String(num);
+        if (current.length + piece.length > maxCharsPerLine && current !== prefix) { lines.push(current + ','); current = String(num); }
+        else current += piece;
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    function layoutAxisLabels(values) {
+      const unique = [...new Set(values)].sort((a, b) => a - b);
+      const labels = unique.map(val => ({ val, idealX: trackToX(val), x: trackToX(val), row: 0 }));
+      const staggerThreshold = getActiveMaxTrack() > 99 ? 31 : 25;
+      const sameRowGap = getActiveMaxTrack() > 99 ? 29 : 23;
+      for (let i = 1; i < labels.length; i++) if (labels[i].x - labels[i - 1].x < staggerThreshold && labels[i - 1].row === 0) labels[i].row = 1;
+      for (const row of [0, 1]) {
+        const rowItems = labels.filter(l => l.row === row);
+        for (let pass = 0; pass < 6; pass++) {
+          for (let i = 1; i < rowItems.length; i++) {
+            const gap = rowItems[i].x - rowItems[i - 1].x;
+            if (gap < sameRowGap) {
+              const push = (sameRowGap - gap) / 2;
+              rowItems[i - 1].x = Math.max(PAD_L - 12, rowItems[i - 1].x - push);
+              rowItems[i].x = Math.min(SVG_WIDTH - PAD_R + 12, rowItems[i].x + push);
+            }
+          }
+        }
+      }
+      return labels;
+    }
+
+    function svgElCreate(tag, attrs = {}, textContent = null) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      if (textContent !== null) el.textContent = textContent;
+      return el;
+    }
+
+    function renderDiagram() {
+      const isChallenge = appMode === 'challenge';
+      const maxTrack = getActiveMaxTrack();
+
+      let currentHead, currentQueue, displaySteps, displaySequence, algoDisplayName, includeWrap, solutionSteps = null;
+      if (isChallenge) {
+        const p = challengeState.puzzle;
+        currentHead = challengeState.userHead;
+        currentQueue = challengeState.userSteps;
+        displaySteps = getUserChallengeSteps();
+        displaySequence = displaySteps.slice(1).map(s => s.value);
+        algoDisplayName = p ? ALGO_META[p.algo].label : 'FCFS';
+        includeWrap = true;
+        if (challengeState.showSolution && p) solutionSteps = getChallengeExpected(false).steps;
+      } else {
+        currentHead = freeState.head;
+        currentQueue = freeState.queue;
+        const sched = computeSchedule(freeState.algo, freeState.head, freeState.queue, freeState.direction, freeState.maxTrack, freeState.includeWrapSeek);
+        displaySteps = sched.steps;
+        displaySequence = sched.sequence;
+        algoDisplayName = ALGO_META[freeState.algo].label;
+        includeWrap = freeState.includeWrapSeek;
+      }
+
+      const schedule = finalizeScheduleMetrics(displaySteps, includeWrap);
+      const isEmpty = currentHead === null && currentQueue.length === 0 && !solutionSteps;
+
+      let headerHeadStr = '', headerQueueLines = [], headerDirLine = '';
+      const activeAlgoKey = isChallenge ? (challengeState.puzzle?.algo || 'FCFS') : freeState.algo;
+      const activeDirKey = isChallenge ? (challengeState.puzzle?.direction || 'right') : freeState.direction;
+      if (!isEmpty) {
+        if (isChallenge) {
+          const p = challengeState.puzzle;
+          headerHeadStr = p ? String(p.head) : '—';
+          const qVals = p ? [...p.initialQueue.map(q => q.value), ...p.events.filter(e => e.triggered).flatMap(e => e.values)] : [];
+          headerQueueLines = wrapCommaNumbers('佇列 = ', qVals, 38);
+        } else {
+          headerHeadStr = currentHead !== null ? String(currentHead) : '（未設定）';
+          headerQueueLines = wrapCommaNumbers('佇列 = ', currentQueue.map(q => q.value), 38);
+        }
+        if (ALGO_META[activeAlgoKey].usesDirection) {
+          headerDirLine = activeDirKey === 'left' ? '假設讀寫頭先往編號小的方向移動' : '假設讀寫頭先往編號大的方向移動';
+        }
+      }
+      const extraHeaderH = Math.max(0, headerQueueLines.length - 1) * 22 + (headerDirLine ? 24 : 0);
+
+      const axisValues = [];
+      if (!isEmpty) {
+        axisValues.push(0, maxTrack);
+        if (currentHead !== null) axisValues.push(currentHead);
+        for (const q of currentQueue) axisValues.push(q.value);
+        if (solutionSteps) for (const s of solutionSteps) axisValues.push(s.value);
+      }
+      const axisLabels = layoutAxisLabels(axisValues);
+      const hasStaggeredAxis = axisLabels.some(l => l.row === 1);
+
+      const AXIS_Y = 118 + extraHeaderH + (hasStaggeredAxis ? 18 : 0);
+      const maxRows = Math.max(displaySteps.length, solutionSteps ? solutionSteps.length : 0);
+      const FIRST_ROW_Y = AXIS_Y + 38;
+      const ROW_STEP = maxRows > 11 ? 34 : 38;
+      const lastDotY = maxRows > 0 ? FIRST_ROW_Y + (maxRows - 1) * ROW_STEP : AXIS_Y + 120;
+
+      const seqLines = displaySequence.length > 0 ? wrapCommaNumbers('', displaySequence, 30) : [];
+      let footerBeside = false;
+      if (seqLines.length > 0 && displaySteps.length >= 3) {
+        const lastFew = displaySteps.slice(Math.max(0, displaySteps.length - 3));
+        if (Math.max(...lastFew.map(s => trackToX(s.value))) < 515) footerBeside = true;
+      }
+
+      const footerHeight = seqLines.length > 0 ? (seqLines.length + 1) * 22 + 12 : 0;
+      const SVG_HEIGHT = Math.max(330, footerBeside ? Math.max(lastDotY + 46, lastDotY - 12 + footerHeight) : lastDotY + 48 + footerHeight);
+
+      svgEl.setAttribute('viewBox', `0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`);
+      svgEl.innerHTML = '';
+
+      const defs = svgElCreate('defs');
+      const addMk = (id, fill) => {
+        const mk = svgElCreate('marker', { id, markerWidth: '10', markerHeight: '7', refX: '8.5', refY: '3.5', orient: 'auto' });
+        mk.appendChild(svgElCreate('polygon', { points: '0 0.7, 9.5 3.5, 0 6.3', fill }));
+        defs.appendChild(mk);
+      };
+      addMk('arrow-black', '#111111');
+      addMk('arrow-wrap', '#64748b');
+      addMk('arrow-green', '#15803d');
+      addMk('arrow-red', '#dc2626');
+      svgEl.appendChild(defs);
+
+      svgEl.appendChild(svgElCreate('rect', { x: 0, y: 0, width: SVG_WIDTH, height: SVG_HEIGHT, fill: '#ffffff' }));
+
+      if (!isEmpty) {
+        const headerGroup = svgElCreate('g', { class: 'diagram-serif', fill: '#111111' });
+        headerGroup.appendChild(svgElCreate('text', { x: 410, y: 30, 'font-size': '18' }, `讀寫頭啟始位置：${headerHeadStr}`));
+        headerQueueLines.forEach((line, i) => headerGroup.appendChild(svgElCreate('text', { x: 410, y: 54 + i * 22, 'font-size': '18' }, line)));
+        if (headerDirLine) headerGroup.appendChild(svgElCreate('text', { x: 410, y: 54 + headerQueueLines.length * 22 + 2, 'font-size': '18' }, headerDirLine));
+        svgEl.appendChild(headerGroup);
+      }
+
+      const axisGroup = svgElCreate('g');
+      axisGroup.appendChild(svgElCreate('line', { x1: PAD_L, y1: AXIS_Y, x2: SVG_WIDTH - PAD_R, y2: AXIS_Y, stroke: '#111111', 'stroke-width': '1.2' }));
+      [PAD_L, SVG_WIDTH - PAD_R].forEach(tx => axisGroup.appendChild(svgElCreate('line', { x1: tx, y1: AXIS_Y - 11, x2: tx, y2: AXIS_Y + 11, stroke: '#111111', 'stroke-width': '1.2' })));
+
+      if (!isEmpty) {
+        if (currentHead !== null) {
+          const hx = trackToX(currentHead);
+          axisGroup.appendChild(svgElCreate('line', { x1: hx, y1: AXIS_Y - 11, x2: hx, y2: AXIS_Y + 11, stroke: '#111111', 'stroke-width': '1.2' }));
+        }
+        const uniqueTicks = [...new Set([...currentQueue.map(q => q.value), ...(solutionSteps ? solutionSteps.map(s => s.value) : [])])];
+        for (const tv of uniqueTicks) {
+          if (tv === 0 || tv === maxTrack || tv === currentHead) continue;
+          const qx = trackToX(tv);
+          axisGroup.appendChild(svgElCreate('line', { x1: qx, y1: AXIS_Y - 5, x2: qx, y2: AXIS_Y + 5, stroke: '#4b5563', 'stroke-width': '1' }));
+        }
+        for (const lbl of axisLabels) {
+          const labelY = lbl.row === 0 ? AXIS_Y - 18 : AXIS_Y - 36;
+          if (lbl.row === 1 || Math.abs(lbl.x - lbl.idealX) > 4) {
+            axisGroup.appendChild(svgElCreate('line', { x1: lbl.idealX, y1: AXIS_Y - 6, x2: lbl.x, y2: labelY + 4, stroke: '#9ca3af', 'stroke-width': '0.8', 'stroke-dasharray': '2,2' }));
+          }
+          axisGroup.appendChild(svgElCreate('text', { x: lbl.x, y: labelY, 'text-anchor': 'middle', 'font-size': '17', fill: '#111111', class: 'diagram-serif' }, String(lbl.val)));
+        }
+      }
+      svgEl.appendChild(axisGroup);
+
+      if (isChallenge && solutionSteps && solutionSteps.length > 0) {
+        const solGroup = svgElCreate('g', { opacity: '0.8', 'pointer-events': 'none' });
+        const R = 5.5;
+        for (let i = 1; i < solutionSteps.length; i++) {
+          const x1 = trackToX(solutionSteps[i - 1].value), y1 = FIRST_ROW_Y + (i - 1) * ROW_STEP;
+          const x2 = trackToX(solutionSteps[i].value), y2 = FIRST_ROW_Y + i * ROW_STEP;
+          const dx = x2 - x1, dy = y2 - y1, dist = Math.hypot(dx, dy);
+          if (dist > R + 4) {
+            solGroup.appendChild(svgElCreate('line', {
+              x1: x1 + (dx / dist) * (R + 1), y1: y1 + (dy / dist) * (R + 1),
+              x2: x2 - (dx / dist) * (R + 3), y2: y2 - (dy / dist) * (R + 3),
+              stroke: '#15803d', 'stroke-width': '1.8', 'stroke-dasharray': '6,4', 'marker-end': 'url(#arrow-green)'
+            }));
+          }
+        }
+        solutionSteps.forEach((step, i) => {
+          const cx = trackToX(step.value), cy = FIRST_ROW_Y + i * ROW_STEP;
+          solGroup.appendChild(svgElCreate('circle', { cx, cy, r: '6', fill: step.type === 'boundary' ? '#ffffff' : '#15803d', stroke: '#15803d', 'stroke-width': '2' }));
+          solGroup.appendChild(svgElCreate('text', { x: cx + 14, y: cy + 5, 'font-size': '13', 'font-weight': '700', fill: '#15803d', stroke: '#ffffff', 'stroke-width': '4', 'paint-order': 'stroke' }, `答:${step.value}`));
+        });
+        svgEl.appendChild(solGroup);
+      }
+
+      if (currentHead === null && currentQueue.length > 0) {
+        currentQueue.forEach((q, idx) => svgEl.appendChild(createInteractiveDot({ cx: trackToX(q.value), cy: FIRST_ROW_Y + idx * ROW_STEP, value: q.value, type: 'queue', id: q.id, isDragging: false, status: 'normal' })));
+      }
+
+      if (displaySteps.length > 0) {
+        const arrowsGroup = svgElCreate('g'), dotsGroup = svgElCreate('g');
+        const R = 5.5, totalSegs = displaySteps.length - 1;
+        const animProgress = (!isChallenge && animState) ? animState.progress : totalSegs;
+
+        const getStepStatus = (idx) => {
+          if (!isChallenge || !challengeState.gradeResult) return 'normal';
+          const gr = challengeState.gradeResult;
+          if (gr.passed) return 'correct';
+          if (gr.firstWrongIdx >= 0) {
+            if (idx < gr.firstWrongIdx) return 'correct';
+            if (idx === gr.firstWrongIdx) return 'wrong';
+          }
+          return 'normal';
+        };
+
+        for (let i = 1; i < displaySteps.length; i++) {
+          const segIndex = i - 1;
+          if (!isChallenge && animState && segIndex >= animProgress) break;
+          const prev = displaySteps[i - 1], curr = displaySteps[i];
+          const x1 = trackToX(prev.value), y1 = FIRST_ROW_Y + (i - 1) * ROW_STEP;
+          const x2 = trackToX(curr.value), y2 = FIRST_ROW_Y + i * ROW_STEP;
+          const segFrac = (!isChallenge && animState) ? Math.min(1, animProgress - segIndex) : 1;
+          const tx = x1 + (x2 - x1) * segFrac, ty = y1 + (y2 - y1) * segFrac;
+          const dx = tx - x1, dy = ty - y1, dist = Math.hypot(dx, dy);
+
+          if (dist > R + 4) {
+            const st = getStepStatus(i);
+            let strokeColor = curr.isWrapJump ? '#64748b' : '#111111';
+            let markerUrl = curr.isWrapJump ? 'url(#arrow-wrap)' : 'url(#arrow-black)';
+            if (st === 'correct') { strokeColor = '#15803d'; markerUrl = 'url(#arrow-green)'; }
+            else if (st === 'wrong') { strokeColor = '#dc2626'; markerUrl = 'url(#arrow-red)'; }
+            const lineAttrs = {
+              x1: x1 + (dx / dist) * (R + 1), y1: y1 + (dy / dist) * (R + 1),
+              x2: tx - (dx / dist) * (segFrac >= 1 ? (R + 3) : 0), y2: ty - (dy / dist) * (segFrac >= 1 ? (R + 3) : 0),
+              stroke: strokeColor, 'stroke-width': st !== 'normal' ? '1.6' : '1.25', 'marker-end': markerUrl
+            };
+            if (curr.isWrapJump) lineAttrs['stroke-dasharray'] = '5,4';
+            arrowsGroup.appendChild(svgElCreate('line', lineAttrs));
+          }
+        }
+        svgEl.appendChild(arrowsGroup);
+
+        if (!isChallenge && animState && totalSegs > 0) {
+          const segIdx = Math.min(totalSegs - 1, Math.floor(animProgress));
+          const frac = Math.min(1, animProgress - segIdx);
+          const curVal = displaySteps[segIdx].value + (displaySteps[segIdx + 1].value - displaySteps[segIdx].value) * frac;
+          const curX = trackToX(curVal), curY = FIRST_ROW_Y + (segIdx + frac) * ROW_STEP;
+          const playGroup = svgElCreate('g', { 'pointer-events': 'none' });
+          playGroup.appendChild(svgElCreate('line', { x1: curX, y1: AXIS_Y, x2: curX, y2: curY, stroke: '#2563eb', 'stroke-width': '1.2', 'stroke-dasharray': '3,3', opacity: '0.65' }));
+          playGroup.appendChild(svgElCreate('polygon', { points: `${curX},${AXIS_Y + 2} ${curX - 6},${AXIS_Y - 9} ${curX + 6},${AXIS_Y - 9}`, fill: '#2563eb' }));
+          playGroup.appendChild(svgElCreate('circle', { cx: curX, cy: curY, r: '6', fill: '#2563eb', stroke: '#ffffff', 'stroke-width': '2' }));
+          svgEl.appendChild(playGroup);
+        }
+
+        const triggeredByStep = new Map();
+        if (isChallenge && challengeState.puzzle) {
+          for (const ev of challengeState.puzzle.events) if (ev.triggered) triggeredByStep.set(ev.triggerStep, ev.values);
+        }
+
+        for (let i = 0; i < displaySteps.length; i++) {
+          if (!isChallenge && animState && i > Math.floor(animProgress) + (animProgress >= totalSegs ? 1 : 0)) break;
+          const step = displaySteps[i], cx = trackToX(step.value), cy = FIRST_ROW_Y + i * ROW_STEP;
+          const nodeKey = step.type === 'head' ? 'head' : (step.type === 'queue' ? `q-${step.id}` : null);
+          const isBeingDragged = dragSession && ((dragSession.type === 'head' && step.type === 'head') || (dragSession.type === 'queue' && step.type === 'queue' && dragSession.id === step.id));
+          if (isBeingDragged || (nodeKey && hoverNodeKey === nodeKey)) {
+            dotsGroup.appendChild(svgElCreate('line', { x1: cx, y1: AXIS_Y, x2: cx, y2: cy, stroke: '#2563eb', 'stroke-width': '1.1', 'stroke-dasharray': '3,3', opacity: '0.6', 'pointer-events': 'none' }));
+          }
+          if (triggeredByStep.has(i)) {
+            const evVals = triggeredByStep.get(i), tagText = `⚡ 插入 ${evVals.join(', ')}`, tagW = tagText.length * 8.5 + 16;
+            const onRight = cx + 16 + tagW < SVG_WIDTH - 12;
+            const tx = onRight ? cx + 14 : Math.max(10, cx - 14 - tagW);
+            const evGroup = svgElCreate('g', { 'pointer-events': 'none' });
+            evGroup.appendChild(svgElCreate('rect', { x: tx, y: cy - 11, width: tagW, height: 20, rx: 10, fill: '#fffbeb', stroke: '#f59e0b', 'stroke-width': '1.2' }));
+            evGroup.appendChild(svgElCreate('text', { x: tx + tagW / 2, y: cy + 3, 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: '#b45309' }, tagText));
+            dotsGroup.appendChild(evGroup);
+          }
+          dotsGroup.appendChild(createInteractiveDot({ cx, cy, value: step.value, type: step.type, id: step.id, isDragging: Boolean(isBeingDragged), status: getStepStatus(i) }));
+        }
+        svgEl.appendChild(dotsGroup);
+      }
+
+      if (seqLines.length > 0) {
+        const footerX = footerBeside ? 535 : 410;
+        const footerY = footerBeside ? Math.max(FIRST_ROW_Y + 40, lastDotY - 18) : lastDotY + 52;
+        const footerGroup = svgElCreate('g', { class: 'diagram-serif', fill: '#111111' });
+        const titlePrefix = isChallenge ? `你的 ${algoDisplayName} 還原移動順序=` : `${algoDisplayName} 演算法讀寫頭位置移動順序=`;
+        footerGroup.appendChild(svgElCreate('text', { x: footerX, y: footerY, 'font-size': '17' }, titlePrefix));
+        seqLines.forEach((line, idx) => footerGroup.appendChild(svgElCreate('text', { x: footerX, y: footerY + 23 + idx * 21, 'font-size': '17' }, line)));
+        svgEl.appendChild(footerGroup);
+      }
+
+      const activePreviewTrack = dragSession
+        ? (dragSession.type === 'head' ? currentHead : (currentQueue.find(q => q.id === dragSession.id)?.value ?? null))
+        : hoverTrack;
+
+      if (activePreviewTrack !== null && !animState) {
+        const gx = trackToX(activePreviewTrack), guideGroup = svgElCreate('g', { 'pointer-events': 'none' });
+        guideGroup.appendChild(svgElCreate('line', { x1: gx, y1: AXIS_Y - 12, x2: gx, y2: SVG_HEIGHT - 16, stroke: '#2563eb', 'stroke-width': '1', 'stroke-dasharray': '4,4', opacity: dragSession ? '0.65' : '0.35' }));
+        const modeFlag = isChallenge ? challengeState.canvasMode : freeState.canvasMode;
+        const isHighChallenge = isChallenge && challengeState.puzzle && challengeState.puzzle.level >= 7;
+        let labelPrefix = '';
+        if (isHighChallenge) {
+          labelPrefix = ''; // 高關卡簡化準星，僅留純座標數字
+        } else if (dragSession) {
+          labelPrefix = dragSession.type === 'head' ? '讀寫頭 ' : '位置 ';
+        } else if (paletteDrag && paletteDrag.insideSvg) {
+          labelPrefix = paletteDrag.mode === 'head' ? '放讀寫頭 ' : '下一步 ';
+        } else if (currentHead === null || modeFlag === 'head') {
+          labelPrefix = '放讀寫頭 ';
+        } else {
+          labelPrefix = isChallenge ? `第 ${currentQueue.length + 1} 步 ` : '新增 ';
+        }
+
+        const pillText = `${labelPrefix}${activePreviewTrack}`;
+        const pillW = Math.max(38, pillText.length * 10 + 16);
+        const clampedPillX = Math.max(pillW / 2 + 8, Math.min(SVG_WIDTH - pillW / 2 - 8, gx));
+        const pillY = Math.max(16, AXIS_Y - (hasStaggeredAxis ? 54 : 40));
+        guideGroup.appendChild(svgElCreate('rect', { x: clampedPillX - pillW / 2, y: pillY - 12, width: pillW, height: 22, rx: 11, fill: dragSession ? '#1d4ed8' : 'rgba(17, 24, 39, 0.84)' }));
+        guideGroup.appendChild(svgElCreate('text', { x: clampedPillX, y: pillY + 3.5, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600', fill: '#ffffff' }, pillText));
+        svgEl.appendChild(guideGroup);
+      }
+
+      return schedule;
+    }
+
+    function createInteractiveDot({ cx, cy, value, type, id, isDragging, status = 'normal' }) {
+      const isBoundary = type === 'boundary';
+      const g = svgElCreate('g', { class: isBoundary ? 'boundary-dot' : `draggable-dot${isDragging ? ' is-dragging' : ''}` });
+
+      let dotColor = '#111111';
+      if (isDragging) dotColor = '#1d4ed8';
+      else if (status === 'correct') dotColor = '#15803d';
+      else if (status === 'wrong') dotColor = '#dc2626';
+
+      if (!isBoundary) {
+        g.appendChild(svgElCreate('circle', { cx, cy, r: '15', fill: 'transparent' }));
+        g.appendChild(svgElCreate('circle', { cx, cy, r: '11', fill: status === 'wrong' ? '#dc2626' : '#2563eb', opacity: isDragging ? '0.32' : (status === 'wrong' ? '0.2' : '0'), class: 'dot-halo' }));
+      }
+      if (isBoundary) {
+        g.appendChild(svgElCreate('title', {}, '磁碟端點（演算法自動折返位置）'));
+        g.appendChild(svgElCreate('circle', { cx, cy, r: '5', fill: '#ffffff', stroke: '#111111', 'stroke-width': '1.8' }));
+      } else {
+        if (isDragging || status === 'wrong') {
+          g.appendChild(svgElCreate('circle', { cx, cy, r: '8.5', fill: 'none', stroke: status === 'wrong' ? '#dc2626' : '#2563eb', 'stroke-width': '1.6' }));
+        }
+        g.appendChild(svgElCreate('circle', { cx, cy, r: '5.5', fill: dotColor }));
+      }
+      g.appendChild(svgElCreate('text', { x: cx, y: cy + 22, 'text-anchor': 'middle', 'font-size': '17', fill: dotColor, 'font-weight': (isDragging || status === 'wrong') ? '700' : '400', class: 'diagram-serif', 'pointer-events': 'none' }, String(value)));
+
+      if (!isBoundary) {
+        const nodeKey = type === 'head' ? 'head' : `q-${id}`;
+        g.addEventListener('pointerenter', () => { hoverNodeKey = nodeKey; if (!dragSession) renderDiagram(); });
+        g.addEventListener('pointerleave', () => { if (hoverNodeKey === nodeKey) { hoverNodeKey = null; if (!dragSession) renderDiagram(); } });
+        g.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation(); stopAnimation();
+          if (appMode === 'challenge') { challengeState.gradeResult = null; challengeState.selectedNode = { type, id }; }
+          else freeState.selectedNode = { type, id };
+          dragSession = { type, id, snapshot: takeSnapshot(), changed: false };
+          svgEl.setPointerCapture(e.pointerId);
+          renderDiagram();
+        });
+        g.addEventListener('contextmenu', (e) => {
+          e.preventDefault(); e.stopPropagation(); stopAnimation(); pushUndo();
+          if (appMode === 'challenge') {
+            if (type === 'head') challengeState.userHead = null;
+            else challengeState.userSteps = challengeState.userSteps.filter(s => s.id !== id);
+            challengeState.gradeResult = null;
+          } else {
+            if (type === 'head') freeState.head = null;
+            else freeState.queue = freeState.queue.filter(q => q.id !== id);
+          }
+          hoverNodeKey = null; renderAll();
+        });
+      }
+      return g;
+    }
+
+    // 畫布指標事件
+    svgEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      stopAnimation();
+      const pt = clientToSvgPoint(e.clientX, e.clientY), track = svgXToTrack(pt.x), snapshot = takeSnapshot();
+      if (appMode === 'challenge') {
+        challengeState.gradeResult = null;
+        if (challengeState.userHead === null || challengeState.canvasMode === 'head') {
+          challengeState.userHead = track; challengeState.canvasMode = 'auto'; challengeState.selectedNode = { type: 'head' };
+          dragSession = { type: 'head', snapshot, changed: true };
+        } else {
+          const ns = { id: challengeState.nextId++, value: track };
+          challengeState.userSteps.push(ns); challengeState.selectedNode = { type: 'queue', id: ns.id };
+          dragSession = { type: 'queue', id: ns.id, snapshot, changed: true };
+        }
+      } else {
+        if (freeState.head === null || freeState.canvasMode === 'head') {
+          freeState.head = track; freeState.canvasMode = 'auto'; freeState.selectedNode = { type: 'head' };
+          dragSession = { type: 'head', snapshot, changed: true };
+        } else {
+          const ni = { id: freeState.nextId++, value: track };
+          freeState.queue.push(ni); freeState.selectedNode = { type: 'queue', id: ni.id };
+          dragSession = { type: 'queue', id: ni.id, snapshot, changed: true };
+        }
+      }
+      hoverTrack = track; svgEl.setPointerCapture(e.pointerId); renderAll();
+    });
+
+    svgEl.addEventListener('pointermove', (e) => {
+      const track = svgXToTrack(clientToSvgPoint(e.clientX, e.clientY).x);
+      if (dragSession) {
+        hoverTrack = track;
+        if (appMode === 'challenge') {
+          if (dragSession.type === 'head') { if (challengeState.userHead !== track) { challengeState.userHead = track; dragSession.changed = true; renderAll(); } }
+          else { const it = challengeState.userSteps.find(s => s.id === dragSession.id); if (it && it.value !== track) { it.value = track; dragSession.changed = true; renderAll(); } }
+        } else {
+          if (dragSession.type === 'head') { if (freeState.head !== track) { freeState.head = track; dragSession.changed = true; renderAll(); } }
+          else { const it = freeState.queue.find(q => q.id === dragSession.id); if (it && it.value !== track) { it.value = track; dragSession.changed = true; renderAll(); } }
+        }
+      } else if (!paletteDrag && hoverTrack !== track) { hoverTrack = track; renderDiagram(); }
+    });
+
+    function finishSvgDrag(e) {
+      if (!dragSession) return;
+      if (dragSession.changed) pushUndo(dragSession.snapshot);
+      if (e && svgEl.hasPointerCapture(e.pointerId)) svgEl.releasePointerCapture(e.pointerId);
+      dragSession = null;
+      if (appMode === 'challenge') checkChallengeInterrupts();
+      renderAll();
+    }
+    svgEl.addEventListener('pointerup', finishSvgDrag);
+    svgEl.addEventListener('pointercancel', finishSvgDrag);
+    svgEl.addEventListener('pointerleave', () => { if (!dragSession && !paletteDrag) { hoverTrack = null; hoverNodeKey = null; renderDiagram(); } });
+
+    function setupPaletteToken(el, mode) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault(); stopAnimation();
+        paletteDrag = { mode, startX: e.clientX, startY: e.clientY, moved: false, insideSvg: false };
+        el.setPointerCapture(e.pointerId);
+        updateFloatingGhost(e.clientX, e.clientY, mode);
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!paletteDrag || paletteDrag.mode !== mode) return;
+        if (Math.hypot(e.clientX - paletteDrag.startX, e.clientY - paletteDrag.startY) > 4) paletteDrag.moved = true;
+        const pt = clientToSvgPoint(e.clientX, e.clientY);
+        paletteDrag.insideSvg = pt.inside;
+        if (pt.inside) { hoverTrack = svgXToTrack(pt.x); floatingGhostEl.style.display = 'none'; renderDiagram(); }
+        else { hoverTrack = null; updateFloatingGhost(e.clientX, e.clientY, mode); renderDiagram(); }
+      });
+      const end = (e) => {
+        if (!paletteDrag || paletteDrag.mode !== mode) return;
+        const pt = clientToSvgPoint(e.clientX, e.clientY);
+        floatingGhostEl.style.display = 'none';
+        if (!paletteDrag.moved) {
+          if (appMode === 'challenge') challengeState.canvasMode = challengeState.canvasMode === mode ? 'auto' : mode;
+          else freeState.canvasMode = freeState.canvasMode === mode ? 'auto' : mode;
+        } else if (pt.inside) {
+          const track = svgXToTrack(pt.x); pushUndo();
+          if (appMode === 'challenge') {
+            challengeState.gradeResult = null;
+            if (mode === 'head') { challengeState.userHead = track; challengeState.selectedNode = { type: 'head' }; }
+            else { const ns = { id: challengeState.nextId++, value: track }; challengeState.userSteps.push(ns); challengeState.selectedNode = { type: 'queue', id: ns.id }; }
+            challengeState.canvasMode = 'auto';
+            checkChallengeInterrupts();
+          } else {
+            if (mode === 'head') { freeState.head = track; freeState.selectedNode = { type: 'head' }; }
+            else { const ni = { id: freeState.nextId++, value: track }; freeState.queue.push(ni); freeState.selectedNode = { type: 'queue', id: ni.id }; }
+            freeState.canvasMode = 'auto';
+          }
+        }
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        paletteDrag = null; hoverTrack = null; renderAll();
+      };
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+    }
+
+    function updateFloatingGhost(x, y, mode) {
+      floatingGhostEl.style.display = 'inline-flex';
+      floatingGhostEl.style.left = `${x}px`;
+      floatingGhostEl.style.top = `${y - 16}px`;
+      floatingGhostEl.textContent = mode === 'head' ? '● 拖曳至下方圖表放置讀寫頭' : (appMode === 'challenge' ? '● 拖曳至下方圖表放置下一步' : '● 拖曳至下方圖表新增後續位置');
+    }
+    setupPaletteToken(tokenHeadEl, 'head');
+    setupPaletteToken(tokenQueueEl, 'queue');
+
+    // =========================================================
+    // 遊玩面板與整合渲染
+    // =========================================================
+    let dragChipIndex = null;
+
+    function renderChallengePlayPanel() {
+      const p = challengeState.puzzle;
+      if (!p) return;
+      const profile = getHintProfile(p.level);
+
+      chLevelBadge.textContent = `第 ${p.level} 關`;
+      chTierBadge.textContent = p.tierName;
+      chTierBadge.className = `tier-pill${p.tierClass ? ' ' + p.tierClass : ''}`;
+
+      // 輔助強度指示燈（5 格隨關卡逐漸歸零）
+      const dotsHtml = [1, 2, 3, 4, 5].map(idx => {
+        const on = idx <= profile.dots;
+        const low = profile.dots <= 2 ? ' low' : '';
+        return `<span class="assist-dot${on ? ' on' + low : ''}"></span>`;
+      }).join('');
+      chAssistMeter.innerHTML = `輔助：${profile.label} <span class="assist-dots">${dotsHtml}</span>`;
+
+      chStreakEl.textContent = String(challengeState.streak);
+      chUnlockedEl.textContent = String(challengeState.unlockedLevel);
+      const bestStar = challengeState.stars[p.level] || 0;
+      chBestStarsEl.textContent = '★'.repeat(bestStar) + '☆'.repeat(3 - bestStar);
+      chBestStarsEl.style.color = bestStar > 0 ? '#d97706' : '#94a3b8';
+
+      const meta = ALGO_META[p.algo];
+      const dirLabel = meta.usesDirection ? (p.direction === 'right' ? `（往右 → ${p.maxTrack}）` : '（← 往左 0）') : '';
+      chAlgoText.textContent = `${meta.label}${dirLabel}`;
+      chHeadText.innerHTML = `${p.head} <span style="font-size:12.5px;font-weight:500;color:var(--text-muted)">(範圍 0–${p.maxTrack})</span>`;
+      chQueueLabel.textContent = profile.queueCheckmarks
+        ? '題目佇列資料（放置對應數值後會自動打勾標記）'
+        : '題目佇列資料（高關卡已隱藏自動打勾，請自行核對）';
+
+      const placedCounts = new Map();
+      if (profile.queueCheckmarks) {
+        for (const s of challengeState.userSteps) placedCounts.set(s.value, (placedCounts.get(s.value) || 0) + 1);
+      }
+      const consumeBadge = (val) => {
+        if (!profile.queueCheckmarks) return false;
+        const c = placedCounts.get(val) || 0;
+        if (c > 0) { placedCounts.set(val, c - 1); return true; }
+        return false;
+      };
+
+      chQueueBadges.innerHTML = '';
+      p.initialQueue.forEach(item => {
+        const isPlaced = consumeBadge(item.value);
+        const span = document.createElement('span');
+        span.className = `q-badge${isPlaced ? ' placed' : ''}`;
+        span.textContent = isPlaced ? `✓ ${item.value}` : String(item.value);
+        chQueueBadges.appendChild(span);
+      });
+
+      const triggeredEvents = p.events.filter(e => e.triggered);
+      triggeredEvents.forEach(ev => {
+        ev.values.forEach(val => {
+          const isPlaced = consumeBadge(val);
+          const span = document.createElement('span');
+          span.className = `q-badge inserted${isPlaced ? ' placed' : ''}`;
+          span.textContent = isPlaced ? `✓ ⚡${val}` : `⚡+${val}`;
+          chQueueBadges.appendChild(span);
+        });
+      });
+
+      if (triggeredEvents.length > 0) {
+        chInterruptBanner.classList.add('visible');
+        chInterruptList.innerHTML = '';
+        triggeredEvents.forEach((ev, idx) => {
+          const line = document.createElement('div');
+          line.innerHTML = `<strong>突發 I/O 插隊事件${triggeredEvents.length > 1 ? ' #' + (idx + 1) : ''}：</strong>當讀寫頭抵達磁柱 <strong>${ev.triggerTrack}</strong>（第 ${ev.triggerStep} 步）時，系統臨時插入請求 <strong>${ev.values.join(', ')}</strong>！請從 ${ev.triggerTrack} 繼續依 ${meta.label}${dirLabel} 完成剩餘路徑。`;
+          chInterruptList.appendChild(line);
+        });
+      } else {
+        chInterruptBanner.classList.remove('visible');
+      }
+
+      const gr = challengeState.gradeResult;
+      if (gr) {
+        chFeedbackBanner.className = `feedback-banner visible ${gr.type}`;
+        chFeedbackText.textContent = gr.message;
+        chFeedbackActions.innerHTML = '';
+        if (gr.passed) {
+          const mapBtn = document.createElement('button');
+          mapBtn.className = 'btn';
+          mapBtn.textContent = '☰ 返回選關';
+          mapBtn.addEventListener('click', openLevelMap);
+          chFeedbackActions.appendChild(mapBtn);
+
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'btn success';
+          nextBtn.textContent = `挑戰第 ${p.level + 1} 關 →`;
+          nextBtn.addEventListener('click', () => startChallengeLevel(p.level + 1));
+          chFeedbackActions.appendChild(nextBtn);
+        }
+      } else {
+        chFeedbackBanner.className = 'feedback-banner';
+      }
+
+      // 依關卡輔助規則控制「提示」與「解答」按鈕的可見度與剩餘次數
+      const passed = Boolean(gr && gr.passed);
+      if (profile.maxHints === 0) {
+        btnChHint.classList.add('hidden');
+      } else {
+        btnChHint.classList.remove('hidden');
+        const remain = profile.maxHints === Infinity ? '∞' : Math.max(0, profile.maxHints - challengeState.hintsUsed);
+        const prefix = profile.hintStyle === 'fuzzy' ? '💡 模糊提示' : '💡 提示下一步';
+        btnChHint.textContent = profile.maxHints === Infinity ? prefix : `${prefix}（剩 ${remain}）`;
+        btnChHint.disabled = passed || (profile.maxHints !== Infinity && challengeState.hintsUsed >= profile.maxHints);
+      }
+
+      if (profile.solutionMode === 'none') {
+        btnChSolution.classList.add('hidden');
+      } else if (profile.solutionMode === 'after2Fails') {
+        btnChSolution.classList.remove('hidden');
+        const lockedSol = challengeState.wrongAttempts < 2 && !challengeState.showSolution;
+        btnChSolution.disabled = lockedSol;
+        btnChSolution.textContent = lockedSol
+          ? `檢視解答（再錯 ${2 - challengeState.wrongAttempts} 次解鎖）`
+          : (challengeState.showSolution ? '隱藏解答' : '檢視解答');
+      } else {
+        btnChSolution.classList.remove('hidden');
+        btnChSolution.disabled = false;
+        btnChSolution.textContent = challengeState.showSolution ? '隱藏解答' : '檢視解答';
+      }
+
+      const hasAny = challengeState.userHead !== null || challengeState.userSteps.length > 0;
+      btnChCheck.disabled = !hasAny || passed;
+      btnChUndo.disabled = challengeState.undoStack.length === 0;
+      btnChReset.disabled = !hasAny;
+      btnChNext.classList.toggle('hidden', !passed);
+      if (passed) btnChNext.textContent = `下一關（第 ${p.level + 1} 關）→`;
+    }
+
+    function renderSummaryAndChips(schedule) {
+      const isChallenge = appMode === 'challenge';
+      const isMapView = isChallenge && challengeState.view === 'map';
+      const isPlayView = isChallenge && challengeState.view === 'play';
+
+      modeFreeBtn.className = `mode-btn${!isChallenge ? ' active' : ''}`;
+      modeChallengeBtn.className = `mode-btn${isChallenge ? ' challenge-active' : ''}`;
+      freeAlgoTabsEl.classList.toggle('hidden', isChallenge);
+      challengeMapPanel.classList.toggle('hidden', !isMapView);
+      challengePlayPanel.classList.toggle('hidden', !isPlayView);
+      workspaceArea.classList.toggle('hidden', isMapView);
+
+      if (isMapView) {
+        algoDescEl.textContent = '無限闖關選關地圖：從第 1 關循序解鎖挑戰，可隨時切換已解鎖關卡重刷 3 星，提示將隨關卡推進逐步消失！';
+        renderLevelMap();
+        return;
+      }
+
+      freeControlsEl.classList.toggle('hidden', isChallenge);
+      challengeControlsEl.classList.toggle('hidden', !isChallenge);
+      tokenQueueLabel.textContent = isChallenge ? '拖曳放下一個步驟' : '拖曳加後續位置';
+      chipsSectionLabel.textContent = isChallenge ? '你的還原步驟' : '目前位置';
+
+      const canvasMode = isChallenge ? challengeState.canvasMode : freeState.canvasMode;
+      tokenHeadEl.classList.toggle('mode-selected', canvasMode === 'head');
+      tokenQueueEl.classList.toggle('mode-selected', canvasMode === 'queue');
+
+      if (isPlayView) {
+        renderChallengePlayPanel();
+        const p = challengeState.puzzle;
+        const meta = ALGO_META[p.algo];
+        const profile = getHintProfile(p.level);
+
+        algoDescEl.textContent = `第 ${p.level} 關（${p.tierName} · ${profile.label}）：請以滑鼠拖曳還原正確的 ${meta.label} 磁碟排程路徑圖！`;
+
+        // 畫布上方提示條隨關卡推進漸漸消失
+        if (profile.showStepHintBar === 'none') {
+          diagramHintBar.classList.add('hidden');
+        } else {
+          diagramHintBar.classList.remove('hidden');
+          stepHintEl.classList.toggle('faded', profile.showStepHintBar === 'minimal');
+          extraHintEl.classList.toggle('hidden', profile.showStepHintBar === 'minimal');
+          if (profile.showStepHintBar === 'full') {
+            stepHintEl.innerHTML = challengeState.userHead === null
+              ? `第 ${p.level} 關：請先在下方橫線或空白處<strong>按住滑鼠並左右拖曳</strong>，放上讀寫頭啟始位置（<strong>${p.head}</strong>）`
+              : `請依 <strong>${meta.label}</strong> 規則繼續拖曳放置每一步，完成後點擊「<strong>送出答案檢查</strong>」`;
+          } else if (profile.showStepHintBar === 'short') {
+            stepHintEl.innerHTML = `拖曳放置讀寫頭與後續每一步，完成後按「<strong>送出答案檢查</strong>」`;
+          } else {
+            stepHintEl.textContent = `依 ${meta.label} 規則拖曳還原路徑（提示已減弱）`;
+          }
+        }
+
+        legendSolutionEl.style.display = challengeState.showSolution ? 'inline-flex' : 'none';
+        legendBarEl.style.display = challengeState.showSolution ? 'flex' : 'none';
+
+        chipsContainer.innerHTML = '';
+        if (challengeState.userHead === null && challengeState.userSteps.length === 0) {
+          const span = document.createElement('span');
+          span.className = 'empty-chip-hint';
+          span.textContent = '畫布目前空白，請使用滑鼠拖曳放置讀寫頭與後續步驟。';
+          chipsContainer.appendChild(span);
+        } else {
+          const gr = challengeState.gradeResult;
+          const statusClass = (idx) => {
+            if (!gr) return '';
+            if (gr.passed) return ' step-correct';
+            if (gr.firstWrongIdx >= 0) {
+              if (idx < gr.firstWrongIdx) return ' step-correct';
+              if (idx === gr.firstWrongIdx) return ' step-wrong';
+            }
+            return '';
+          };
+          if (challengeState.userHead !== null) {
+            const hc = document.createElement('span');
+            hc.className = `chip head-chip${statusClass(0)}`;
+            hc.innerHTML = `讀寫頭：${challengeState.userHead} <button class="chip-remove" title="移除">×</button>`;
+            hc.querySelector('.chip-remove').addEventListener('click', () => { pushUndo(); challengeState.userHead = null; challengeState.gradeResult = null; renderAll(); });
+            chipsContainer.appendChild(hc);
+          }
+          challengeState.userSteps.forEach((step, idx) => {
+            const chip = document.createElement('span');
+            chip.className = `chip queue-chip${statusClass(idx + 1)}`;
+            chip.draggable = true;
+            chip.innerHTML = `<span class="chip-order">步${idx + 1}</span> ${step.value} <button class="chip-remove" title="刪除">×</button>`;
+            chip.querySelector('.chip-remove').addEventListener('click', (e) => { e.stopPropagation(); pushUndo(); challengeState.userSteps = challengeState.userSteps.filter(s => s.id !== step.id); challengeState.gradeResult = null; renderAll(); });
+            chip.addEventListener('dragstart', () => { dragChipIndex = idx; });
+            chip.addEventListener('dragover', (e) => { e.preventDefault(); chip.classList.add('drag-over'); });
+            chip.addEventListener('dragleave', () => { chip.classList.remove('drag-over'); });
+            chip.addEventListener('drop', (e) => {
+              e.preventDefault(); chip.classList.remove('drag-over');
+              if (dragChipIndex === null || dragChipIndex === idx) return;
+              pushUndo();
+              const [moved] = challengeState.userSteps.splice(dragChipIndex, 1);
+              challengeState.userSteps.splice(idx, 0, moved);
+              challengeState.gradeResult = null; dragChipIndex = null;
+              checkChallengeInterrupts(); renderAll();
+            });
+            chip.addEventListener('dragend', () => { dragChipIndex = null; });
+            chipsContainer.appendChild(chip);
+          });
+        }
+
+        statAlgoEl.textContent = meta.label;
+        statDirEl.textContent = meta.usesDirection ? (p.direction === 'right' ? `指定方向：往右（→ ${p.maxTrack}）` : '指定方向：往左（← 0）') : (p.algo === 'FCFS' ? '依照到達順序移動' : '每次選距離最近磁柱');
+        const hasPath = schedule.sequence.length > 0;
+        const totalQueueReqs = p.initialQueue.length + p.events.filter(e => e.triggered).reduce((a, b) => a + b.values.length, 0);
+        statCountEl.textContent = `目前佇列總請求數：${totalQueueReqs}`;
+        if (hasPath) {
+          statTotalEl.textContent = String(schedule.totalSeek);
+          statStepsEl.textContent = `你已繪製 ${schedule.formulaParts.length} 段移動`;
+          statAvgEl.textContent = (schedule.totalSeek / Math.max(1, totalQueueReqs)).toFixed(2);
+          formulaTextEl.textContent = `目前繪製路徑總距離 = ${schedule.formulaParts.map(pt => `|${pt.to}−${pt.from}|`).join(' + ')} = ${schedule.totalSeek}`;
+          formulaBarEl.style.display = 'flex';
+          wrapToggleLabel.style.display = 'none';
+        } else {
+          statTotalEl.textContent = '—'; statStepsEl.textContent = '尚未繪製路徑'; statAvgEl.textContent = '—';
+          formulaBarEl.style.display = 'none';
+        }
+        return;
+      }
+
+      // ===== 自由繪圖模式 UI =====
+      const meta = ALGO_META[freeState.algo];
+      algoDescEl.textContent = meta.desc;
+      dirGroupEl.classList.toggle('dimmed', !meta.usesDirection);
+      diagramHintBar.classList.remove('hidden');
+      stepHintEl.classList.remove('faded');
+      extraHintEl.classList.remove('hidden');
+
+      if (freeState.head === null) stepHintEl.innerHTML = '操作提示：直接在下方橫線或空白處<strong>按住滑鼠並左右拖曳</strong>，放上<strong>讀寫頭啟始位置</strong>';
+      else if (freeState.queue.length === 0) stepHintEl.innerHTML = `已設定讀寫頭（<strong>${freeState.head}</strong>）：請繼續在畫布上<strong>按住並左右拖曳</strong>，新增後續佇列位置`;
+      else stepHintEl.innerHTML = '提示：空白處按住拖曳可<strong>繼續新增位置</strong>；直接左右拖曳任一黑點可<strong>即時調整數值</strong>';
+
+      const hasSpecial = schedule.steps.some(s => s.type === 'boundary' || s.isWrapJump);
+      legendSolutionEl.style.display = 'none';
+      legendBarEl.style.display = hasSpecial ? 'flex' : 'none';
+
+      chipsContainer.innerHTML = '';
+      if (freeState.head === null && freeState.queue.length === 0) {
+        const span = document.createElement('span');
+        span.className = 'empty-chip-hint';
+        span.textContent = '尚未設定讀寫頭與佇列位置，請使用滑鼠在上方圖表拖曳放置。';
+        chipsContainer.appendChild(span);
+      } else {
+        if (freeState.head !== null) {
+          const hc = document.createElement('span');
+          hc.className = 'chip head-chip';
+          hc.innerHTML = `讀寫頭：${freeState.head} <button class="chip-remove" title="移除讀寫頭">×</button>`;
+          hc.querySelector('.chip-remove').addEventListener('click', () => { stopAnimation(); pushUndo(); freeState.head = null; renderAll(); });
+          chipsContainer.appendChild(hc);
+        }
+        freeState.queue.forEach((item, idx) => {
+          const chip = document.createElement('span');
+          chip.className = 'chip queue-chip';
+          chip.draggable = true;
+          chip.innerHTML = `<span class="chip-order">#${idx + 1}</span> ${item.value} <button class="chip-remove" title="刪除此位置">×</button>`;
+          chip.querySelector('.chip-remove').addEventListener('click', (e) => { e.stopPropagation(); stopAnimation(); pushUndo(); freeState.queue = freeState.queue.filter(q => q.id !== item.id); renderAll(); });
+          chip.addEventListener('dragstart', () => { dragChipIndex = idx; });
+          chip.addEventListener('dragover', (e) => { e.preventDefault(); chip.classList.add('drag-over'); });
+          chip.addEventListener('dragleave', () => { chip.classList.remove('drag-over'); });
+          chip.addEventListener('drop', (e) => {
+            e.preventDefault(); chip.classList.remove('drag-over');
+            if (dragChipIndex === null || dragChipIndex === idx) return;
+            stopAnimation(); pushUndo();
+            const [moved] = freeState.queue.splice(dragChipIndex, 1);
+            freeState.queue.splice(idx, 0, moved); dragChipIndex = null; renderAll();
+          });
+          chip.addEventListener('dragend', () => { dragChipIndex = null; });
+          chipsContainer.appendChild(chip);
+        });
+      }
+
+      statAlgoEl.textContent = meta.label;
+      statDirEl.textContent = meta.usesDirection ? (freeState.direction === 'right' ? `初始方向：往右（→ ${freeState.maxTrack}）` : '初始方向：往左（← 0）') : (freeState.algo === 'FCFS' ? '依照到達順序移動' : '每次選距離最近磁柱');
+      const hasPath = schedule.sequence.length > 0;
+      statCountEl.textContent = `佇列請求數：${freeState.queue.length}`;
+      if (hasPath) {
+        statTotalEl.textContent = String(schedule.totalSeek);
+        statStepsEl.textContent = `共 ${schedule.formulaParts.length} 段移動`;
+        statAvgEl.textContent = (freeState.queue.length > 0 ? schedule.totalSeek / freeState.queue.length : 0).toFixed(2);
+        formulaTextEl.textContent = `移動總距離 = ${schedule.formulaParts.map(pt => pt.counted ? `|${pt.to}−${pt.from}|` : `[|${pt.to}−${pt.from}| 不計]`).join(' + ')} = ${schedule.totalSeek}`;
+        formulaBarEl.style.display = 'flex';
+        wrapToggleLabel.style.display = meta.hasWrap ? 'inline-flex' : 'none';
+      } else {
+        statTotalEl.textContent = '—'; statStepsEl.textContent = '尚未建立路徑'; statAvgEl.textContent = '—';
+        formulaBarEl.style.display = 'none';
+      }
+
+      btnPlay.disabled = !hasPath;
+      btnPlay.textContent = animState ? '⏹ 停止動畫' : '▶ 播放動畫';
+      btnUndo.disabled = freeState.undoStack.length === 0;
+      btnClear.disabled = freeState.head === null && freeState.queue.length === 0;
+      btnExport.disabled = freeState.head === null && freeState.queue.length === 0;
+    }
+
+    function renderAll() {
+      const schedule = (appMode === 'challenge' && challengeState.view === 'map') ? null : renderDiagram();
+      renderSummaryAndChips(schedule);
+    }
+
+    // 步驟動畫與 PNG 匯出
+    function stopAnimation() {
+      if (animState) {
+        if (animState.rafId) cancelAnimationFrame(animState.rafId);
+        if (animState.timeoutId) clearTimeout(animState.timeoutId);
+        animState = null;
+        btnPlay.textContent = '▶ 播放動畫';
+      }
+    }
+
+    function toggleAnimation() {
+      if (animState) { stopAnimation(); renderAll(); return; }
+      const sched = computeSchedule(freeState.algo, freeState.head, freeState.queue, freeState.direction, freeState.maxTrack, freeState.includeWrapSeek);
+      const totalSegments = sched.steps.length - 1;
+      if (totalSegments <= 0) return;
+      const startTime = performance.now();
+      animState = { rafId: null, timeoutId: null, progress: 0, totalSegments };
+      btnPlay.textContent = '⏹ 停止動畫';
+      function tick(now) {
+        if (!animState) return;
+        const p = Math.min(totalSegments, (now - startTime) / 650);
+        animState.progress = p;
+        renderDiagram();
+        if (p < totalSegments) animState.rafId = requestAnimationFrame(tick);
+        else animState.timeoutId = setTimeout(() => { if (animState && animState.progress >= totalSegments) { stopAnimation(); renderAll(); } }, 500);
+      }
+      animState.rafId = requestAnimationFrame(tick);
+    }
+
+    function exportPng() {
+      stopAnimation(); hoverTrack = null; hoverNodeKey = null; renderDiagram();
+      const svgStr = new XMLSerializer().serializeToString(svgEl), vb = svgEl.viewBox.baseVal;
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }), url = URL.createObjectURL(blob), img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = vb.width * 2; canvas.height = vb.height * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = `disk-scheduling-${freeState.algo.toLowerCase()}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = url;
+    }
+
+    // =========================================================
+    // 按鈕與鍵盤事件綁定
+    // =========================================================
+    modeFreeBtn.addEventListener('click', () => {
+      if (appMode === 'free') return;
+      stopAnimation(); appMode = 'free'; hoverTrack = null; hoverNodeKey = null; renderAll();
+    });
+
+    modeChallengeBtn.addEventListener('click', () => {
+      if (appMode === 'challenge') return;
+      stopAnimation(); appMode = 'challenge'; hoverTrack = null; hoverNodeKey = null;
+      // 進入闖關模式先顯示憤怒鳥選關地圖（若正在某關遊玩也可保留，預設先看選關地圖）
+      if (!challengeState.puzzle) challengeState.view = 'map';
+      renderAll();
+    });
+
+    btnMapContinue.addEventListener('click', () => startChallengeLevel(challengeState.unlockedLevel));
+    btnMapReset.addEventListener('click', () => {
+      if (!challengeState.resetConfirmArmed) {
+        challengeState.resetConfirmArmed = true;
+        renderLevelMap();
+        return;
+      }
+      challengeState.unlockedLevel = 1;
+      challengeState.stars = {};
+      challengeState.streak = 0;
+      challengeState.level = 1;
+      challengeState.puzzle = null;
+      challengeState.worldPage = 1;
+      challengeState.resetConfirmArmed = false;
+      saveCampaignProgress();
+      showMapToast('進度已重置，請從第 1 關重新開始挑戰！');
+      renderAll();
+    });
+
+    btnWorldPrev.addEventListener('click', () => {
+      if (challengeState.worldPage > 1) { challengeState.worldPage -= 1; renderLevelMap(); }
+    });
+    btnWorldNext.addEventListener('click', () => {
+      const maxBrowse = Math.ceil(challengeState.unlockedLevel / LEVELS_PER_WORLD) + 1;
+      if (challengeState.worldPage < maxBrowse) { challengeState.worldPage += 1; renderLevelMap(); }
+    });
+
+    btnBackMap.addEventListener('click', openLevelMap);
+
+    document.querySelectorAll('.algo-btn').forEach(btn => btn.addEventListener('click', () => {
+      stopAnimation(); freeState.algo = btn.dataset.algo;
+      document.querySelectorAll('.algo-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll();
+    }));
+
+    document.querySelectorAll('#dir-group button').forEach(btn => btn.addEventListener('click', () => {
+      stopAnimation(); freeState.direction = btn.dataset.dir;
+      document.querySelectorAll('#dir-group button').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll();
+    }));
+
+    maxTrackSelect.addEventListener('change', () => {
+      stopAnimation(); const nm = Number(maxTrackSelect.value); pushUndo(); freeState.maxTrack = nm;
+      if (freeState.head !== null && freeState.head > nm) freeState.head = nm;
+      freeState.queue.forEach(q => { if (q.value > nm) q.value = nm; });
+      renderAll();
+    });
+    wrapToggleEl.addEventListener('change', () => { freeState.includeWrapSeek = wrapToggleEl.checked; renderAll(); });
+    btnPlay.addEventListener('click', toggleAnimation);
+    btnSample.addEventListener('click', () => {
+      stopAnimation(); pushUndo(); freeState.maxTrack = 99; maxTrackSelect.value = '99'; freeState.head = 25;
+      freeState.queue = [50, 85, 27, 66, 9, 68, 32, 42].map(v => ({ id: freeState.nextId++, value: v }));
+      freeState.canvasMode = 'auto'; renderAll();
+    });
+    btnUndo.addEventListener('click', restoreUndo);
+    btnClear.addEventListener('click', () => { stopAnimation(); pushUndo(); freeState.head = null; freeState.queue = []; freeState.canvasMode = 'auto'; hoverTrack = null; hoverNodeKey = null; renderAll(); });
+    btnExport.addEventListener('click', exportPng);
+
+    btnChCheck.addEventListener('click', gradeChallenge);
+    btnChHint.addEventListener('click', giveChallengeHint);
+    btnChSolution.addEventListener('click', () => {
+      const profile = getHintProfile(challengeState.level);
+      if (profile.solutionMode === 'none') return;
+      if (profile.solutionMode === 'after2Fails' && challengeState.wrongAttempts < 2 && !challengeState.showSolution) return;
+      challengeState.showSolution = !challengeState.showSolution;
+      if (challengeState.showSolution) challengeState.viewedSolution = true;
+      renderAll();
+    });
+    btnChReroll.addEventListener('click', () => startChallengeLevel(challengeState.level));
+    btnChUndo.addEventListener('click', restoreUndo);
+    btnChReset.addEventListener('click', () => { pushUndo(); challengeState.userHead = null; challengeState.userSteps = []; challengeState.gradeResult = null; renderAll(); });
+    btnChNext.addEventListener('click', () => startChallengeLevel(challengeState.level + 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (document.getElementById('subject-disk').classList.contains('hidden')) return;
+      if (appMode === 'challenge' && challengeState.view === 'map') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); restoreUndo(); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const delta = e.key === 'ArrowLeft' ? -1 : 1, maxT = getActiveMaxTrack();
+        const sel = appMode === 'challenge' ? challengeState.selectedNode : freeState.selectedNode;
+        if (!sel) return;
+        if (appMode === 'challenge') {
+          if (sel.type === 'head' && challengeState.userHead !== null) {
+            e.preventDefault(); pushUndo(); challengeState.userHead = Math.max(0, Math.min(maxT, challengeState.userHead + delta));
+            challengeState.gradeResult = null; checkChallengeInterrupts(); renderAll();
+          } else if (sel.type === 'queue') {
+            const it = challengeState.userSteps.find(s => s.id === sel.id);
+            if (it) { e.preventDefault(); pushUndo(); it.value = Math.max(0, Math.min(maxT, it.value + delta)); challengeState.gradeResult = null; checkChallengeInterrupts(); renderAll(); }
+          }
+        } else {
+          if (sel.type === 'head' && freeState.head !== null) { e.preventDefault(); pushUndo(); freeState.head = Math.max(0, Math.min(maxT, freeState.head + delta)); renderAll(); }
+          else if (sel.type === 'queue') {
+            const it = freeState.queue.find(q => q.id === sel.id);
+            if (it) { e.preventDefault(); pushUndo(); it.value = Math.max(0, Math.min(maxT, it.value + delta)); renderAll(); }
+          }
+        }
+      }
+    });
+
+    renderAll();
+
+    // =========================================================
+    // 頂層三主主題切換（磁碟排程演算法 / 程式流程控制 / 網路通訊）
+    // =========================================================
+    const subjectDiskEl = document.getElementById('subject-disk');
+    const subjectFlowEl = document.getElementById('subject-flow');
+    const subjectNetEl = document.getElementById('subject-net');
+    const btnSubjectDisk = document.getElementById('btn-subject-disk');
+    const btnSubjectFlow = document.getElementById('btn-subject-flow');
+    const btnSubjectNet = document.getElementById('btn-subject-net');
+
+    function switchSubject(subj) {
+      stopAnimation();
+      subjectDiskEl.classList.toggle('hidden', subj !== 'disk');
+      subjectFlowEl.classList.toggle('hidden', subj !== 'flow');
+      subjectNetEl.classList.toggle('hidden', subj !== 'net');
+      btnSubjectDisk.classList.toggle('active', subj === 'disk');
+      btnSubjectFlow.classList.toggle('active', subj === 'flow');
+      btnSubjectNet.classList.toggle('active', subj === 'net');
+      if (subj === 'flow' && window.FlowchartModule) window.FlowchartModule.render();
+      if (subj === 'net' && window.NetworkModule) window.NetworkModule.render();
+    }
+
+    btnSubjectDisk.addEventListener('click', () => switchSubject('disk'));
+    btnSubjectFlow.addEventListener('click', () => switchSubject('flow'));
+    btnSubjectNet.addEventListener('click', () => switchSubject('net'));
+  </script>
+  <script src="flowchart.js"></script>
+  <script src="network.js"></script>
+  <script>
+    if (window.FlowchartModule) window.FlowchartModule.init();
+    if (window.NetworkModule) window.NetworkModule.init();
+  </script>
+</body>
+</html>
