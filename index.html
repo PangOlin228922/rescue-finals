@@ -1216,13 +1216,13 @@
     <!-- 頂層主主題切換列：磁碟排程演算法 / 程式流程控制 / 網路通訊 -->
     <div class="card subject-nav-card">
       <div class="subject-brand">
-        <span>🚑 搶救期末考</span>
+        <span>搶救期末考</span>
         <span class="sub-tag">計算機概論三主題闖關</span>
       </div>
       <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
-        <button id="btn-subject-disk" class="subject-tab active" role="tab">💿 磁碟排程演算法</button>
-        <button id="btn-subject-flow" class="subject-tab" role="tab">🔀 程式流程控制</button>
-        <button id="btn-subject-net" class="subject-tab" role="tab">🌐 網路通訊</button>
+        <button id="btn-subject-disk" class="subject-tab active" role="tab">磁碟排程演算法</button>
+        <button id="btn-subject-flow" class="subject-tab" role="tab">程式流程控制</button>
+        <button id="btn-subject-net" class="subject-tab" role="tab">網路通訊</button>
       </div>
     </div>
 
@@ -1318,7 +1318,7 @@
       </div>
 
       <div id="ch-interrupt-banner" class="interrupt-banner">
-        <span class="interrupt-icon">⚡</span>
+        <span class="interrupt-icon">!</span>
         <div id="ch-interrupt-list" class="interrupt-list"></div>
       </div>
 
@@ -1366,7 +1366,7 @@
         <!-- 闖關模式控制項（提示與解答會隨關卡推進自動減少／消失） -->
         <div id="challenge-controls" class="controls-group hidden">
           <button id="btn-ch-check" class="btn primary" disabled>✓ 送出答案檢查</button>
-          <button id="btn-ch-hint" class="btn">💡 提示下一步</button>
+          <button id="btn-ch-hint" class="btn">提示下一步</button>
           <button id="btn-ch-solution" class="btn">檢視解答</button>
           <button id="btn-ch-reroll" class="btn" title="同關卡難度重新隨機出題">換一題</button>
           <button id="btn-ch-undo" class="btn" disabled>復原</button>
@@ -1517,13 +1517,13 @@
         <div class="flow-code-wrap">
           <div id="flow-code-slot" class="code-slot">
             <div id="flow-code-placeholder" class="code-placeholder hidden">
-              <span>📌 題目程式碼已懸浮拖出，可隨時拖到畫布旁對照</span>
+              <span>題目程式碼已懸浮拖出，可隨時拖到畫布旁對照</span>
               <button id="btn-flow-code-redock-ph" type="button" class="btn">↩ 收回原位</button>
             </div>
             <div id="flow-code-card" class="code-card" title="按住並拖動可將題目程式碼框自由懸浮放置於畫布旁">
               <div class="code-card-head">
                 <span>⠿ 題目程式碼（按住拖動可懸浮）</span>
-                <button id="btn-flow-code-float" type="button" class="code-mini-btn">📌 懸浮</button>
+                <button id="btn-flow-code-float" type="button" class="code-mini-btn">懸浮</button>
               </div>
               <pre id="flow-code-block" class="code-pre"></pre>
             </div>
@@ -1549,7 +1549,7 @@
 
             <div id="flow-challenge-controls" class="controls-group">
               <button id="btn-flow-check" class="btn primary" disabled>✓ 送出答案檢查</button>
-              <button id="btn-flow-hint" class="btn">💡 提示下一步</button>
+              <button id="btn-flow-hint" class="btn">提示下一步</button>
               <button id="btn-flow-solution" class="btn">檢視解答</button>
               <button id="btn-flow-reroll" class="btn">換一題</button>
               <button id="btn-flow-undo" class="btn" disabled>復原</button>
@@ -1673,7 +1673,7 @@
 
             <div id="net-challenge-controls" class="controls-group">
               <button id="btn-net-check" class="btn primary" disabled>✓ 送出答案檢查</button>
-              <button id="btn-net-hint" class="btn">💡 提示下一步</button>
+              <button id="btn-net-hint" class="btn">提示下一步</button>
               <button id="btn-net-solution" class="btn">檢視解答</button>
               <button id="btn-net-reroll" class="btn">換一題</button>
               <button id="btn-net-undo" class="btn" disabled>復原</button>
@@ -1682,8 +1682,8 @@
             </div>
 
             <div id="net-free-controls" class="controls-group hidden">
-              <button id="net-free-kind-topo" class="btn primary">🖧 拓樸／架構畫布</button>
-              <button id="net-free-kind-osi" class="btn">📚 OSI 七層模型</button>
+              <button id="net-free-kind-topo" class="btn primary">拓樸／架構畫布</button>
+              <button id="net-free-kind-osi" class="btn">OSI 七層模型</button>
               <button id="btn-net-free-sample" class="btn">載入教材範例</button>
               <button id="btn-net-free-undo" class="btn" disabled>復原</button>
               <button id="btn-net-free-clear" class="btn danger">清空</button>
@@ -2297,7 +2297,7 @@
     // 嚴格檢查不可跳關：僅允許進入 <= unlockedLevel 的關卡
     function startChallengeLevel(levelNum) {
       if (levelNum > challengeState.unlockedLevel) {
-        showMapToast(`🔒 第 ${levelNum} 關尚未解鎖！必須先通過第 ${challengeState.unlockedLevel} 關。`);
+        showMapToast(`第 ${levelNum} 關尚未解鎖！必須先通過第 ${challengeState.unlockedLevel} 關。`);
         return;
       }
       stopAnimation();
@@ -2392,7 +2392,7 @@
       if (checkChallengeInterrupts()) {
         challengeState.gradeResult = {
           passed: false, type: 'info', firstWrongIdx: -1,
-          message: '⚡ 剛剛觸發了突發插入事件！請依照新加入的磁柱請求，繼續完成剩餘路徑後再送出檢查。'
+          message: '剛剛觸發了突發插入事件！請依照新加入的磁柱請求，繼續完成剩餘路徑後再送出檢查。'
         };
         renderAll();
         return;
@@ -2409,7 +2409,7 @@
         if (profile.gradeDetail === 'full') msg = fullMsg;
         else if (profile.gradeDetail === 'stepOnly') msg = stepOnlyMsg;
         else if (profile.gradeDetail === 'minimal') msg = minimalMsg;
-        else msg = '❌ 還原路徑不正確，請重新檢查每一步順序與邊界／突發規則！（本關為無提示大師模式）';
+        else msg = '還原路徑不正確，請重新檢查每一步順序與邊界／突發規則！（本關為無提示大師模式）';
 
         challengeState.gradeResult = {
           passed: false,
@@ -2496,7 +2496,7 @@
         type: 'success',
         firstWrongIdx: -1,
         earnedStars,
-        message: `🎉 恭喜通過第 ${p.level} 關（${starText}）${eventBonus}！總移動磁柱數 = ${expected.totalSeek}，已解鎖第 ${p.level + 1} 關！`
+        message: `恭喜通過第 ${p.level} 關（${starText}）${eventBonus}！總移動磁柱數 = ${expected.totalSeek}，已解鎖第 ${p.level + 1} 關！`
       };
       renderAll();
     }
@@ -2519,28 +2519,28 @@
 
           if (profile.hintStyle === 'exact') {
             if (i === 0) {
-              msg = `💡 提示：讀寫頭啟始位置應放在「${target.value}」。`;
+              msg = `提示：讀寫頭啟始位置應放在「${target.value}」。`;
             } else if (target.type === 'boundary' && i === expSteps.length - 1 && p.algo === 'SCAN') {
-              msg = `💡 提示：依教科書 SCAN 規則，最後一步（第 ${i} 步）須碰到磁碟邊緣「${target.value}」才算結束！`;
+              msg = `提示：依教科書 SCAN 規則，最後一步（第 ${i} 步）須碰到磁碟邊緣「${target.value}」才算結束！`;
             } else if (target.type === 'boundary') {
-              msg = `💡 提示：第 ${i} 步應移動至磁碟端點「${target.value}」（${p.algo} 規則）。`;
+              msg = `提示：第 ${i} 步應移動至磁碟端點「${target.value}」（${p.algo} 規則）。`;
             } else {
               msg = isEdit
-                ? `💡 提示：第 ${i} 步應調整為「${target.value}」（目前為 ${userSteps[i].value}）。`
-                : `💡 提示：第 ${i} 步的下一個目標磁柱是「${target.value}」。`;
+                ? `提示：第 ${i} 步應調整為「${target.value}」（目前為 ${userSteps[i].value}）。`
+                : `提示：第 ${i} 步的下一個目標磁柱是「${target.value}」。`;
             }
           } else {
             // 模糊提示（Lv 5–6：只給方向與區間，不直接給確切數字）
             if (i === 0) {
-              msg = '💡 模糊提示：請先確認第一個點對準題目指定的讀寫頭啟始位置。';
+              msg = '模糊提示：請先確認第一個點對準題目指定的讀寫頭啟始位置。';
             } else if (target.type === 'boundary') {
-              msg = `💡 模糊提示：第 ${i} 步請留意 ${p.algo} 的磁碟邊緣端點規則！`;
+              msg = `模糊提示：第 ${i} 步請留意 ${p.algo} 的磁碟邊緣端點規則！`;
             } else {
               const prevVal = expSteps[i - 1].value;
               const side = target.value > prevVal ? '右側（數值較大方向）' : '左側（數值較小方向）';
               const low = Math.max(0, Math.floor(target.value / 15) * 15);
               const high = Math.min(p.maxTrack, low + 15);
-              msg = `💡 模糊提示：第 ${i} 步應從 ${prevVal} 往${side}尋找，目標落於 ${low}～${high} 區間內。`;
+              msg = `模糊提示：第 ${i} 步應從 ${prevVal} 往${side}尋找，目標落於 ${low}～${high} 區間內。`;
             }
           }
           break;
@@ -2548,11 +2548,11 @@
       }
 
       if (!msg && userSteps.length > expSteps.length) {
-        msg = '💡 提示：前面步驟都正確，請刪除最後多餘的節點。';
+        msg = '提示：前面步驟都正確，請刪除最後多餘的節點。';
       }
       challengeState.gradeResult = {
         passed: false, type: 'info', firstWrongIdx: -1,
-        message: msg || '💡 看起來已經完整了，請按「送出答案檢查」！'
+        message: msg || '看起來已經完整了，請按「送出答案檢查」！'
       };
       renderAll();
     }
@@ -2607,7 +2607,7 @@
             tile.classList.remove('shake');
             void tile.offsetWidth;
             tile.classList.add('shake');
-            showMapToast(`🔒 第 ${lv} 關尚未解鎖！不可跳關，請先通過第 ${challengeState.unlockedLevel} 關。`);
+            showMapToast(`第 ${lv} 關尚未解鎖！不可跳關，請先通過第 ${challengeState.unlockedLevel} 關。`);
           });
         } else {
           tile.className = `level-tile ${isCleared ? 'cleared' : 'current'}`;
@@ -2934,7 +2934,7 @@
             dotsGroup.appendChild(svgElCreate('line', { x1: cx, y1: AXIS_Y, x2: cx, y2: cy, stroke: '#2563eb', 'stroke-width': '1.1', 'stroke-dasharray': '3,3', opacity: '0.6', 'pointer-events': 'none' }));
           }
           if (triggeredByStep.has(i)) {
-            const evVals = triggeredByStep.get(i), tagText = `⚡ 插入 ${evVals.join(', ')}`, tagW = tagText.length * 8.5 + 16;
+            const evVals = triggeredByStep.get(i), tagText = `插入 ${evVals.join(', ')}`, tagW = tagText.length * 8.5 + 16;
             const onRight = cx + 16 + tagW < SVG_WIDTH - 12;
             const tx = onRight ? cx + 14 : Math.max(10, cx - 14 - tagW);
             const evGroup = svgElCreate('g', { 'pointer-events': 'none' });
@@ -3213,7 +3213,7 @@
           const isPlaced = consumeBadge(val);
           const span = document.createElement('span');
           span.className = `q-badge inserted${isPlaced ? ' placed' : ''}`;
-          span.textContent = isPlaced ? `✓ ⚡${val}` : `⚡+${val}`;
+          span.textContent = isPlaced ? `✓ ${val}` : `+${val}`;
           chQueueBadges.appendChild(span);
         });
       });
@@ -3259,7 +3259,7 @@
       } else {
         btnChHint.classList.remove('hidden');
         const remain = profile.maxHints === Infinity ? '∞' : Math.max(0, profile.maxHints - challengeState.hintsUsed);
-        const prefix = profile.hintStyle === 'fuzzy' ? '💡 模糊提示' : '💡 提示下一步';
+        const prefix = profile.hintStyle === 'fuzzy' ? '模糊提示' : '提示下一步';
         btnChHint.textContent = profile.maxHints === Infinity ? prefix : `${prefix}（剩 ${remain}）`;
         btnChHint.disabled = passed || (profile.maxHints !== Infinity && challengeState.hintsUsed >= profile.maxHints);
       }
