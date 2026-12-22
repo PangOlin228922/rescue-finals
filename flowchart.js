@@ -1029,7 +1029,7 @@
   // =========================================================
   function startFlowLevel(levelNum) {
     if (levelNum > state.unlockedLevel) {
-      showFlowMapToast(`🔒 第 ${levelNum} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
+      showFlowMapToast(`第 ${levelNum} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
       return;
     }
     closeInlineEditor(false);
@@ -1136,7 +1136,7 @@
       if (profile.gradeDetail === 'full') msg = fullMsg;
       else if (profile.gradeDetail === 'edgeOnly') msg = edgeOnlyMsg;
       else if (profile.gradeDetail === 'minimal') msg = minimalMsg;
-      else msg = '❌ 流程圖不正確，請重新檢查圖形種類、文字內容、箭頭方向與 True(非0) / False(0) 標籤！（本關為無提示大師模式）';
+      else msg = '流程圖不正確，請重新檢查圖形種類、文字內容、箭頭方向與 True(非0) / False(0) 標籤！（本關為無提示大師模式）';
 
       state.gradeResult = {
         passed: false,
@@ -1290,7 +1290,7 @@
       type: 'success',
       wrongNodeIds: new Set(),
       wrongEdgeIds: new Set(),
-      message: `🎉 恭喜通過第 ${p.level} 關（${starText}）！圖形、內容與邏輯 100% 正確，已解鎖第 ${p.level + 1} 關！`
+      message: `恭喜通過第 ${p.level} 關（${starText}）！圖形、內容與邏輯 100% 正確，已解鎖第 ${p.level + 1} 關！`
     };
     renderAll();
   }
@@ -1309,27 +1309,27 @@
 
     let msg = null;
     if (m.blankNodes.length > 0) {
-      msg = '💡 提示：畫布上有空白圖形尚未填寫內容，請雙擊圖形輸入對應的條件或敘述。';
+      msg = '提示：畫布上有空白圖形尚未填寫內容，請雙擊圖形輸入對應的條件或敘述。';
     } else if (m.wrongShapeNodes.length > 0) {
       const ws = m.wrongShapeNodes[0];
       msg = profile.hintStyle === 'exact'
-        ? `💡 提示：「${ws.userNode.label}」應該放在${ws.expected.shapeKind === 'diamond' ? '菱形（◇）' : '矩形（▭）'}裡面！`
-        : '💡 模糊提示：請檢查條件判斷是否用菱形、執行敘述是否用矩形！';
+        ? `提示：「${ws.userNode.label}」應該放在${ws.expected.shapeKind === 'diamond' ? '菱形（◇）' : '矩形（▭）'}裡面！`
+        : '模糊提示：請檢查條件判斷是否用菱形、執行敘述是否用矩形！';
     } else if (m.missingExpectedNodes.length > 0) {
       const miss = m.missingExpectedNodes[0];
       msg = profile.hintStyle === 'exact'
-        ? `💡 提示：請拖曳一個「${miss.shapeKind === 'diamond' ? '菱形 ◇' : '矩形 ▭'}」到畫布並輸入「${miss.label}」。`
-        : `💡 模糊提示：還缺少 ${m.missingExpectedNodes.length} 個圖形，請仔細拆解程式碼中的條件與敘述！`;
+        ? `提示：請拖曳一個「${miss.shapeKind === 'diamond' ? '菱形 ◇' : '矩形 ▭'}」到畫布並輸入「${miss.label}」。`
+        : `模糊提示：還缺少 ${m.missingExpectedNodes.length} 個圖形，請仔細拆解程式碼中的條件與敘述！`;
     } else {
       const uSet = new Set(canvas.edges.map(e => `${m.idToExpectedKey.get(e.from) || ''}|${e.label || ''}|${m.idToExpectedKey.get(e.to) || ''}`));
       const missEdge = p.expectedEdges.find(e => !uSet.has(`${e.from}|${e.label}|${e.to}`));
       if (missEdge) {
         const lbl = missEdge.label === 'T' ? '（True(非0)）' : (missEdge.label === 'F' ? '（False(0)）' : '');
         msg = profile.hintStyle === 'exact'
-          ? `💡 提示：請將「${keyToLabel(missEdge.from)}」連一條箭頭${lbl}到「${keyToLabel(missEdge.to)}」。`
-          : `💡 模糊提示：請檢查「${keyToLabel(missEdge.from)}」的輸出箭頭方向與 True/False 分支！`;
+          ? `提示：請將「${keyToLabel(missEdge.from)}」連一條箭頭${lbl}到「${keyToLabel(missEdge.to)}」。`
+          : `模糊提示：請檢查「${keyToLabel(missEdge.from)}」的輸出箭頭方向與 True/False 分支！`;
       } else {
-        msg = '💡 提示：所有正確圖形與連線都齊全了，請檢查是否有多餘圖形或連線！';
+        msg = '提示：所有正確圖形與連線都齊全了，請檢查是否有多餘圖形或連線！';
       }
     }
 
@@ -1788,7 +1788,7 @@
         tile.innerHTML = `<span class="tile-tag">${tier.short}</span><span class="tile-lock">🔒</span><span style="font-size:12px;font-weight:700;">第 ${lv} 關</span>`;
         tile.addEventListener('click', () => {
           tile.classList.remove('shake', 'tile-shake'); void tile.offsetWidth; tile.classList.add('shake', 'tile-shake');
-          showFlowMapToast(`🔒 第 ${lv} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
+          showFlowMapToast(`第 ${lv} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
         });
       } else {
         tile.className = `level-tile ${isCleared ? 'cleared' : 'current'}`;
@@ -1852,7 +1852,7 @@
     else {
       btnHint.classList.remove('hidden');
       const rem = profile.maxHints === Infinity ? '∞' : Math.max(0, profile.maxHints - state.hintsUsed);
-      const pf = profile.hintStyle === 'fuzzy' ? '💡 模糊提示' : '💡 提示下一步';
+      const pf = profile.hintStyle === 'fuzzy' ? '模糊提示' : '提示下一步';
       btnHint.textContent = profile.maxHints === Infinity ? pf : `${pf}（剩 ${rem}）`;
       btnHint.disabled = passed || state.showSolution || (profile.maxHints !== Infinity && state.hintsUsed >= profile.maxHints);
     }
@@ -2147,7 +2147,7 @@
       card.style.top = '';
       card.style.width = '';
       if (placeholder) placeholder.classList.add('hidden');
-      btnToggle.textContent = '📌 懸浮';
+      btnToggle.textContent = '懸浮';
     };
 
     btnToggle.addEventListener('click', (e) => {
