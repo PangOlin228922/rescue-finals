@@ -514,6 +514,23 @@
         streak: state.streak
       }));
     } catch (_) {}
+    if (window.CloudAuth && typeof window.CloudAuth.scheduleSync === 'function') {
+      window.CloudAuth.scheduleSync();
+    }
+  }
+
+  function reloadFromStorage() {
+    const p = loadProgress();
+    state.unlockedLevel = p.unlockedLevel;
+    state.stars = p.stars;
+    state.streak = p.streak;
+    state.worldPage = Math.ceil(state.unlockedLevel / LEVELS_PER_WORLD);
+    state.resetConfirmArmed = false;
+    if (state.view === 'play' && state.level > state.unlockedLevel) {
+      state.view = 'map';
+      state.puzzle = null;
+    }
+    renderAll();
   }
 
   const saved = loadProgress();
@@ -2069,6 +2086,7 @@
     document.getElementById('btn-flow-free-export').addEventListener('click', exportFlowPng);
 
     window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
       const subjectEl = document.getElementById('subject-flow');
       if (!subjectEl || subjectEl.classList.contains('hidden')) return;
       if (state.editingNodeId) return; // 輸入文字中由 input 自己接管鍵盤
@@ -2219,6 +2237,7 @@
   window.FlowchartModule = {
     init: initFlowchartModule,
     render: renderAll,
+    reloadFromStorage,
     getState: () => state
   };
 })();
