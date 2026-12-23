@@ -626,6 +626,23 @@
         streak: state.streak
       }));
     } catch (_) {}
+    if (window.CloudAuth && typeof window.CloudAuth.scheduleSync === 'function') {
+      window.CloudAuth.scheduleSync();
+    }
+  }
+
+  function reloadFromStorage() {
+    const p = loadProgress();
+    state.unlockedLevel = p.unlockedLevel;
+    state.stars = p.stars;
+    state.streak = p.streak;
+    state.worldPage = Math.ceil(state.unlockedLevel / LEVELS_PER_WORLD);
+    state.resetConfirmArmed = false;
+    if (state.view === 'play' && state.level > state.unlockedLevel) {
+      state.view = 'map';
+      state.puzzle = null;
+    }
+    renderAll();
   }
 
   function createEmptyTopoCanvas() {
@@ -2483,6 +2500,7 @@
     document.getElementById('btn-net-free-export').addEventListener('click', exportNetPng);
 
     window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
       const subEl = document.getElementById('subject-net');
       if (!subEl || subEl.classList.contains('hidden')) return;
       if (state.subMode === 'challenge' && (state.view === 'map' || state.showSolution)) return;
@@ -2509,6 +2527,7 @@
   window.NetworkModule = {
     init: initNetworkModule,
     render: renderAll,
+    reloadFromStorage,
     getState: () => state
   };
 })();
