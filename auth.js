@@ -101,7 +101,7 @@
     if (low.includes('email not confirmed')) return '此信箱尚未完成驗證，請先至信箱點擊驗證連結，或按下方重寄驗證信。';
     if (low.includes('user already registered')) return '此信箱已經註冊過了，請直接切換至「登入」分頁使用。';
     if (low.includes('password should be at least')) return '密碼長度至少需要 6 個字元。';
-    if (low.includes('unable to validate email') || low.includes('invalid email')) return '請輸入正確格式的電子信箱（例如 student@example.com）。';
+    if (low.includes('unable to validate email') || low.includes('invalid email') || (low.includes('email address') && low.includes('is invalid'))) return '此電子信箱格式不符或不受系統接受，請改用有效的常用信箱（例如 Gmail 或學校信箱）。';
     if (low.includes('rate limit') || low.includes('over_email_send_rate_limit')) return '請求過於頻繁，請稍候約 1 分鐘再試。';
     if (low.includes('network') || low.includes('fetch')) return '網路連線失敗，請確認網路狀態後重試。';
     return msg || '驗證過程發生錯誤，請稍後再試。';
