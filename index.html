@@ -1208,6 +1208,369 @@
     .flow-dock-label:hover { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-1px); }
     .flow-dock-label:active { cursor: grabbing; }
 
+    /* =========================================================
+       帳號系統導覽列與受保護雲端存檔彈窗樣式
+       ========================================================= */
+    .auth-nav-area {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .auth-status-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .auth-status-chip.guest {
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .auth-status-chip.syncing {
+      background: rgba(59, 130, 246, 0.24);
+      color: #bfdbfe;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+    }
+
+    .auth-status-chip.synced {
+      background: rgba(22, 163, 74, 0.24);
+      color: #bbf7d0;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+    }
+
+    .auth-status-chip.error {
+      background: rgba(220, 38, 38, 0.28);
+      color: #fecaca;
+      border: 1px solid rgba(252, 165, 165, 0.5);
+    }
+
+    .auth-action-btn,
+    .auth-user-btn {
+      appearance: none;
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      background: #2563eb;
+      color: #ffffff;
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .auth-action-btn:hover,
+    .auth-user-btn:hover {
+      background: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    .auth-user-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .auth-user-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .auth-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .auth-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .auth-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auth-modal-head h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .auth-modal-head p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .auth-close-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .auth-close-btn:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .auth-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-sub-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .auth-field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .auth-field input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .auth-field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .auth-msg {
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .auth-msg.info {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #1e40af;
+    }
+
+    .auth-msg.success {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .auth-msg.error {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .auth-resend-wrap {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .auth-submit-btn {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .auth-submit-btn:hover { background: #1e40af; }
+    .auth-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .acct-meta-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .acct-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .acct-meta-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .acct-meta-val {
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .acct-name-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .acct-name-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      font-family: inherit;
+    }
+
+    .acct-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .acct-stat-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .acct-stat-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .acct-stat-vals {
+      display: flex;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .acct-stat-vals strong { color: var(--text); }
+
+    .acct-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #eceff4;
+    }
+
+    .acct-rls-note {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -1224,6 +1587,7 @@
         <button id="btn-subject-flow" class="subject-tab" role="tab">程式流程控制</button>
         <button id="btn-subject-net" class="subject-tab" role="tab">網路通訊</button>
       </div>
+      <div id="auth-nav-area" class="auth-nav-area"></div>
     </div>
 
     <!-- ==================== 主主題 A：磁碟排程演算法 ==================== -->
@@ -1712,6 +2076,96 @@
   <div id="flow-floating-ghost" class="floating-ghost"></div>
   <div id="net-floating-ghost" class="floating-ghost"></div>
 
+  <!-- 帳號登入／註冊彈窗 -->
+  <div id="auth-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-modal-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="auth-modal-title">雲端帳號與進度同步</h3>
+          <p>登入後即可跨裝置自動保存三大主題闖關紀錄</p>
+        </div>
+        <button id="btn-auth-close" type="button" class="auth-close-btn" aria-label="關閉">×</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="auth-tab-login" type="button" class="auth-tab-btn active" role="tab">登入帳號</button>
+        <button id="auth-tab-signup" type="button" class="auth-tab-btn" role="tab">註冊新帳號</button>
+      </div>
+
+      <p id="auth-sub-note" class="auth-sub-note">登入後將自動同步您於各裝置保存的解鎖關卡與星數紀錄。</p>
+
+      <form id="auth-form" class="auth-form" novalidate>
+        <div id="auth-name-field" class="auth-field hidden">
+          <label for="auth-name-input">顯示暱稱（選填，最多 40 字）</label>
+          <input id="auth-name-input" type="text" maxlength="40" autocomplete="nickname" placeholder="例如：計概戰士" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-email-input">電子信箱</label>
+          <input id="auth-email-input" type="email" required autocomplete="email" placeholder="student@example.com" />
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-pass-input">密碼（至少 6 個字元）</label>
+          <input id="auth-pass-input" type="password" required minlength="6" autocomplete="current-password" placeholder="請輸入密碼" />
+        </div>
+
+        <div id="auth-form-msg" class="auth-msg hidden"></div>
+
+        <div id="auth-resend-wrap" class="auth-resend-wrap hidden">
+          <button id="btn-auth-resend" type="button" class="btn">重寄驗證信</button>
+        </div>
+
+        <button id="btn-auth-submit" type="submit" class="auth-submit-btn">登入並載入雲端紀錄</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 受保護的帳號與雲端存檔總覽面板（#account） -->
+  <div id="account-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="acct-modal-title">
+    <div class="auth-modal-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="acct-modal-title">我的帳號與雲端存檔</h3>
+          <p>受保護專區・僅限本人登入檢視與管理進度</p>
+        </div>
+        <button id="btn-acct-close" type="button" class="auth-close-btn" aria-label="關閉">×</button>
+      </div>
+
+      <div class="acct-meta-box">
+        <div class="acct-meta-row">
+          <span class="acct-meta-label">登入信箱</span>
+          <span id="acct-email" class="acct-meta-val">-</span>
+        </div>
+        <div class="acct-meta-row">
+          <span class="acct-meta-label">最後同步時間</span>
+          <span id="acct-sync-time" class="acct-meta-val">尚未同步</span>
+        </div>
+        <div class="auth-field" style="margin-top:2px;">
+          <label for="acct-display-name">顯示暱稱</label>
+          <div class="acct-name-row">
+            <input id="acct-display-name" type="text" maxlength="40" placeholder="設定您的暱稱" />
+            <button id="btn-acct-save-name" type="button" class="btn primary">儲存暱稱</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">三大主題雲端存檔總覽</div>
+        <div id="acct-progress-summary" class="acct-progress-list"></div>
+      </div>
+
+      <div id="acct-panel-msg" class="auth-msg hidden"></div>
+
+      <div class="acct-actions">
+        <button id="btn-acct-sync-now" type="button" class="btn primary">立即同步至雲端</button>
+        <button id="btn-acct-signout" type="button" class="btn danger">登出帳號</button>
+      </div>
+
+      <p class="acct-rls-note">資料庫採用 Supabase Auth 與 PostgreSQL 資料列層級安全保護（RLS），只有本人驗證通過後才能讀寫自己的闖關紀錄；登出時將清除此瀏覽器本機快取以保障共用電腦隱私。</p>
+    </div>
+  </div>
+
   <script>
     // =========================================================
     // 演算法定義與漸進提示消失規則
@@ -1853,6 +2307,23 @@
           streak: challengeState.streak
         }));
       } catch (_) {}
+      if (window.CloudAuth && typeof window.CloudAuth.scheduleSync === 'function') {
+        window.CloudAuth.scheduleSync();
+      }
+    }
+
+    function reloadDiskProgressFromStorage() {
+      const p = loadCampaignProgress();
+      challengeState.unlockedLevel = p.unlockedLevel;
+      challengeState.stars = p.stars;
+      challengeState.streak = p.streak;
+      challengeState.worldPage = Math.ceil(challengeState.unlockedLevel / LEVELS_PER_WORLD);
+      challengeState.resetConfirmArmed = false;
+      if (challengeState.view === 'play' && challengeState.level > challengeState.unlockedLevel) {
+        challengeState.view = 'map';
+        challengeState.puzzle = null;
+      }
+      renderAll();
     }
 
     const freeState = {
@@ -3626,6 +4097,7 @@
     btnChNext.addEventListener('click', () => startChallengeLevel(challengeState.level + 1));
 
     window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
       if (document.getElementById('subject-disk').classList.contains('hidden')) return;
       if (appMode === 'challenge' && challengeState.view === 'map') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); restoreUndo(); return; }
@@ -3678,12 +4150,20 @@
     btnSubjectDisk.addEventListener('click', () => switchSubject('disk'));
     btnSubjectFlow.addEventListener('click', () => switchSubject('flow'));
     btnSubjectNet.addEventListener('click', () => switchSubject('net'));
+
+    window.DiskModule = {
+      reloadFromStorage: reloadDiskProgressFromStorage,
+      render: renderAll
+    };
   </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <script src="flowchart.js"></script>
   <script src="network.js"></script>
+  <script src="auth.js"></script>
   <script>
     if (window.FlowchartModule) window.FlowchartModule.init();
     if (window.NetworkModule) window.NetworkModule.init();
+    if (window.CloudAuth) window.CloudAuth.init();
   </script>
 </body>
 </html>
