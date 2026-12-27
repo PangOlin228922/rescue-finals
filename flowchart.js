@@ -1384,6 +1384,15 @@
       message: `恭喜通過第 ${p.level} 關（${starText}）！圖形、內容與邏輯 100% 正確，已解鎖第 ${p.level + 1} 關！`
     };
     renderAll();
+    if (window.StageQuiz) {
+      const curLv = p.level;
+      setTimeout(() => window.StageQuiz.trigger({
+        subject: 'flow',
+        level: curLv,
+        onNextLevel: () => startFlowLevel(curLv + 1),
+        onBackMap: openFlowMap
+      }), 380);
+    }
   }
 
   function giveFlowHint() {
