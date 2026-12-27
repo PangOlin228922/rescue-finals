@@ -2306,6 +2306,151 @@
       line-height: 1.55;
     }
 
+    /* 演算法問答闖關卡片樣式 */
+    .algo-quiz-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .algo-quiz-question {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .algo-quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .algo-quiz-opt {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .algo-quiz-opt:hover:not(:disabled) {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+
+    .algo-quiz-opt.is-eliminated {
+      opacity: 0.35;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .algo-quiz-opt.is-correct {
+      background: #dcfce7;
+      border-color: #15803d;
+      color: #14532d;
+    }
+
+    .algo-quiz-opt.is-wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .algo-opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .algo-quiz-opt.is-correct .algo-opt-letter {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    .algo-quiz-opt.is-wrong .algo-opt-letter {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .algo-quiz-explain {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .algo-quiz-explain.is-right {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #14532d;
+    }
+
+    .algo-quiz-explain.is-wrong {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .algo-quiz-explain-head {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .algo-quiz-summary {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .algo-quiz-score {
+      font-size: 36px;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+
+    .algo-quiz-verdict {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .algo-quiz-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -3071,8 +3216,8 @@
       <div class="card header-card">
         <div class="header-top">
           <div class="title-group">
-            <h1>演算法互動實戰與動畫沙盒</h1>
-            <p>親手追蹤循序搜尋與二元搜尋（折半查找）、模擬氣泡與插入排序指定回合結果，並挑戰 Big-O 時間複雜度排序！</p>
+            <h1>演算法期末考點問答闖關</h1>
+            <p>專攻 Ch12 演算法期末考重點選擇題（五條件、歐幾里德、反覆遞迴、八皇后、搜尋排序與 Big-O 複雜度），並附自由動畫沙盒複習！</p>
           </div>
           <div class="mode-switcher" role="tablist" aria-label="演算法子模式">
             <button id="algo-submode-challenge" class="mode-btn challenge-active" role="tab">闖關模式（無限關 ∞）</button>
@@ -3085,8 +3230,8 @@
       <div id="algo-map-panel" class="card map-card">
         <div class="map-header">
           <div class="map-world-title">
-            <h2 id="algo-map-world-heading">世界 1：搜尋與排序啟蒙</h2>
-            <p>由第 1 關依序過關解鎖（循序搜尋 → 二元搜尋 → 氣泡排序 → 插入排序 → Big-O 排序 → 二元搜尋失敗 -1 → 高階回合追蹤），不可跳關！</p>
+            <h2 id="algo-map-world-heading">世界 1：演算法基礎觀念</h2>
+            <p>由第 1 關依序過關解鎖，每關隨機抽出 3～5 題 Ch12 演算法選擇題，越往後題數越多、考點越刁鑽（含搜尋／排序追蹤與 Big-O），不可跳關！</p>
           </div>
           <div class="map-summary-bar">
             <span class="star-counter-pill">★ <span id="algo-map-total-stars">0</span></span>
@@ -3149,15 +3294,11 @@
       <div id="algo-workspace" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card flow-dock-bar">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-            <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">操作控制台（依題型點擊陣列元素追蹤或點擊兩張卡片互換位置）</span>
+            <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">操作控制台（點選選項即時顯示對錯與詳解，或使用 50/50 提示刪去錯誤選項）</span>
 
             <div id="algo-challenge-controls" class="controls-group">
-              <button id="btn-algo-check" class="btn primary">✓ 送出答案檢查</button>
-              <button id="btn-algo-hint" class="btn">提示下一步</button>
-              <button id="btn-algo-solution" class="btn">檢視解答</button>
-              <button id="btn-algo-reroll" class="btn">換一題</button>
-              <button id="btn-algo-undo" class="btn" disabled>復原</button>
-              <button id="btn-algo-reset" class="btn danger">重置作答</button>
+              <button id="btn-algo-hint" class="btn">50/50 刪去錯選項</button>
+              <button id="btn-algo-reroll" class="btn">重新出題</button>
               <button id="btn-algo-next" class="btn success hidden">下一關 →</button>
             </div>
 
