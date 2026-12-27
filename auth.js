@@ -1,5 +1,5 @@
 // =========================================================================
-// 搶救期末考｜Supabase 帳號驗證、受保護帳號面板與四大主題雲端進度同步模組
+// 搶救期末考｜Supabase 帳號驗證、受保護帳號面板與五大主題雲端進度同步模組
 // 僅使用公開 Publishable Key；所有資料讀寫皆受 PostgreSQL RLS 嚴格保護
 // =========================================================================
 (function () {
@@ -13,6 +13,7 @@
     flow: 'cs_flowchart_campaign_v1',
     net: 'cs_network_campaign_v1',
     sec: 'cs_security_campaign_v1',
+    ecom: 'cs_ecommerce_campaign_v1',
     lastUid: 'rescue_finals_last_uid'
   };
 
@@ -97,6 +98,9 @@
       if (window.SecurityModule && typeof window.SecurityModule.reloadFromStorage === 'function') {
         window.SecurityModule.reloadFromStorage();
       }
+      if (window.EcommerceModule && typeof window.EcommerceModule.reloadFromStorage === 'function') {
+        window.EcommerceModule.reloadFromStorage();
+      }
     } finally {
       isApplyingRemote = false;
     }
@@ -142,7 +146,7 @@
     try {
       const { data, error } = await sb
         .from('user_progress')
-        .select('display_name, disk_progress, flow_progress, net_progress, sec_progress, updated_at')
+        .select('display_name, disk_progress, flow_progress, net_progress, sec_progress, ecom_progress, updated_at')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -155,23 +159,27 @@
       const localFlow = readLocalProgress(STORAGE_KEYS.flow);
       const localNet = readLocalProgress(STORAGE_KEYS.net);
       const localSec = readLocalProgress(STORAGE_KEYS.sec);
+      const localEcom = readLocalProgress(STORAGE_KEYS.ecom);
 
-      let finalDisk, finalFlow, finalNet, finalSec, finalName;
+      let finalDisk, finalFlow, finalNet, finalSec, finalEcom, finalName;
       if (data) {
         const cloudDisk = sanitizeProgress(data.disk_progress);
         const cloudFlow = sanitizeProgress(data.flow_progress);
         const cloudNet = sanitizeProgress(data.net_progress);
         const cloudSec = sanitizeProgress(data.sec_progress);
+        const cloudEcom = sanitizeProgress(data.ecom_progress);
         finalDisk = canMergeLocal ? mergeProgress(localDisk, cloudDisk) : cloudDisk;
         finalFlow = canMergeLocal ? mergeProgress(localFlow, cloudFlow) : cloudFlow;
         finalNet = canMergeLocal ? mergeProgress(localNet, cloudNet) : cloudNet;
         finalSec = canMergeLocal ? mergeProgress(localSec, cloudSec) : cloudSec;
+        finalEcom = canMergeLocal ? mergeProgress(localEcom, cloudEcom) : cloudEcom;
         finalName = (data.display_name || user.user_metadata?.display_name || '').trim();
       } else {
         finalDisk = canMergeLocal ? localDisk : defaultProgress();
         finalFlow = canMergeLocal ? localFlow : defaultProgress();
         finalNet = canMergeLocal ? localNet : defaultProgress();
         finalSec = canMergeLocal ? localSec : defaultProgress();
+        finalEcom = canMergeLocal ? localEcom : defaultProgress();
         finalName = (user.user_metadata?.display_name || '').trim();
       }
 
@@ -181,6 +189,7 @@
       writeLocalProgress(STORAGE_KEYS.flow, finalFlow);
       writeLocalProgress(STORAGE_KEYS.net, finalNet);
       writeLocalProgress(STORAGE_KEYS.sec, finalSec);
+      writeLocalProgress(STORAGE_KEYS.ecom, finalEcom);
       localStorage.setItem(STORAGE_KEYS.lastUid, user.id);
 
       reloadAllModules();
@@ -215,7 +224,8 @@
         disk_progress: readLocalProgress(STORAGE_KEYS.disk),
         flow_progress: readLocalProgress(STORAGE_KEYS.flow),
         net_progress: readLocalProgress(STORAGE_KEYS.net),
-        sec_progress: readLocalProgress(STORAGE_KEYS.sec)
+        sec_progress: readLocalProgress(STORAGE_KEYS.sec),
+        ecom_progress: readLocalProgress(STORAGE_KEYS.ecom)
       };
 
       const { error } = await sb
@@ -317,7 +327,7 @@
     if (submitBtn) submitBtn.textContent = authTab === 'signup' ? '建立帳號並開始同步' : '登入並載入雲端紀錄';
     if (subNote) {
       subNote.textContent = authTab === 'signup'
-        ? '註冊後可跨電腦、跨手機自動保存「磁碟排程、程式流程控制、網路通訊、資訊安全」四大主題關卡進度。'
+        ? '註冊後可跨電腦、跨手機自動保存「磁碟排程、程式流程控制、網路通訊、資訊安全、電子商務」五大主題關卡進度。'
         : '登入後將自動同步您於各裝置保存的解鎖關卡與星數紀錄。';
     }
     setAuthMessage('');
@@ -407,11 +417,13 @@
       const fp = readLocalProgress(STORAGE_KEYS.flow);
       const np = readLocalProgress(STORAGE_KEYS.net);
       const sp = readLocalProgress(STORAGE_KEYS.sec);
+      const ep = readLocalProgress(STORAGE_KEYS.ecom);
       const rows = [
         { name: '磁碟排程演算法', prog: dp },
         { name: '程式流程控制', prog: fp },
         { name: '網路通訊', prog: np },
-        { name: '資訊安全', prog: sp }
+        { name: '資訊安全', prog: sp },
+        { name: '電子商務', prog: ep }
       ];
       statsEl.innerHTML = rows.map(r => `
         <div class="acct-stat-row">
@@ -541,6 +553,7 @@
     localStorage.removeItem(STORAGE_KEYS.flow);
     localStorage.removeItem(STORAGE_KEYS.net);
     localStorage.removeItem(STORAGE_KEYS.sec);
+    localStorage.removeItem(STORAGE_KEYS.ecom);
     localStorage.removeItem(STORAGE_KEYS.lastUid);
     const form = document.getElementById('auth-form');
     if (form) form.reset();
