@@ -2035,21 +2035,127 @@
       }
     }
 
+    /* 資訊安全專屬樣式 */
+    .sec-mission-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .sec-role-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-role-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .sec-role-pill.sender {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .sec-role-pill.receiver {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .sec-role-pill.goal {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    .sec-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .sec-dock-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .sec-dock-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .sec-dock-group-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .sec-dock-item {
+      appearance: none;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .sec-dock-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .sec-dock-item:active {
+      cursor: grabbing;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- 頂層主主題切換列：磁碟排程演算法 / 程式流程控制 / 網路通訊 -->
+    <!-- 頂層主主題切換列：磁碟排程演算法 / 程式流程控制 / 網路通訊 / 資訊安全 -->
     <div class="card subject-nav-card">
       <div class="subject-brand">
         <span>搶救期末考</span>
-        <span class="sub-tag">計算機概論三主題闖關</span>
+        <span class="sub-tag">計算機概論四主題闖關</span>
       </div>
       <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
         <button id="btn-subject-disk" class="subject-tab active" role="tab">磁碟排程演算法</button>
         <button id="btn-subject-flow" class="subject-tab" role="tab">程式流程控制</button>
         <button id="btn-subject-net" class="subject-tab" role="tab">網路通訊</button>
+        <button id="btn-subject-sec" class="subject-tab" role="tab">資訊安全</button>
       </div>
       <div id="auth-nav-area" class="auth-nav-area"></div>
     </div>
@@ -2547,11 +2653,135 @@
         </div>
       </div>
     </div><!-- /#subject-net -->
+
+    <!-- ==================== 主主題 D：資訊安全（對稱式／非對稱式加密／數位簽章） ==================== -->
+    <div id="subject-sec" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card header-card">
+        <div class="header-top">
+          <div class="title-group">
+            <h1>資訊安全加密與簽章互動繪圖器</h1>
+            <p>固定甲方與乙方，依題目指定的發訊與收訊端，拖曳運算方塊與公私鑰還原對稱式加密、非對稱式加密與數位簽章流程！</p>
+          </div>
+          <div class="mode-switcher" role="tablist" aria-label="資訊安全子模式">
+            <button id="sec-submode-challenge" class="mode-btn challenge-active" role="tab">闖關模式（無限關 ∞）</button>
+            <button id="sec-submode-free" class="mode-btn" role="tab">自由繪圖模式</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 憤怒鳥風格選關地圖（資訊安全專用） -->
+      <div id="sec-map-panel" class="card map-card">
+        <div class="map-header">
+          <div class="map-world-title">
+            <h2 id="sec-map-world-heading">世界 1：加密與簽章啟蒙</h2>
+            <p>由第 1 關依序過關解鎖（對稱式加密 → 非對稱資訊保密 → 非對稱來源證明 → 反向發訊考驗 → 數位簽章簽署 → 完整數位簽章雙路驗證），不可跳關！</p>
+          </div>
+          <div class="map-summary-bar">
+            <span class="star-counter-pill">★ <span id="sec-map-total-stars">0</span></span>
+            <button id="btn-sec-map-continue" class="btn primary">▶ 挑戰第 1 關</button>
+            <button id="btn-sec-map-reset" class="btn danger">重置進度</button>
+          </div>
+        </div>
+
+        <div id="sec-map-toast" class="map-toast hidden"></div>
+        <div id="sec-map-grid" class="map-grid" aria-label="資訊安全關卡格線"></div>
+
+        <div class="map-footer">
+          <div class="world-pager">
+            <button id="btn-sec-world-prev" class="btn">‹ 上一世界</button>
+            <span id="sec-world-page-label" class="world-page-label">世界 1（第 1–15 關）</span>
+            <button id="btn-sec-world-next" class="btn">下一世界 ›</button>
+          </div>
+          <div class="hint-roadmap">
+            <span>輔助漸消規則：</span>
+            <span class="roadmap-pill">Lv 1–2 完整引導</span>
+            <span class="roadmap-pill">Lv 3–4 有限提示</span>
+            <span class="roadmap-pill">Lv 5–6 模糊提示</span>
+            <span class="roadmap-pill">Lv 7–9 嚴格考驗</span>
+            <span class="roadmap-pill">Lv 10+ 無提示大師</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 闖關出題卡（指定發訊端／收訊端與任務要求） -->
+      <div id="sec-play-panel" class="card challenge-card hidden">
+        <div class="challenge-top">
+          <div class="level-badges">
+            <button id="btn-sec-back-map" class="btn">☰ 選關地圖</button>
+            <span id="sec-level-badge" class="level-pill">第 1 關</span>
+            <span id="sec-tier-badge" class="tier-pill">新手暖身</span>
+            <span id="sec-assist-meter" class="assist-meter"></span>
+          </div>
+          <div class="challenge-metrics">
+            <span>連勝：<strong id="sec-streak">0</strong></span>
+            <span>已解鎖：<strong id="sec-unlocked">1</strong> 關</span>
+            <span>本關最佳：<strong id="sec-best-stars">☆☆☆</strong></span>
+          </div>
+        </div>
+
+        <div class="sec-mission-box">
+          <div id="sec-puzzle-title" class="flow-mission-title">對稱式加密（甲方發訊 → 乙方收訊）</div>
+          <div class="sec-role-row">
+            <span id="sec-sender-badge" class="sec-role-pill sender">發訊端：甲方</span>
+            <span id="sec-receiver-badge" class="sec-role-pill receiver">收訊端：乙方</span>
+            <span id="sec-goal-tag" class="sec-role-pill goal">對稱式加密</span>
+          </div>
+          <div id="sec-puzzle-desc" class="flow-mission-desc"></div>
+          <div id="sec-checklist" class="sec-checklist hidden"></div>
+        </div>
+
+        <div id="sec-feedback-banner" class="feedback-banner">
+          <div id="sec-feedback-text"></div>
+        </div>
+      </div>
+
+      <!-- 資訊安全繪圖工作區 -->
+      <div id="sec-workspace" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card flow-dock-bar">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">資訊安全元件匣（拖曳或點擊方塊與金鑰至畫布，由元件邊緣藍點拖出箭頭）</span>
+
+            <div id="sec-challenge-controls" class="controls-group">
+              <button id="btn-sec-check" class="btn primary" disabled>✓ 送出答案檢查</button>
+              <button id="btn-sec-hint" class="btn">提示下一步</button>
+              <button id="btn-sec-solution" class="btn">檢視解答</button>
+              <button id="btn-sec-reroll" class="btn">換一題</button>
+              <button id="btn-sec-undo" class="btn" disabled>復原</button>
+              <button id="btn-sec-reset" class="btn danger" disabled>清空畫布</button>
+              <button id="btn-sec-next" class="btn success hidden">下一關 →</button>
+            </div>
+
+            <div id="sec-free-controls" class="controls-group hidden">
+              <button id="btn-sec-free-sym" class="btn">載入對稱範例</button>
+              <button id="btn-sec-free-asym" class="btn">載入非對稱範例</button>
+              <button id="btn-sec-free-sig" class="btn">載入數位簽章範例</button>
+              <button id="btn-sec-free-undo" class="btn" disabled>復原</button>
+              <button id="btn-sec-free-clear" class="btn danger" disabled>清空</button>
+              <button id="btn-sec-free-export" class="btn">匯出 PNG</button>
+            </div>
+          </div>
+
+          <div id="sec-shape-dock" class="sec-dock-wrap"></div>
+        </div>
+
+        <div class="card diagram-card">
+          <div id="sec-hint-bar" class="diagram-hint-bar">
+            <div id="sec-step-hint" class="hint-badge"></div>
+            <div style="font-size:12px;">右鍵或按 Delete 刪除 · 點擊已選取箭頭切換 本文 / 密文</div>
+          </div>
+
+          <div class="svg-stage" style="cursor:default;">
+            <svg id="sec-svg" viewBox="0 0 880 560" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </div>
+    </div><!-- /#subject-sec -->
   </div>
 
   <div id="floating-ghost" class="floating-ghost"></div>
   <div id="flow-floating-ghost" class="floating-ghost"></div>
   <div id="net-floating-ghost" class="floating-ghost"></div>
+  <div id="sec-floating-ghost" class="floating-ghost"></div>
 
   <!-- 帳號登入／註冊彈窗 -->
   <div id="auth-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
@@ -2559,7 +2789,7 @@
       <div class="auth-modal-head">
         <div>
           <h3 id="auth-modal-title">雲端帳號與進度同步</h3>
-          <p>登入後即可跨裝置自動保存三大主題闖關紀錄</p>
+          <p>登入後即可跨裝置自動保存四大主題闖關紀錄</p>
         </div>
         <button id="btn-auth-close" type="button" class="auth-close-btn" aria-label="關閉">×</button>
       </div>
@@ -2628,7 +2858,7 @@
       </div>
 
       <div>
-        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">三大主題雲端存檔總覽</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--text-muted);margin-bottom:6px;">四大主題雲端存檔總覽</div>
         <div id="acct-progress-summary" class="acct-progress-list"></div>
       </div>
 
@@ -4756,14 +4986,16 @@
     renderAll();
 
     // =========================================================
-    // 頂層三主主題切換（磁碟排程演算法 / 程式流程控制 / 網路通訊）
+    // 頂層四主主題切換（磁碟排程演算法 / 程式流程控制 / 網路通訊 / 資訊安全）
     // =========================================================
     const subjectDiskEl = document.getElementById('subject-disk');
     const subjectFlowEl = document.getElementById('subject-flow');
     const subjectNetEl = document.getElementById('subject-net');
+    const subjectSecEl = document.getElementById('subject-sec');
     const btnSubjectDisk = document.getElementById('btn-subject-disk');
     const btnSubjectFlow = document.getElementById('btn-subject-flow');
     const btnSubjectNet = document.getElementById('btn-subject-net');
+    const btnSubjectSec = document.getElementById('btn-subject-sec');
 
     function switchSubject(subj) {
       stopAnimation();
@@ -4773,19 +5005,24 @@
       subjectDiskEl.classList.toggle('hidden', subj !== 'disk');
       subjectFlowEl.classList.toggle('hidden', subj !== 'flow');
       subjectNetEl.classList.toggle('hidden', subj !== 'net');
+      subjectSecEl.classList.toggle('hidden', subj !== 'sec');
       btnSubjectDisk.classList.toggle('active', subj === 'disk');
       btnSubjectFlow.classList.toggle('active', subj === 'flow');
       btnSubjectNet.classList.toggle('active', subj === 'net');
+      btnSubjectSec.classList.toggle('active', subj === 'sec');
       btnSubjectDisk.setAttribute('aria-selected', String(subj === 'disk'));
       btnSubjectFlow.setAttribute('aria-selected', String(subj === 'flow'));
       btnSubjectNet.setAttribute('aria-selected', String(subj === 'net'));
+      btnSubjectSec.setAttribute('aria-selected', String(subj === 'sec'));
       if (subj === 'flow' && window.FlowchartModule) window.FlowchartModule.render();
       if (subj === 'net' && window.NetworkModule) window.NetworkModule.render();
+      if (subj === 'sec' && window.SecurityModule) window.SecurityModule.render();
     }
 
     btnSubjectDisk.addEventListener('click', () => switchSubject('disk'));
     btnSubjectFlow.addEventListener('click', () => switchSubject('flow'));
     btnSubjectNet.addEventListener('click', () => switchSubject('net'));
+    btnSubjectSec.addEventListener('click', () => switchSubject('sec'));
 
     window.DiskModule = {
       reloadFromStorage: reloadDiskProgressFromStorage,
@@ -4795,11 +5032,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <script src="flowchart.js"></script>
   <script src="network.js"></script>
+  <script src="security.js"></script>
   <script src="quiz.js"></script>
   <script src="auth.js"></script>
   <script>
     if (window.FlowchartModule) window.FlowchartModule.init();
     if (window.NetworkModule) window.NetworkModule.init();
+    if (window.SecurityModule) window.SecurityModule.init();
     if (window.StageQuiz) window.StageQuiz.init();
     if (window.CloudAuth) window.CloudAuth.init();
   </script>
