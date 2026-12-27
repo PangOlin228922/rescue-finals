@@ -13,7 +13,8 @@
     flow: { name: '模式 2・Ch7 程式語言', tag: 'Ch7 考點抽考' },
     net:  { name: '模式 3・Ch8 & Ch9 網路與網際網路', tag: 'Ch8–Ch9 考點抽考' },
     sec:  { name: '模式 4・Ch10 資訊安全', tag: 'Ch10 考點抽考' },
-    ecom: { name: '模式 5・Ch11 電子商務', tag: 'Ch11 考點抽考' }
+    ecom: { name: '模式 5・Ch11 電子商務', tag: 'Ch11 考點抽考' },
+    algo: { name: '模式 6・Ch12 演算法', tag: 'Ch12 考點抽考' }
   };
 
   // 每題結構：{ id, sec, q, options: [4], answer: 0..3, explain }
@@ -940,11 +941,231 @@
         answer: 0,
         explain: '電子支票模擬傳統支票，包含付款人姓名、金融機構、帳戶、收款人姓名、金額與到期日。'
       }
+    ],
+
+    // =====================================================
+    // Ch12 演算法（對應模式 6：演算法）
+    // =====================================================
+    algo: [
+      {
+        id: 'c12_01', sec: '12-1 認識演算法',
+        q: '一個合法的演算法必須符合五大條件，下列哪一項「不在」這五大條件之中？',
+        options: ['輸入 (input) 與輸出 (output)', '明確性 (definiteness)', '有效性 (effectiveness) 與有限性 (finiteness)', '無限迴圈性 (infiniteness)'],
+        answer: 3,
+        explain: '演算法五大條件為：輸入、輸出、明確性、有效性與有限性（必須在有限步驟內結束，不可無限執行）。'
+      },
+      {
+        id: 'c12_02', sec: '12-1 歐幾里德演算法',
+        q: '經典的「歐幾里德演算法（Euclidean Algorithm）」是用來求兩個正整數的什麼？',
+        options: ['最大公因數 (GCD)', '最小公倍數 (LCM)', '質因數個數', '算術平均數'],
+        answer: 0,
+        explain: '講義 12-1 指出歐幾里德演算法（輾轉相除法）透過反覆求餘數 R，當 R = 0 時 N 即為兩正整數的最大公因數。'
+      },
+      {
+        id: 'c12_03', sec: '12-2 構思演算法',
+        q: '在構思演算法的常見方法中，「將大問題逐步拆解、一層層細化成較小且具體步驟」的是哪一種方法？',
+        options: ['循序漸進法 (stepwise refinement)', '反推法 (backward)', '嘗試錯誤法 (try and error)', '類推法'],
+        answer: 0,
+        explain: '12-2 常見構思方法包含類推法、反推法、循序漸進法 (stepwise refinement) 與嘗試錯誤法 (try and error)。'
+      },
+      {
+        id: 'c12_04', sec: '12-3 演算法的結構',
+        q: '任何結構化演算法通常皆由哪三種基本控制結構所組成？',
+        options: [
+          '序列 (sequence)、決策 (decision)、重覆 (repetition)',
+          '輸入、處理、輸出',
+          '編譯、連結、執行',
+          '搜尋、排序、加密'
+        ],
+        answer: 0,
+        explain: '演算法的三大基本結構為：序列 (sequence)、決策 (decision) 與重覆 (repetition)。'
+      },
+      {
+        id: 'c12_05', sec: '12-4 演算法的表示方式',
+        q: '「以近似於英文、但語法更為精確的方式來描述問題解法，不限於特定程式語言」的表示方式稱為什麼？',
+        options: ['虛擬碼 (pseudocode)', '機器碼 (machine code)', '組合語言 (assembly)', '流程圖 (flowchart)'],
+        answer: 0,
+        explain: '演算法常見兩大表示方式為「流程圖 (flowchart)」（圖形符號）與「虛擬碼 (pseudocode)」（類英文精確敘述）。'
+      },
+      {
+        id: 'c12_06', sec: '12-5 反覆與遞迴',
+        q: '關於「反覆 (iteration)」與「遞迴 (recursive)」的敘述，下列何者正確？',
+        options: [
+          '反覆是以迴圈 (loop) 重覆執行；遞迴是透過個個擊破 (divide and conquer) 呼叫自身並需有終止條件',
+          '遞迴絕對不能寫出終止條件，否則會立刻錯誤',
+          '反覆不能用來計算 n!（n 階層）',
+          '遞迴一定比反覆使用更少的記憶體堆疊空間'
+        ],
+        answer: 0,
+        explain: '反覆以迴圈重覆執行指令；遞迴將問題分割為小問題並呼叫自己，且必須有終止條件（如 n == 0 回傳 1）。'
+      },
+      {
+        id: 'c12_07', sec: '12-5 遞迴執行過程',
+        q: '執行遞迴函式 factorial(3)（終止條件為 factorial(0) = 1）時，總共會呼叫幾次 factorial 函式（含最初呼叫）？',
+        options: ['4 次（factorial(3) → (2) → (1) → (0)）', '3 次', '2 次', '6 次'],
+        answer: 0,
+        explain: '依講義 Page 21 流程：factorial(3) 呼叫 factorial(2) → factorial(1) → factorial(0) 觸發終止條件回傳 1，共呼叫 4 次。'
+      },
+      {
+        id: 'c12_08', sec: '12-6 演算法的技巧',
+        q: '講義 12-6 中，經典的「八皇后問題（8-Queens）」是哪一種演算法技巧的代表範例？',
+        options: ['回溯法 (backtracking)', '貪婪法 (greedy method)', '暴力法 (brute force)', '個個擊破法 (divide and conquer)'],
+        answer: 0,
+        explain: '八皇后問題在擺放棋子遇到衝突時會退回上一步重新嘗試其他位置，是「回溯法 (backtracking)」的經典範例。'
+      },
+      {
+        id: 'c12_09', sec: '12-6 演算法的技巧',
+        q: '下列哪一組「全部」屬於講義 12-6 列舉的五大演算法設計技巧？',
+        options: [
+          '暴力法、個個擊破法、動態規劃法、貪婪法、回溯法',
+          '循序搜尋、二元搜尋、插入排序、氣泡排序、雜湊法',
+          '防火牆、加密、解密、數位簽章、蜜罐',
+          '類推法、反推法、流程圖、虛擬碼、時間複雜度'
+        ],
+        answer: 0,
+        explain: '12-6 五大演算法技巧為：暴力法、個個擊破法、動態規劃法、貪婪法與回溯法。'
+      },
+      {
+        id: 'c12_10', sec: '12-7 搜尋演算法',
+        q: '關於「循序搜尋 (sequential search)」，下列敘述何者正確？',
+        options: [
+          '又稱線性搜尋 (linear search)，從頭一筆一筆往下找，資料不需要事先排序',
+          '資料必須先由小到大排序才能使用循序搜尋',
+          '每次比較都能直接排除一半的資料',
+          '找到最後仍找不到時會回傳 0'
+        ],
+        answer: 0,
+        explain: '循序搜尋又稱線性搜尋，從索引 0 一筆一筆比對，不需事先排序；找不到時依課本程式回傳 -1。'
+      },
+      {
+        id: 'c12_11', sec: '12-7 非循序搜尋',
+        q: '使用「二元搜尋 (binary search)」時，陣列資料必須先滿足什麼前提條件？',
+        options: ['資料必須事先排序完成', '資料個數必須是質數', '資料中不能有負數', '資料必須是隨機打亂的'],
+        answer: 0,
+        explain: '二元搜尋透過比對中間值 list[middle] 決定往左半或右半縮小範圍，因此資料必須先排序好。'
+      },
+      {
+        id: 'c12_12', sec: '12-7 二元搜尋實作',
+        q: '在課本的二元搜尋程式中，當 list[middle] < key（表示目標值較大）時，下一次遞迴搜尋的索引區間應為何？',
+        options: ['left 更新為 middle + 1，搜尋 (middle + 1, right)', 'right 更新為 middle - 1，搜尋 (left, middle - 1)', '直接回傳 -1', '重新從索引 0 開始搜尋'],
+        answer: 0,
+        explain: '目標 key 大於 list[middle] 時，目標只可能落在右半邊，故呼叫 binary_search(list, middle + 1, right, key)。'
+      },
+      {
+        id: 'c12_13', sec: '12-8 排序演算法',
+        q: '講義 12-8 指出，對多筆資料進行「排序 (sort)」通常有哪兩大目的？',
+        options: [
+          '幫助搜尋、在串列中進行比對',
+          '壓縮檔案大小、加密資料',
+          '減少網路延遲、防止病毒入侵',
+          '節省 CPU 電量、擴大硬碟容量'
+        ],
+        answer: 0,
+        explain: '講義 12-8 明確指出排序的兩大目的：其一是幫助搜尋，其二是在串列中進行比對。'
+      },
+      {
+        id: 'c12_14', sec: '12-8-1 插入排序',
+        q: '哪一種排序演算法的運作原理，最常被比喻為「整理手上撲克牌」——每次拿一張新牌插入前面已排好的牌中？',
+        options: ['插入排序 (insertion sort)', '氣泡排序 (bubble sort)', '二元搜尋 (binary search)', '歐幾里德演算法'],
+        answer: 0,
+        explain: '插入排序從第二張牌 (i = 1) 開始，將 next = list[i] 與前面已排序資料比較並右移騰出空位插入。'
+      },
+      {
+        id: 'c12_15', sec: '12-8-2 氣泡排序',
+        q: '對 n 筆資料執行由小到大的「氣泡排序 (bubble sort)」，最多需分成幾個回合？第 i 個回合結束時會有什麼結果？',
+        options: [
+          'n - 1 個回合；第 i 大的資料會浮現在從右邊數回來的第 i 個位置',
+          'n 個回合；第 i 小的資料會移到最右邊',
+          'log₂n 個回合；資料會直接全部排好',
+          '1 個回合；只需比較相鄰一次即可完成'
+        ],
+        answer: 0,
+        explain: '氣泡排序將相鄰資料兩兩比較，共分 n - 1 回合，第 i 回合會把第 i 大的資料推至右側倒數第 i 個位置。'
+      },
+      {
+        id: 'c12_16', sec: '12-8-2 氣泡排序優化',
+        q: '在課本的氣泡排序程式中，變數 flag 的用途是什麼？當某一回合結束後 flag 仍為 0 代表什麼意義？',
+        options: [
+          '記錄本回合有無發生交換；若 flag 仍為 0 表示已排序完畢，可直接 break 提早結束',
+          '記錄陣列總長度；flag 為 0 代表陣列是空的',
+          '記錄最大值的位置；flag 為 0 代表要反轉陣列',
+          '記錄錯誤次數；flag 為 0 代表程式當機'
+        ],
+        answer: 0,
+        explain: 'flag 用來記錄該回合是否有元素交換，若完全沒有交換 (flag == 0)，代表資料已經有序，可立即 break 離開外層迴圈。'
+      },
+      {
+        id: 'c12_17', sec: '12-9 分析演算法的複雜度',
+        q: '評估一個演算法效能好壞時，通常會從哪兩個方面進行複雜度分析？',
+        options: [
+          '時間複雜度 (time complexity) 與空間複雜度 (space complexity)',
+          '硬碟轉速與網路頻寬',
+          '程式碼行數與註解字數',
+          '開發時間與購買成本'
+        ],
+        answer: 0,
+        explain: '演算法複雜度分析主要針對時間複雜度（執行所需時間）與空間複雜度（所需記憶體空間）。'
+      },
+      {
+        id: 'c12_18', sec: '12-9 漸進符號',
+        q: '在時間複雜度的三種漸進表示法中，O()、Ω()、Θ() 分別代表什麼意義？',
+        options: [
+          'O() 理論上限、Ω() 理論下限、Θ() 理論上下限',
+          'O() 理論下限、Ω() 理論上限、Θ() 平均時間',
+          'O() 最佳情況、Ω() 最差情況、Θ() 空間大小',
+          '三者完全相同，只是不同作者的寫法'
+        ],
+        answer: 0,
+        explain: 'O() (big-O) 為理論上限、Ω() (omega) 為理論下限、Θ() (theta) 為理論上下限；實務上最常以 O() 描述。'
+      },
+      {
+        id: 'c12_19', sec: '12-9 步驟計數與 Big-O',
+        q: '若一個加總陣列元素的演算法，其程式步驟總數為 f(n) = 2n + 3，則其 Big-O 時間複雜度為多少？',
+        options: ['O(n)', 'O(1)', 'O(n²)', 'O(log₂n)'],
+        answer: 0,
+        explain: 'f(n) = 2n + 3 忽略常數係數與低次項後為線性成長，因此時間複雜度為 O(n)。'
+      },
+      {
+        id: 'c12_20', sec: '12-9 常見時間複雜度排序',
+        q: '下列常見時間複雜度由小到大（執行速度由快到慢）的排序，何者完全正確？',
+        options: [
+          'O(1) < O(log₂n) < O(n) < O(n log₂n) < O(n²) < O(n³) < O(2ⁿ) < O(n!)',
+          'O(1) < O(n) < O(log₂n) < O(n²) < O(n log₂n) < O(2ⁿ) < O(n³) < O(n!)',
+          'O(log₂n) < O(1) < O(n) < O(n²) < O(n log₂n) < O(n³) < O(n!) < O(2ⁿ)',
+          'O(1) < O(log₂n) < O(n) < O(n²) < O(n³) < O(n log₂n) < O(2ⁿ) < O(n!)'
+        ],
+        answer: 0,
+        explain: '課本 Page 15 經典排序：O(1) < O(log₂n) < O(n) < O(n log₂n) < O(n²) < O(n³) < O(2ⁿ) < O(n!)。'
+      },
+      {
+        id: 'c12_21', sec: '12-9 最佳／最差／平均情況',
+        q: '對含有 n 個資料的陣列進行「循序搜尋」，其最佳情況 (best case)、最差情況 (worst case) 與平均情況 (average case) 的時間複雜度分別為何？',
+        options: [
+          '最佳 O(1)、最差 O(n)、平均 O(n)（平均比較 (n+1)/2 次）',
+          '最佳 O(1)、最差 O(log₂n)、平均 O(log₂n)',
+          '最佳 O(n)、最差 O(n²)、平均 O(n)',
+          '最佳 O(1)、最差 O(1)、平均 O(1)'
+        ],
+        answer: 0,
+        explain: '循序搜尋第一個就找到為 O(1)；最後一個才找到或找不到需比較 n 次為 O(n)；平均比較 (n + 1) / 2 次，仍為 O(n)。'
+      },
+      {
+        id: 'c12_22', sec: '12-9 複雜度名稱對照',
+        q: '時間複雜度 O(log₂n) 與 O(2ⁿ) 在英文與中文分類中分別稱為什麼？',
+        options: [
+          '對數 (Logarithmic) 與 指數 (Exponential)',
+          '線性 (Linear) 與 平方 (Quadratic)',
+          '常數 (Constant) 與 階層 (Factorial)',
+          '立方 (Cubic) 與 對數線性 (Log linear)'
+        ],
+        answer: 0,
+        explain: 'O(log₂n) 為對數 (Logarithmic)，O(2ⁿ) 為指數 (Exponential)，O(n!) 則為階層 (Factorial)。'
+      }
     ]
   };
 
   // 記錄本場次已答對的題目 ID，優先抽還沒練過的題目！
-  const masteredIds = { disk: new Set(), flow: new Set(), net: new Set(), sec: new Set(), ecom: new Set() };
+  const masteredIds = { disk: new Set(), flow: new Set(), net: new Set(), sec: new Set(), ecom: new Set(), algo: new Set() };
 
   let session = null; // { subject, level, questions, idx, correctCount, answered, onNextLevel, onBackMap }
 
@@ -1142,7 +1363,8 @@
       flow: QUESTION_BANK.flow.length,
       net: QUESTION_BANK.net.length,
       sec: QUESTION_BANK.sec.length,
-      ecom: QUESTION_BANK.ecom.length
+      ecom: QUESTION_BANK.ecom.length,
+      algo: QUESTION_BANK.algo.length
     })
   };
 })();
