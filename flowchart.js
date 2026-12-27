@@ -524,6 +524,7 @@
     state.unlockedLevel = p.unlockedLevel;
     state.stars = p.stars;
     state.streak = p.streak;
+    state.level = Math.min(state.level, state.unlockedLevel);
     state.worldPage = Math.ceil(state.unlockedLevel / LEVELS_PER_WORLD);
     state.resetConfirmArmed = false;
     if (state.view === 'play' && state.level > state.unlockedLevel) {
@@ -557,6 +558,7 @@
     },
 
     arrowToolActive: false,
+    wirePendingFromId: null,
     selected: null,
     editingNodeId: null,   // 正在內嵌編輯文字的節點 ID
     gradeResult: null,
@@ -564,6 +566,7 @@
     wrongAttempts: 0,
     hintsUsed: 0,
     viewedSolution: false,
+    passedThisPuzzle: false,
     resetConfirmArmed: false,
     mapToastTimer: null
   };
@@ -574,6 +577,59 @@
   let hoveredNodeId = null;
   let hoveredEdgeId = null;
   let lastNodeTap = { nodeId: null, time: 0 };
+  let editorOpenedAt = 0;
+  let initialized = false;
+  let lastWindowWidth = window.innerWidth;
+  let redockCodeCardFn = null;
+
+  function safeSetCapture(el, pointerId) {
+    try { el.setPointerCapture(pointerId); } catch (_) {}
+  }
+  function safeReleaseCapture(el, pointerId) {
+    try { if (el.hasPointerCapture && el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId); } catch (_) {}
+  }
+
+  function getCurrentSvgH(svg) {
+    return (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.height) || DEFAULT_SVG_H;
+  }
+
+  function findOpenSpawnPos(canvas) {
+    const candidates = [
+      { x: 440, y: 180 }, { x: 440, y: 280 }, { x: 440, y: 380 },
+      { x: 240, y: 240 }, { x: 640, y: 240 }, { x: 240, y: 360 }, { x: 640, y: 360 }
+    ];
+    for (const pt of candidates) {
+      if (!canvas.nodes.some(n => Math.abs(n.x - pt.x) < 70 && Math.abs(n.y - pt.y) < 55)) return pt;
+    }
+    const idx = canvas.nodes.length;
+    return {
+      x: Math.max(110, Math.min(SVG_W - 110, snap(200 + (idx * 60) % 480))),
+      y: Math.max(100, Math.min(DEFAULT_SVG_H - 100, snap(140 + ((idx * 50) % 280))))
+    };
+  }
+
+  function deleteSelectedItem() {
+    if (!state.selected || (state.subMode === 'challenge' && state.showSolution)) return;
+    const c = activeCanvas();
+    if (state.selected.kind === 'node') {
+      const nd = c.nodes.find(n => n.id === state.selected.id);
+      if (!nd || nd.fixed) return;
+      if (state.editingNodeId === nd.id) closeInlineEditor(false);
+      pushUndo();
+      c.nodes = c.nodes.filter(n => n.id !== nd.id);
+      c.edges = c.edges.filter(ed => ed.from !== nd.id && ed.to !== nd.id);
+      if (state.wirePendingFromId === nd.id) state.wirePendingFromId = null;
+      state.selected = null;
+      if (state.subMode === 'challenge') state.gradeResult = null;
+      renderAll();
+    } else if (state.selected.kind === 'edge') {
+      pushUndo();
+      c.edges = c.edges.filter(ed => ed.id !== state.selected.id);
+      state.selected = null;
+      if (state.subMode === 'challenge') state.gradeResult = null;
+      renderAll();
+    }
+  }
 
   // =========================================================
   // 輔助工具函式
@@ -673,7 +729,7 @@
       zIndex: '40',
       transform: 'translate(-50%, -50%)',
       textAlign: 'center',
-      fontSize: '15px',
+      fontSize: '16px',
       fontWeight: '600',
       color: '#111111',
       background: 'rgba(255, 255, 255, 0.96)',
@@ -696,9 +752,21 @@
       e.stopPropagation();
     });
     input.addEventListener('blur', () => {
-      if (state.editingNodeId) closeInlineEditor(true);
+      if (!state.editingNodeId) return;
+      // 手機雙擊或放下圖形開啟編輯框時，瀏覽器隨後補發的相容點擊事件會瞬間搶走焦點；400ms 內自動搶回焦點不關閉
+      if (Date.now() - editorOpenedAt < 400) {
+        setTimeout(() => {
+          if (state.editingNodeId && document.activeElement !== input) {
+            input.focus();
+          }
+        }, 30);
+        return;
+      }
+      closeInlineEditor(true);
     });
     input.addEventListener('pointerdown', (e) => e.stopPropagation());
+    input.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+    input.addEventListener('click', (e) => e.stopPropagation());
 
     stage.appendChild(input);
     return input;
@@ -727,6 +795,7 @@
 
     state.editingNodeId = node.id;
     state.selected = { kind: 'node', id: node.id };
+    editorOpenedAt = Date.now();
 
     input.value = node.label || '';
     input.placeholder = d.shape === 'diamond' ? '輸入條件/運算式' : '輸入敘述內容';
@@ -736,10 +805,8 @@
     input.style.display = 'block';
 
     renderFlowSvg();
-    requestAnimationFrame(() => {
-      input.focus();
-      input.select();
-    });
+    input.focus();
+    try { input.setSelectionRange(0, input.value.length); } catch (_) {}
   }
 
   function closeInlineEditor(commit = true) {
@@ -1065,19 +1132,23 @@
       nextEdgeId: 1
     };
     state.arrowToolActive = false;
+    state.wirePendingFromId = null;
     state.selected = null;
     state.gradeResult = null;
     state.showSolution = false;
     state.wrongAttempts = 0;
     state.hintsUsed = 0;
     state.viewedSolution = false;
+    state.passedThisPuzzle = false;
     state.resetConfirmArmed = false;
     renderAll();
   }
 
   function openFlowMap() {
     closeInlineEditor(false);
+    if (redockCodeCardFn) redockCodeCardFn();
     state.view = 'map';
+    state.wirePendingFromId = null;
     state.resetConfirmArmed = false;
     state.worldPage = Math.ceil(state.level / LEVELS_PER_WORLD);
     renderAll();
@@ -1298,7 +1369,10 @@
 
     state.stars[p.level] = Math.max(state.stars[p.level] || 0, earnedStars);
     if (p.level >= state.unlockedLevel) state.unlockedLevel = p.level + 1;
-    state.streak += 1;
+    if (!state.passedThisPuzzle) {
+      state.passedThisPuzzle = true;
+      state.streak += 1;
+    }
     saveProgress();
 
     const starText = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
@@ -1445,7 +1519,7 @@
       else if (isSelected || isHovered) { stroke = pal.primary; marker = 'url(#flow-arr-primary)'; }
 
       const eg = svgCreate('g', { style: isSolutionPreview ? '' : 'cursor: pointer;' });
-      if (!isSolutionPreview) eg.appendChild(svgCreate('path', { d: route.d, fill: 'none', stroke: 'transparent', 'stroke-width': '18' }));
+      if (!isSolutionPreview) eg.appendChild(svgCreate('path', { d: route.d, fill: 'none', stroke: 'transparent', 'stroke-width': '24' }));
       eg.appendChild(svgCreate('path', {
         d: route.d, fill: 'none', stroke,
         'stroke-width': (isSelected || isHovered || isWrong) ? '2.4' : '1.7',
@@ -1472,17 +1546,43 @@
         }, '點此貼 T / F'));
       }
 
+      if (!isSolutionPreview && !forcePaper && isSelected) {
+        const delX = route.labelPos.x + (labelText ? 48 : 34);
+        const delY = route.labelPos.y - 6;
+        const delBtn = svgCreate('g', { style: 'cursor: pointer;' });
+        delBtn.appendChild(svgCreate('circle', { cx: delX, cy: delY, r: '18', fill: 'transparent' }));
+        delBtn.appendChild(svgCreate('circle', { cx: delX, cy: delY, r: '10', fill: pal.error, stroke: '#ffffff', 'stroke-width': '1.5' }));
+        delBtn.appendChild(svgCreate('text', { x: delX, y: delY + 4, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#ffffff', 'pointer-events': 'none' }, '×'));
+        delBtn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeInlineEditor(true);
+          pushUndo();
+          activeCanvas().edges = activeCanvas().edges.filter(x => x.id !== edge.id);
+          state.selected = null;
+          if (state.subMode === 'challenge') state.gradeResult = null;
+          renderAll();
+        });
+        eg.appendChild(delBtn);
+      }
+
       if (!isSolutionPreview) {
-        eg.addEventListener('pointerenter', () => { hoveredEdgeId = edge.id; renderFlowSvg(); });
-        eg.addEventListener('pointerleave', () => { if (hoveredEdgeId === edge.id) { hoveredEdgeId = null; renderFlowSvg(); } });
-        eg.addEventListener('click', (e) => {
+        eg.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || nodeDrag || wireDrag) return; hoveredEdgeId = edge.id; renderFlowSvg(); });
+        eg.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; if (hoveredEdgeId === edge.id) { hoveredEdgeId = null; renderFlowSvg(); } });
+        eg.addEventListener('pointerdown', (e) => {
+          if (!e.isPrimary || e.button !== 0) return;
           e.stopPropagation();
           closeInlineEditor(true);
           state.selected = { kind: 'edge', id: edge.id };
-          pushUndo();
-          if (fromIsDiamond) edge.label = edge.label === '' ? 'T' : (edge.label === 'T' ? 'F' : '');
-          else if (edge.label) edge.label = '';
-          if (state.subMode === 'challenge') state.gradeResult = null;
+          if (fromIsDiamond) {
+            pushUndo();
+            edge.label = edge.label === '' ? 'T' : (edge.label === 'T' ? 'F' : '');
+            if (state.subMode === 'challenge') state.gradeResult = null;
+          } else if (edge.label) {
+            pushUndo();
+            edge.label = '';
+            if (state.subMode === 'challenge') state.gradeResult = null;
+          }
           renderAll();
         });
         eg.addEventListener('contextmenu', (e) => {
@@ -1549,12 +1649,13 @@
         }, displayText));
       }
 
-      // 選取或懸停非固定節點時，右上角顯示精巧「✎ 編輯文字」小按鈕（點一下就能直接改字）
+      // 選取或懸停非固定節點時，右上角顯示「✎ 編輯文字」與「× 刪除」按鈕（含觸控放大感應區）
       if (!isSolutionPreview && !forcePaper && !node.fixed && !isEditing && (isSel || isHov)) {
         const bx = node.x + (d.shape === 'diamond' ? d.w * 0.34 : d.w / 2 - 4);
         const by = node.y - (d.shape === 'diamond' ? d.h * 0.34 : d.h / 2 + 2);
         const editBtn = svgCreate('g', { style: 'cursor: pointer;' });
-        editBtn.appendChild(svgCreate('circle', { cx: bx, cy: by, r: '10', fill: pal.primary, stroke: '#ffffff', 'stroke-width': '1.5' }));
+        editBtn.appendChild(svgCreate('circle', { cx: bx, cy: by, r: '18', fill: 'transparent' }));
+        editBtn.appendChild(svgCreate('circle', { cx: bx, cy: by, r: '11', fill: pal.primary, stroke: '#ffffff', 'stroke-width': '1.5' }));
         editBtn.appendChild(svgCreate('text', { x: bx, y: by + 4, 'text-anchor': 'middle', 'font-size': '11', fill: '#ffffff', 'pointer-events': 'none' }, '✎'));
         editBtn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -1562,9 +1663,25 @@
           openInlineEditor(node.id);
         });
         ng.appendChild(editBtn);
+
+        if (isSel) {
+          const dx = node.x - (d.shape === 'diamond' ? d.w * 0.34 : d.w / 2 - 4);
+          const dy = by;
+          const delBtn = svgCreate('g', { style: 'cursor: pointer;' });
+          delBtn.appendChild(svgCreate('circle', { cx: dx, cy: dy, r: '18', fill: 'transparent' }));
+          delBtn.appendChild(svgCreate('circle', { cx: dx, cy: dy, r: '11', fill: pal.error, stroke: '#ffffff', 'stroke-width': '1.5' }));
+          delBtn.appendChild(svgCreate('text', { x: dx, y: dy + 4, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '700', fill: '#ffffff', 'pointer-events': 'none' }, '×'));
+          delBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            state.selected = { kind: 'node', id: node.id };
+            deleteSelectedItem();
+          });
+          ng.appendChild(delBtn);
+        }
       }
 
-      // 連接埠（四方向拉線小圓點）
+      // 連接埠（四方向拉線小圓點，含觸控放大感應區）
       const showPorts = !isSolutionPreview && !forcePaper && !isEditing && (
         isHov || isSel || state.arrowToolActive || Boolean(wireDrag) ||
         (profile && profile.showStepHintBar === 'full')
@@ -1574,52 +1691,61 @@
         Object.entries(ports).forEach(([portName, pt]) => {
           if (node.key === 'end' && !wireDrag) return;
           if (node.key === 'start' && portName === 'top' && !wireDrag) return;
-          const pCircle = svgCreate('circle', {
-            cx: pt.x, cy: pt.y, r: wireDrag ? '6' : '5',
-            fill: '#ffffff', stroke: pal.primary, 'stroke-width': '2',
-            style: 'cursor: crosshair;'
-          });
-          pCircle.addEventListener('pointerdown', (e) => {
-            if (e.button !== 0 || node.key === 'end') return;
+          const pg = svgCreate('g', { style: 'cursor: crosshair;' });
+          pg.appendChild(svgCreate('circle', { cx: pt.x, cy: pt.y, r: '18', fill: 'transparent' }));
+          pg.appendChild(svgCreate('circle', {
+            cx: pt.x, cy: pt.y, r: wireDrag ? '6.5' : '5.5',
+            fill: '#ffffff', stroke: pal.primary, 'stroke-width': '2'
+          }));
+          pg.addEventListener('pointerdown', (e) => {
+            if (!e.isPrimary || e.button !== 0 || node.key === 'end') return;
             e.stopPropagation();
             closeInlineEditor(true);
             startWireFrom(node, pt, e.pointerId, svg);
           });
-          ng.appendChild(pCircle);
+          ng.appendChild(pg);
         });
       }
 
       if (!isSolutionPreview) {
-        ng.addEventListener('pointerenter', () => { hoveredNodeId = node.id; if (!nodeDrag) renderFlowSvg(); });
-        ng.addEventListener('pointerleave', () => { if (hoveredNodeId === node.id) { hoveredNodeId = null; if (!nodeDrag) renderFlowSvg(); } });
+        ng.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || nodeDrag || wireDrag) return; hoveredNodeId = node.id; renderFlowSvg(); });
+        ng.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; if (hoveredNodeId === node.id) { hoveredNodeId = null; if (!nodeDrag && !wireDrag) renderFlowSvg(); } });
 
         ng.addEventListener('pointerdown', (e) => {
-          if (e.button !== 0) return;
+          if (!e.isPrimary || e.button !== 0) return;
+          if (e.pointerType === 'touch') e.preventDefault();
           e.stopPropagation();
           if (state.editingNodeId && state.editingNodeId !== node.id) closeInlineEditor(true);
-          if (state.arrowToolActive && node.key !== 'end') {
-            startWireFrom(node, { x: node.x, y: node.y }, e.pointerId, svg);
+          if (state.arrowToolActive) {
+            if (state.wirePendingFromId && state.wirePendingFromId !== node.id && node.key !== 'start') {
+              const c = activeCanvas();
+              if (!c.edges.some(ed => ed.from === state.wirePendingFromId && ed.to === node.id)) {
+                pushUndo();
+                c.edges.push({ id: 'e_' + c.nextEdgeId++, from: state.wirePendingFromId, to: node.id, label: '' });
+                if (state.subMode === 'challenge') state.gradeResult = null;
+              }
+              state.wirePendingFromId = null;
+              renderAll();
+              return;
+            }
+            if (node.key !== 'end') {
+              startWireFrom(node, { x: node.x, y: node.y }, e.pointerId, svg);
+            }
             return;
           }
           state.selected = { kind: 'node', id: node.id };
           const pt = clientToSvg(svg, e.clientX, e.clientY);
-          nodeDrag = { nodeId: node.id, startX: pt.x, startY: pt.y, offsetX: pt.x - node.x, offsetY: pt.y - node.y, snapshot: snapshotCanvas(), moved: false };
-          svg.setPointerCapture(e.pointerId);
-          renderFlowSvg();
+          nodeDrag = { nodeId: node.id, pointerId: e.pointerId, startX: pt.x, startY: pt.y, offsetX: pt.x - node.x, offsetY: pt.y - node.y, snapshot: snapshotCanvas(), moved: false };
+          safeSetCapture(svg, e.pointerId);
+          renderAll();
         });
 
         ng.addEventListener('contextmenu', (e) => {
           e.preventDefault(); e.stopPropagation();
           if (node.fixed) return;
-          if (state.editingNodeId === node.id) closeInlineEditor(false);
-          pushUndo();
-          const c = activeCanvas();
-          c.nodes = c.nodes.filter(n => n.id !== node.id);
-          c.edges = c.edges.filter(ed => ed.from !== node.id && ed.to !== node.id);
-          if (state.selected?.id === node.id) state.selected = null;
-          if (state.subMode === 'challenge') state.gradeResult = null;
+          state.selected = { kind: 'node', id: node.id };
           hoveredNodeId = null;
-          renderAll();
+          deleteSelectedItem();
         });
       }
 
@@ -1637,58 +1763,91 @@
   }
 
   function startWireFrom(fromNode, startPt, pointerId, svg) {
-    wireDrag = { fromId: fromNode.id, startX: startPt.x, startY: startPt.y, curX: startPt.x, curY: startPt.y };
-    svg.setPointerCapture(pointerId);
+    wireDrag = { fromId: fromNode.id, pointerId, startX: startPt.x, startY: startPt.y, curX: startPt.x, curY: startPt.y, moved: false };
+    safeSetCapture(svg, pointerId);
     renderFlowSvg();
   }
 
   // =========================================================
-  // 空白圖形與 True(非0)/False(0) 元件匣拖曳
+  // 空白圖形與 True(非0)/False(0) 元件匣拖曳（同時支援手機點擊放置）
   // =========================================================
   function bindDockItemDrag(el, payload) {
     const ghost = document.getElementById('flow-floating-ghost');
     const svg = document.getElementById('flow-svg');
 
     el.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || (state.subMode === 'challenge' && state.showSolution)) return;
+      if (!e.isPrimary || e.button !== 0 || (state.subMode === 'challenge' && state.showSolution)) return;
       e.preventDefault();
       closeInlineEditor(true);
-      dockDrag = { payload };
-      el.setPointerCapture(e.pointerId);
+      dockDrag = { payload, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, isTouch: e.pointerType === 'touch' };
+      safeSetCapture(el, e.pointerId);
 
+      const yOff = e.pointerType === 'touch' ? 56 : 14;
       ghost.style.display = 'inline-flex';
       ghost.style.left = `${e.clientX}px`;
-      ghost.style.top = `${e.clientY - 14}px`;
+      ghost.style.top = `${e.clientY - yOff}px`;
       ghost.textContent = payload.kind === 'label'
         ? (payload.value === 'T' ? '貼上 True(非0) 到箭頭' : '貼上 False(0) 到箭頭')
         : `拖曳放置：${payload.title}（放開後輸入文字）`;
     });
 
     el.addEventListener('pointermove', (e) => {
-      if (!dockDrag) return;
+      if (!dockDrag || dockDrag.pointerId !== e.pointerId) return;
+      if (!dockDrag.moved && Math.hypot(e.clientX - dockDrag.startX, e.clientY - dockDrag.startY) > 6) {
+        dockDrag.moved = true;
+      }
+      const yOff = dockDrag.isTouch ? 56 : 14;
       ghost.style.left = `${e.clientX}px`;
-      ghost.style.top = `${e.clientY - 14}px`;
+      ghost.style.top = `${e.clientY - yOff}px`;
       const pt = clientToSvg(svg, e.clientX, e.clientY);
-      if (payload.kind === 'label' && pt.inside) {
-        const nearId = findNearestEdge(pt.x, pt.y, activeCanvas());
+      if (payload.kind === 'label') {
+        const nearId = pt.inside ? findNearestEdge(pt.x, pt.y, activeCanvas()) : null;
         if (hoveredEdgeId !== nearId) { hoveredEdgeId = nearId; renderFlowSvg(); }
       }
     });
 
+    const cancelDock = (e) => {
+      if (!dockDrag || dockDrag.pointerId !== e.pointerId) return;
+      ghost.style.display = 'none';
+      safeReleaseCapture(el, e.pointerId);
+      dockDrag = null;
+      hoveredEdgeId = null;
+      renderFlowSvg();
+    };
+
     const finishDock = (e) => {
-      if (!dockDrag) return;
+      if (!dockDrag || dockDrag.pointerId !== e.pointerId) return;
+      const wasMoved = dockDrag.moved;
       const pt = clientToSvg(svg, e.clientX, e.clientY);
       ghost.style.display = 'none';
       let createdNodeId = null;
+      const c = activeCanvas();
 
-      if (pt.inside) {
-        const c = activeCanvas();
+      if (!wasMoved) {
+        // 手機／桌機皆可「輕點」直接放置圖形或替選取箭頭貼標籤
         if (payload.kind === 'shape') {
-          const x = Math.max(96, Math.min(SVG_W - 96, snap(pt.x)));
-          const y = Math.max(88, Math.min(DEFAULT_SVG_H - 80, snap(pt.y)));
+          const pos = findOpenSpawnPos(c);
           pushUndo();
           const nid = 'n_' + c.nextNodeId++;
-          // 放上空白圖形，由使用者立即在框內自行輸入內容！
+          c.nodes.push({ id: nid, key: nid, label: '', style: payload.style, x: pos.x, y: pos.y });
+          state.selected = { kind: 'node', id: nid };
+          createdNodeId = nid;
+          if (state.subMode === 'challenge') state.gradeResult = null;
+        } else if (payload.kind === 'label' && state.selected?.kind === 'edge') {
+          const edge = c.edges.find(ed => ed.id === state.selected.id);
+          if (edge) {
+            pushUndo();
+            edge.label = payload.value;
+            if (state.subMode === 'challenge') state.gradeResult = null;
+          }
+        }
+      } else if (pt.inside) {
+        if (payload.kind === 'shape') {
+          const curH = getCurrentSvgH(svg);
+          const x = Math.max(96, Math.min(SVG_W - 96, snap(pt.x)));
+          const y = Math.max(88, Math.min(curH - 80, snap(pt.y)));
+          pushUndo();
+          const nid = 'n_' + c.nextNodeId++;
           c.nodes.push({ id: nid, key: nid, label: '', style: payload.style, x, y });
           state.selected = { kind: 'node', id: nid };
           createdNodeId = nid;
@@ -1706,19 +1865,23 @@
         }
       }
 
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      safeReleaseCapture(el, e.pointerId);
       dockDrag = null;
       hoveredEdgeId = null;
       renderAll();
 
-      // 放開滑鼠放下空白圖形後，自動於圖形正中央開啟輸入框！
+      // 放開放下空白圖形後，自動於圖形正中央開啟輸入框！
       if (createdNodeId) {
+        e.preventDefault();
+        if (!wasMoved && window.innerWidth <= 760) {
+          svg.scrollIntoView({ behavior: 'auto', block: 'center' });
+        }
         openInlineEditor(createdNodeId);
       }
     };
 
     el.addEventListener('pointerup', finishDock);
-    el.addEventListener('pointercancel', finishDock);
+    el.addEventListener('pointercancel', cancelDock);
   }
 
   function buildMiniShapeIcon(styleKey) {
@@ -1757,9 +1920,40 @@
     arrowBtn.addEventListener('click', () => {
       closeInlineEditor(true);
       state.arrowToolActive = !state.arrowToolActive;
+      state.wirePendingFromId = null;
       renderAll();
     });
     dock.appendChild(arrowBtn);
+
+    const selEditableNode = (
+      state.selected?.kind === 'node' &&
+      !(state.subMode === 'challenge' && state.showSolution)
+    ) ? activeCanvas().nodes.find(n => n.id === state.selected.id && !n.fixed) : null;
+
+    const editToolBtn = document.createElement('button');
+    editToolBtn.type = 'button';
+    editToolBtn.id = 'btn-flow-edit-sel';
+    editToolBtn.className = 'flow-dock-tool';
+    editToolBtn.disabled = !selEditableNode;
+    editToolBtn.textContent = '✎ 編輯文字';
+    editToolBtn.addEventListener('click', () => {
+      if (selEditableNode) openInlineEditor(selEditableNode.id);
+    });
+    dock.appendChild(editToolBtn);
+
+    const canDeleteSel = Boolean(
+      state.selected &&
+      !(state.subMode === 'challenge' && state.showSolution) &&
+      (state.selected.kind === 'edge' || Boolean(selEditableNode))
+    );
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.id = 'btn-flow-delete-sel';
+    delBtn.className = 'flow-dock-tool danger-tool';
+    delBtn.disabled = !canDeleteSel;
+    delBtn.textContent = '刪除選取';
+    delBtn.addEventListener('click', deleteSelectedItem);
+    dock.appendChild(delBtn);
 
     const trueChip = document.createElement('div');
     trueChip.className = 'flow-dock-label diagram-serif';
@@ -1941,18 +2135,22 @@
       ctx.scale(2, 2); ctx.drawImage(img, 0, 0); URL.revokeObjectURL(url);
       const a = document.createElement('a'); a.download = 'control-flowchart.png'; a.href = c.toDataURL('image/png'); a.click();
     };
+    img.onerror = () => URL.revokeObjectURL(url);
     img.src = url;
   }
 
   function initFlowchartModule() {
+    if (initialized) return;
     const svg = document.getElementById('flow-svg');
     if (!svg) return;
+    initialized = true;
 
     svg.addEventListener('pointerdown', () => {
       closeInlineEditor(true);
       lastNodeTap = { nodeId: null, time: 0 };
+      state.wirePendingFromId = null;
       state.selected = null;
-      renderFlowSvg();
+      renderAll();
     });
 
     svg.addEventListener('dblclick', (e) => {
@@ -1967,28 +2165,47 @@
 
     svg.addEventListener('pointermove', (e) => {
       const pt = clientToSvg(svg, e.clientX, e.clientY);
-      if (nodeDrag) {
+      if (nodeDrag && nodeDrag.pointerId === e.pointerId) {
         const node = activeCanvas().nodes.find(n => n.id === nodeDrag.nodeId);
         if (node) {
           if (!nodeDrag.moved && Math.hypot(pt.x - nodeDrag.startX, pt.y - nodeDrag.startY) < 5) return;
+          const curH = getCurrentSvgH(svg);
           const nx = Math.max(84, Math.min(SVG_W - 84, snap(pt.x - nodeDrag.offsetX)));
-          const ny = Math.max(36, Math.min(DEFAULT_SVG_H - 36, snap(pt.y - nodeDrag.offsetY)));
+          const ny = Math.max(36, Math.min(curH - 36, snap(pt.y - nodeDrag.offsetY)));
           if (node.x !== nx || node.y !== ny) { node.x = nx; node.y = ny; nodeDrag.moved = true; renderFlowSvg(); }
         }
-      } else if (wireDrag) {
+      } else if (wireDrag && wireDrag.pointerId === e.pointerId) {
+        if (!wireDrag.moved && Math.hypot(pt.x - wireDrag.startX, pt.y - wireDrag.startY) > 8) wireDrag.moved = true;
         wireDrag.curX = pt.x; wireDrag.curY = pt.y; renderFlowSvg();
       }
     });
 
+    const cancelSvgPointer = (e) => {
+      if (nodeDrag && nodeDrag.pointerId === e.pointerId) {
+        if (nodeDrag.moved) {
+          const c = activeCanvas();
+          c.nodes = nodeDrag.snapshot.nodes;
+          c.edges = nodeDrag.snapshot.edges;
+        }
+        safeReleaseCapture(svg, e.pointerId);
+        nodeDrag = null;
+        renderAll();
+      } else if (wireDrag && wireDrag.pointerId === e.pointerId) {
+        safeReleaseCapture(svg, e.pointerId);
+        wireDrag = null;
+        renderAll();
+      }
+    };
+
     const endSvgPointer = (e) => {
-      if (nodeDrag) {
+      if (nodeDrag && nodeDrag.pointerId === e.pointerId) {
         const dragInfo = nodeDrag;
         if (dragInfo.moved) pushUndo(dragInfo.snapshot);
-        if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+        safeReleaseCapture(svg, e.pointerId);
         nodeDrag = null;
 
         let openEditId = null;
-        if (!dragInfo.moved && e.type === 'pointerup') {
+        if (!dragInfo.moved) {
           const now = Date.now();
           const clickedNode = activeCanvas().nodes.find(n => n.id === dragInfo.nodeId);
           if (clickedNode && !clickedNode.fixed && lastNodeTap.nodeId === clickedNode.id && (now - lastNodeTap.time) < 480) {
@@ -2002,24 +2219,34 @@
         }
 
         renderAll();
-        if (openEditId) openInlineEditor(openEditId);
-      } else if (wireDrag) {
-        const pt = clientToSvg(svg, e.clientX, e.clientY), c = activeCanvas();
-        const target = findNodeAt(pt.x, pt.y, c, wireDrag.fromId);
-        if (target && target.key !== 'start' && !c.edges.some(ed => ed.from === wireDrag.fromId && ed.to === target.id)) {
-          pushUndo();
-          c.edges.push({ id: 'e_' + c.nextEdgeId++, from: wireDrag.fromId, to: target.id, label: '' });
-          if (state.subMode === 'challenge') state.gradeResult = null;
+        if (openEditId) {
+          e.preventDefault();
+          openInlineEditor(openEditId);
         }
-        if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId);
+      } else if (wireDrag && wireDrag.pointerId === e.pointerId) {
+        const pt = clientToSvg(svg, e.clientX, e.clientY), c = activeCanvas();
+        if (!wireDrag.moved && state.arrowToolActive) {
+          // 輕點起點節點：進入兩點點擊連線模式（手機友善）
+          state.wirePendingFromId = wireDrag.fromId;
+          state.selected = { kind: 'node', id: wireDrag.fromId };
+        } else {
+          const target = findNodeAt(pt.x, pt.y, c, wireDrag.fromId);
+          if (target && target.key !== 'start' && !c.edges.some(ed => ed.from === wireDrag.fromId && ed.to === target.id)) {
+            pushUndo();
+            c.edges.push({ id: 'e_' + c.nextEdgeId++, from: wireDrag.fromId, to: target.id, label: '' });
+            if (state.subMode === 'challenge') state.gradeResult = null;
+          }
+          state.wirePendingFromId = null;
+        }
+        safeReleaseCapture(svg, e.pointerId);
         wireDrag = null; renderAll();
       }
     };
     svg.addEventListener('pointerup', endSvgPointer);
-    svg.addEventListener('pointercancel', endSvgPointer);
+    svg.addEventListener('pointercancel', cancelSvgPointer);
 
-    document.getElementById('flow-submode-challenge').addEventListener('click', () => { closeInlineEditor(true); state.subMode = 'challenge'; if (!state.puzzle) state.view = 'map'; renderAll(); });
-    document.getElementById('flow-submode-free').addEventListener('click', () => { closeInlineEditor(true); state.subMode = 'free'; renderAll(); });
+    document.getElementById('flow-submode-challenge').addEventListener('click', () => { closeInlineEditor(true); state.subMode = 'challenge'; state.wirePendingFromId = null; if (!state.puzzle) { state.view = 'map'; if (redockCodeCardFn) redockCodeCardFn(); } renderAll(); });
+    document.getElementById('flow-submode-free').addEventListener('click', () => { closeInlineEditor(true); if (redockCodeCardFn) redockCodeCardFn(); state.subMode = 'free'; state.wirePendingFromId = null; renderAll(); });
     document.getElementById('btn-flow-map-continue').addEventListener('click', () => startFlowLevel(state.unlockedLevel));
     document.getElementById('btn-flow-map-reset').addEventListener('click', () => {
       if (!state.resetConfirmArmed) { state.resetConfirmArmed = true; renderFlowLevelMap(); return; }
@@ -2120,26 +2347,33 @@
     });
 
     initDraggableCodeCard();
-    window.addEventListener('resize', () => { if (state.editingNodeId) closeInlineEditor(true); });
+    window.addEventListener('resize', () => {
+      const curW = window.innerWidth;
+      if (Math.abs(curW - lastWindowWidth) > 2) {
+        lastWindowWidth = curW;
+        if (state.editingNodeId) closeInlineEditor(true);
+      }
+    });
     window.addEventListener('themechange', () => renderAll());
     renderAll();
   }
 
   // =========================================================
-  // 可自由拖動／懸浮的題目程式碼視窗（避免上下捲動對照）
+  // 可自由拖動／懸浮的題目程式碼視窗（避免上下捲動對照，手機限標題列拖動避免誤觸捲動）
   // =========================================================
   function initDraggableCodeCard() {
     const card = document.getElementById('flow-code-card');
+    const handle = card ? card.querySelector('.code-card-head') : null;
     const placeholder = document.getElementById('flow-code-placeholder');
     const btnToggle = document.getElementById('btn-flow-code-float');
     const btnRedockPh = document.getElementById('btn-flow-code-redock-ph');
-    if (!card || !btnToggle) return;
+    if (!card || !btnToggle || !handle) return;
 
     let isFloating = false;
     let cardDrag = null;
 
     const clampCardPos = (left, top) => {
-      const w = card.offsetWidth || 320;
+      const w = Math.min(card.offsetWidth || 300, window.innerWidth - 20);
       const h = card.offsetHeight || 120;
       return {
         left: Math.max(10, Math.min(window.innerWidth - w - 10, left)),
@@ -2151,7 +2385,8 @@
       isFloating = true;
       if (placeholder) placeholder.classList.remove('hidden');
       card.classList.add('is-floating');
-      if (widthPx) card.style.width = `${Math.max(260, Math.min(460, Math.round(widthPx)))}px`;
+      const maxW = Math.min(460, Math.max(220, window.innerWidth - 24));
+      if (widthPx) card.style.width = `${Math.max(220, Math.min(maxW, Math.round(widthPx)))}px`;
       const pos = clampCardPos(left, top);
       card.style.left = `${pos.left}px`;
       card.style.top = `${pos.top}px`;
@@ -2167,6 +2402,7 @@
       if (placeholder) placeholder.classList.add('hidden');
       btnToggle.textContent = '懸浮';
     };
+    redockCodeCardFn = redock;
 
     btnToggle.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2174,8 +2410,9 @@
         redock();
       } else {
         const rect = card.getBoundingClientRect();
-        const w = Math.max(280, Math.min(420, rect.width || 340));
-        setFloating(window.innerWidth - w - 24, 82, w);
+        const maxW = Math.min(420, Math.max(220, window.innerWidth - 24));
+        const w = Math.max(220, Math.min(maxW, rect.width || 320));
+        setFloating(window.innerWidth - w - 12, 72, w);
       }
     });
 
@@ -2183,8 +2420,8 @@
       btnRedockPh.addEventListener('click', (e) => { e.stopPropagation(); redock(); });
     }
 
-    card.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('button')) return;
+    handle.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
       e.preventDefault();
       const rect = card.getBoundingClientRect();
       cardDrag = {
@@ -2198,12 +2435,12 @@
         initWidth: rect.width,
         activated: isFloating
       };
-      card.setPointerCapture(e.pointerId);
+      safeSetCapture(handle, e.pointerId);
       if (isFloating) card.classList.add('is-dragging');
     });
 
-    card.addEventListener('pointermove', (e) => {
-      if (!cardDrag) return;
+    handle.addEventListener('pointermove', (e) => {
+      if (!cardDrag || cardDrag.pointerId !== e.pointerId) return;
       if (!cardDrag.activated) {
         if (Math.hypot(e.clientX - cardDrag.startX, e.clientY - cardDrag.startY) < 4) return;
         cardDrag.activated = true;
@@ -2216,13 +2453,13 @@
     });
 
     const endDrag = (e) => {
-      if (!cardDrag) return;
-      if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId);
+      if (!cardDrag || cardDrag.pointerId !== e.pointerId) return;
+      safeReleaseCapture(handle, e.pointerId);
       card.classList.remove('is-dragging');
       cardDrag = null;
     };
-    card.addEventListener('pointerup', endDrag);
-    card.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
 
     window.addEventListener('resize', () => {
       if (!isFloating) return;
@@ -2238,6 +2475,7 @@
     init: initFlowchartModule,
     render: renderAll,
     reloadFromStorage,
+    redockCodeCard: () => { if (redockCodeCardFn) redockCodeCardFn(); },
     getState: () => state
   };
 })();
