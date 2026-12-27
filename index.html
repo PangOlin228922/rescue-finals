@@ -1584,6 +1584,194 @@
       line-height: 1.5;
     }
 
+    /* =========================================================
+       過關考點抽考彈窗（Ch6 / Ch7 / Ch8-9）
+       ========================================================= */
+    .quiz-modal-card {
+      max-width: 560px;
+    }
+
+    .quiz-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      align-self: flex-start;
+    }
+
+    .quiz-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-sec-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      align-self: flex-start;
+    }
+
+    .quiz-question-text {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .quiz-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.13s ease;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt-btn:disabled { cursor: default; }
+
+    .quiz-opt-btn.is-correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .quiz-opt-btn.is-wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .quiz-opt-btn.is-dim { opacity: 0.55; }
+
+    .quiz-opt-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .quiz-opt-btn.is-correct .quiz-opt-key {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .quiz-opt-btn.is-wrong .quiz-opt-key {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .quiz-explain-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .quiz-explain-box.ok {
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: #14532d;
+    }
+
+    .quiz-explain-box.err {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #eceff4;
+    }
+
+    .quiz-summary-box {
+      padding: 20px 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quiz-summary-box.perfect {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .quiz-summary-score {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .quiz-summary-box.perfect .quiz-summary-score { color: var(--success); }
+
+    .quiz-summary-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .quiz-summary-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
     /* 磁碟排程選取節點微調列（手機 ±1 / ±5 / 刪除專用） */
     .disk-nudge-bar {
       display: flex;
@@ -2455,6 +2643,22 @@
     </div>
   </div>
 
+  <!-- 過關期末考點隨機抽考彈窗（Ch6 / Ch7 / Ch8-9） -->
+  <div id="stage-quiz-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title">
+    <div class="auth-modal-card quiz-modal-card">
+      <div class="auth-modal-head">
+        <div>
+          <h3 id="quiz-modal-title">過關考點抽考</h3>
+          <p id="quiz-modal-sub">期末考重點複習</p>
+        </div>
+        <button id="btn-quiz-close" type="button" class="auth-close-btn" aria-label="關閉">×</button>
+      </div>
+      <div id="quiz-progress-pill" class="quiz-progress-pill">第 1 / 2 題</div>
+      <div id="quiz-body" class="quiz-body"></div>
+      <div id="quiz-footer" class="quiz-footer"></div>
+    </div>
+  </div>
+
   <script>
     // =========================================================
     // 演算法定義與漸進提示消失規則
@@ -3271,6 +3475,15 @@
         message: `恭喜通過第 ${p.level} 關（${starText}）${eventBonus}！總移動磁柱數 = ${expected.totalSeek}，已解鎖第 ${p.level + 1} 關！`
       };
       renderAll();
+      if (window.StageQuiz) {
+        const curLv = p.level;
+        setTimeout(() => window.StageQuiz.trigger({
+          subject: 'disk',
+          level: curLv,
+          onNextLevel: () => startChallengeLevel(curLv + 1),
+          onBackMap: openLevelMap
+        }), 380);
+      }
     }
 
     function giveChallengeHint() {
@@ -4582,10 +4795,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
   <script src="flowchart.js"></script>
   <script src="network.js"></script>
+  <script src="quiz.js"></script>
   <script src="auth.js"></script>
   <script>
     if (window.FlowchartModule) window.FlowchartModule.init();
     if (window.NetworkModule) window.NetworkModule.init();
+    if (window.StageQuiz) window.StageQuiz.init();
     if (window.CloudAuth) window.CloudAuth.init();
   </script>
 </body>
