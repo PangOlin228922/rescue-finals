@@ -943,6 +943,7 @@
       text: `提示 ${hintsUsed}：${hintMsg}`
     };
     render();
+    el.feedbackBanner?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function checkAnswer() {
@@ -987,6 +988,7 @@
         text: `尚未完全正確（第 ${wrongAttempts} 次嘗試）：${res.errors.join(' ')}`
       };
       render();
+      el.feedbackBanner?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
@@ -1405,7 +1407,7 @@
 
       const tile = document.createElement('button');
       tile.type = 'button';
-      tile.className = 'level-tile' + (unlocked ? (isCurrent ? ' current' : ' unlocked') : ' locked');
+      tile.className = 'level-tile' + (unlocked ? (isCurrent ? ' current' : ' cleared') : ' locked');
 
       const num = document.createElement('div');
       num.className = 'tile-number';
@@ -1452,9 +1454,9 @@
       el.checklistWrap.innerHTML = '';
     }
 
-    // 回饋橫幅
+    // 回饋橫幅（必須使用 .visible 才會顯示）
     if (gradeResult) {
-      el.feedbackBanner.className = 'feedback-banner show ' + gradeResult.type;
+      el.feedbackBanner.className = 'feedback-banner visible ' + gradeResult.type;
       el.feedbackText.textContent = gradeResult.text;
     } else {
       el.feedbackBanner.className = 'feedback-banner';
