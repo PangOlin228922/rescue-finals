@@ -991,9 +991,6 @@
       flex-direction: column;
       gap: 6px;
       flex: 1;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
       transition: box-shadow 0.15s ease, border-color 0.15s ease;
     }
 
@@ -1004,7 +1001,7 @@
     .code-card.is-floating {
       position: fixed;
       z-index: 65;
-      min-width: 250px;
+      min-width: 220px;
       max-width: min(460px, calc(100vw - 24px));
       max-height: calc(100vh - 24px);
       overflow: auto;
@@ -1012,8 +1009,11 @@
       box-shadow: 0 16px 38px rgba(15, 23, 42, 0.36), 0 0 0 2px rgba(59, 130, 246, 0.45);
     }
 
-    .code-card.is-dragging {
+    .code-card.is-dragging .code-card-head {
       cursor: grabbing;
+    }
+
+    .code-card.is-dragging {
       box-shadow: 0 22px 48px rgba(15, 23, 42, 0.48), 0 0 0 2px rgba(96, 165, 250, 0.85);
     }
 
@@ -1025,6 +1025,10 @@
       font-size: 11.5px;
       font-weight: 700;
       color: #94a3b8;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      padding: 2px 0;
     }
 
     .code-mini-btn {
@@ -1114,6 +1118,13 @@
     .flow-dock-item:active { cursor: grabbing; transform: scale(0.97); }
     .flow-dock-item.is-placed,
     .flow-dock-item.placed { opacity: 0.55; border-style: dashed; background: var(--surface-subtle); }
+    .flow-dock-item.armed {
+      opacity: 1;
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.22);
+    }
 
     .net-mission-wrap {
       display: grid;
@@ -1186,8 +1197,10 @@
       transition: all 0.12s ease;
     }
 
-    .flow-dock-tool:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .flow-dock-tool:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .flow-dock-tool.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .flow-dock-tool:disabled { opacity: 0.4; cursor: not-allowed; }
+    .flow-dock-tool.danger-tool:hover:not(:disabled) { border-color: var(--danger-border); color: var(--danger); background: var(--danger-soft); }
 
     .flow-dock-label {
       display: inline-flex;
@@ -1413,7 +1426,7 @@
       padding: 9px 12px;
       border: 1.5px solid var(--border);
       border-radius: 9px;
-      font-size: 14px;
+      font-size: 16px;
       color: var(--text);
       background: var(--surface);
       font-family: inherit;
@@ -1515,7 +1528,7 @@
       padding: 7px 10px;
       border: 1.5px solid var(--border);
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: 16px;
       color: var(--text);
       background: var(--surface);
       font-family: inherit;
@@ -1569,6 +1582,269 @@
       font-size: 11.5px;
       color: var(--text-muted);
       line-height: 1.5;
+    }
+
+    /* 磁碟排程選取節點微調列（手機 ±1 / ±5 / 刪除專用） */
+    .disk-nudge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .disk-nudge-info {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .disk-nudge-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .disk-nudge-btns .btn {
+      padding: 5px 10px;
+      min-width: 38px;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       手機與平板響應式版面優化
+       ========================================================= */
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 10px 8px 34px;
+      }
+
+      .app {
+        gap: 10px;
+      }
+
+      .subject-nav-card {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .subject-brand {
+        font-size: 14.5px;
+      }
+
+      .subject-brand span.sub-tag {
+        display: none;
+      }
+
+      .subject-tabs {
+        order: 3;
+        width: 100%;
+        display: flex;
+      }
+
+      .subject-tab {
+        flex: 1;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 12.5px;
+        white-space: nowrap;
+      }
+
+      .auth-nav-area {
+        gap: 6px;
+      }
+
+      .auth-status-chip {
+        padding: 3px 8px;
+        font-size: 11px;
+      }
+
+      .auth-action-btn,
+      .auth-user-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+        max-width: 115px;
+      }
+
+      .header-card,
+      .map-card,
+      .challenge-card,
+      .toolbar-card,
+      .diagram-card,
+      .summary-card,
+      .flow-dock-bar {
+        padding: 12px;
+      }
+
+      .title-group h1 {
+        font-size: 16.5px;
+      }
+
+      .title-group p {
+        font-size: 12px;
+      }
+
+      .mode-switcher {
+        width: 100%;
+        display: flex;
+      }
+
+      .mode-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 10px;
+        min-height: 38px;
+        font-size: 12.5px;
+      }
+
+      .algo-tabs {
+        gap: 6px;
+      }
+
+      .algo-btn {
+        flex: 1 1 calc(33.33% - 6px);
+        text-align: center;
+        padding: 7px 6px;
+        min-height: 36px;
+        font-size: 12.5px;
+      }
+
+      .map-world-title h2 {
+        font-size: 17px;
+      }
+
+      .map-summary-bar {
+        width: 100%;
+      }
+
+      .map-summary-bar .btn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .level-tile {
+        min-height: 92px;
+        padding: 10px 6px 9px;
+        border-radius: 13px;
+      }
+
+      .tile-number {
+        font-size: 25px;
+      }
+
+      .map-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .world-pager {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .world-page-label {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .controls-group,
+      .dock-group {
+        width: 100%;
+        gap: 6px;
+      }
+
+      .btn {
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }
+
+      .drag-token {
+        flex: 1;
+        justify-content: center;
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 12.5px;
+      }
+
+      .flow-dock-row {
+        gap: 6px;
+      }
+
+      .flow-dock-item,
+      .flow-dock-tool,
+      .flow-dock-label {
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }
+
+      .flow-dock-divider {
+        display: none;
+      }
+
+      .mission-grid,
+      .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+      }
+
+      .challenge-metrics {
+        gap: 10px;
+        font-size: 12px;
+      }
+
+      .diagram-hint-bar {
+        font-size: 12px;
+        gap: 6px;
+      }
+
+      .hint-badge {
+        display: block;
+        width: 100%;
+        font-size: 12px;
+        border-radius: 10px;
+        padding: 6px 10px;
+        line-height: 1.5;
+      }
+
+      .code-pre {
+        font-size: 13px;
+      }
+
+      .auth-modal-card {
+        padding: 18px 16px 20px;
+        border-radius: 14px;
+      }
+
+      .acct-name-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .acct-actions .btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .map-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .hidden { display: none !important; }
@@ -1752,6 +2028,17 @@
 
         <div id="svg-stage" class="svg-stage">
           <svg id="diagram-svg" viewBox="0 0 860 360" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div id="disk-nudge-bar" class="disk-nudge-bar hidden">
+          <span id="disk-nudge-info" class="disk-nudge-info">已選取節點</span>
+          <div class="disk-nudge-btns">
+            <button type="button" id="btn-disk-nudge-m5" class="btn">−5</button>
+            <button type="button" id="btn-disk-nudge-m1" class="btn">−1</button>
+            <button type="button" id="btn-disk-nudge-p1" class="btn">+1</button>
+            <button type="button" id="btn-disk-nudge-p5" class="btn">+5</button>
+            <button type="button" id="btn-disk-nudge-del" class="btn danger">刪除</button>
+          </div>
         </div>
 
         <div id="legend-bar" style="display: none; margin-top: 8px; font-size: 12px; color: var(--text-muted); gap: 16px; flex-wrap: wrap; align-items: center;">
@@ -1965,8 +2252,8 @@
       <div id="net-map-panel" class="card map-card">
         <div class="map-header">
           <div class="map-world-title">
-            <h2 id="net-map-world-heading">世界 1：網路拓樸與 OSI 啟蒙</h2>
-            <p>由第 1 關依序過關解鎖（星狀 → 匯流排 → OSI 階層 → 環狀 → 主從式 → 對等式 → 網狀 → 橋接器／路由器／閘道器互聯網與全 OSI 考驗），不可跳關！</p>
+            <h2 id="net-map-world-heading">世界 1：網路拓樸與模型啟蒙</h2>
+            <p>由第 1 關依序過關解鎖（星狀 → 匯流排 → OSI 單柱 → 環狀 → TCP/IP 模型 → 主從／對等 → OSI × TCP/IP 對照 → 完整雙端 OSI 與互聯網考驗），不可跳關！</p>
           </div>
           <div class="map-summary-bar">
             <span class="star-counter-pill">★ <span id="net-map-total-stars">0</span></span>
@@ -2048,6 +2335,8 @@
             <div id="net-free-controls" class="controls-group hidden">
               <button id="net-free-kind-topo" class="btn primary">拓樸／架構畫布</button>
               <button id="net-free-kind-osi" class="btn">OSI 七層模型</button>
+              <button id="net-free-kind-tcpip" class="btn">TCP/IP 四層模型</button>
+              <button id="net-free-kind-compare" class="btn">OSI × TCP/IP 對照</button>
               <button id="btn-net-free-sample" class="btn">載入教材範例</button>
               <button id="btn-net-free-undo" class="btn" disabled>復原</button>
               <button id="btn-net-free-clear" class="btn danger">清空</button>
@@ -2351,9 +2640,17 @@
       wrongAttempts: 0,
       hintsUsed: 0,
       viewedSolution: false,
+      passedThisPuzzle: false,
       resetConfirmArmed: false,
       mapToastTimer: null
     };
+
+    function safeSetCapture(el, pointerId) {
+      try { el.setPointerCapture(pointerId); } catch (_) {}
+    }
+    function safeReleaseCapture(el, pointerId) {
+      try { if (el.hasPointerCapture && el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId); } catch (_) {}
+    }
 
     let appMode = 'free';
     let dragSession = null, paletteDrag = null, hoverTrack = null, hoverNodeKey = null, animState = null;
@@ -2787,6 +3084,7 @@
       challengeState.wrongAttempts = 0;
       challengeState.hintsUsed = 0;
       challengeState.viewedSolution = false;
+      challengeState.passedThisPuzzle = false;
       challengeState.resetConfirmArmed = false;
       hoverTrack = null;
       hoverNodeKey = null;
@@ -2957,7 +3255,10 @@
       if (p.level >= challengeState.unlockedLevel) {
         challengeState.unlockedLevel = p.level + 1;
       }
-      challengeState.streak += 1;
+      if (!challengeState.passedThisPuzzle) {
+        challengeState.passedThisPuzzle = true;
+        challengeState.streak += 1;
+      }
       saveCampaignProgress();
 
       const starText = '★'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
@@ -3472,7 +3773,7 @@
       else if (status === 'wrong') dotColor = '#dc2626';
 
       if (!isBoundary) {
-        g.appendChild(svgElCreate('circle', { cx, cy, r: '15', fill: 'transparent' }));
+        g.appendChild(svgElCreate('circle', { cx, cy, r: '22', fill: 'transparent' }));
         g.appendChild(svgElCreate('circle', { cx, cy, r: '11', fill: status === 'wrong' ? '#dc2626' : '#2563eb', opacity: isDragging ? '0.32' : (status === 'wrong' ? '0.2' : '0'), class: 'dot-halo' }));
       }
       if (isBoundary) {
@@ -3488,26 +3789,28 @@
 
       if (!isBoundary) {
         const nodeKey = type === 'head' ? 'head' : `q-${id}`;
-        g.addEventListener('pointerenter', () => { hoverNodeKey = nodeKey; if (!dragSession) renderDiagram(); });
-        g.addEventListener('pointerleave', () => { if (hoverNodeKey === nodeKey) { hoverNodeKey = null; if (!dragSession) renderDiagram(); } });
+        g.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || dragSession) return; hoverNodeKey = nodeKey; renderDiagram(); });
+        g.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; if (hoverNodeKey === nodeKey) { hoverNodeKey = null; if (!dragSession) renderDiagram(); } });
         g.addEventListener('pointerdown', (e) => {
-          if (e.button !== 0) return;
+          if (!e.isPrimary || e.button !== 0) return;
           e.stopPropagation(); stopAnimation();
           if (appMode === 'challenge') { challengeState.gradeResult = null; challengeState.selectedNode = { type, id }; }
           else freeState.selectedNode = { type, id };
-          dragSession = { type, id, snapshot: takeSnapshot(), changed: false };
-          svgEl.setPointerCapture(e.pointerId);
-          renderDiagram();
+          dragSession = { type, id, pointerId: e.pointerId, snapshot: takeSnapshot(), changed: false };
+          safeSetCapture(svgEl, e.pointerId);
+          renderAll();
         });
         g.addEventListener('contextmenu', (e) => {
           e.preventDefault(); e.stopPropagation(); stopAnimation(); pushUndo();
           if (appMode === 'challenge') {
             if (type === 'head') challengeState.userHead = null;
             else challengeState.userSteps = challengeState.userSteps.filter(s => s.id !== id);
+            if (challengeState.selectedNode?.type === type && challengeState.selectedNode?.id === id) challengeState.selectedNode = null;
             challengeState.gradeResult = null;
           } else {
             if (type === 'head') freeState.head = null;
             else freeState.queue = freeState.queue.filter(q => q.id !== id);
+            if (freeState.selectedNode?.type === type && freeState.selectedNode?.id === id) freeState.selectedNode = null;
           }
           hoverNodeKey = null; renderAll();
         });
@@ -3517,35 +3820,35 @@
 
     // 畫布指標事件
     svgEl.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0) return;
       stopAnimation();
       const pt = clientToSvgPoint(e.clientX, e.clientY), track = svgXToTrack(pt.x), snapshot = takeSnapshot();
       if (appMode === 'challenge') {
         challengeState.gradeResult = null;
         if (challengeState.userHead === null || challengeState.canvasMode === 'head') {
           challengeState.userHead = track; challengeState.canvasMode = 'auto'; challengeState.selectedNode = { type: 'head' };
-          dragSession = { type: 'head', snapshot, changed: true };
+          dragSession = { type: 'head', pointerId: e.pointerId, snapshot, changed: true };
         } else {
           const ns = { id: challengeState.nextId++, value: track };
           challengeState.userSteps.push(ns); challengeState.selectedNode = { type: 'queue', id: ns.id };
-          dragSession = { type: 'queue', id: ns.id, snapshot, changed: true };
+          dragSession = { type: 'queue', id: ns.id, pointerId: e.pointerId, snapshot, changed: true };
         }
       } else {
         if (freeState.head === null || freeState.canvasMode === 'head') {
           freeState.head = track; freeState.canvasMode = 'auto'; freeState.selectedNode = { type: 'head' };
-          dragSession = { type: 'head', snapshot, changed: true };
+          dragSession = { type: 'head', pointerId: e.pointerId, snapshot, changed: true };
         } else {
           const ni = { id: freeState.nextId++, value: track };
           freeState.queue.push(ni); freeState.selectedNode = { type: 'queue', id: ni.id };
-          dragSession = { type: 'queue', id: ni.id, snapshot, changed: true };
+          dragSession = { type: 'queue', id: ni.id, pointerId: e.pointerId, snapshot, changed: true };
         }
       }
-      hoverTrack = track; svgEl.setPointerCapture(e.pointerId); renderAll();
+      hoverTrack = track; safeSetCapture(svgEl, e.pointerId); renderAll();
     });
 
     svgEl.addEventListener('pointermove', (e) => {
       const track = svgXToTrack(clientToSvgPoint(e.clientX, e.clientY).x);
-      if (dragSession) {
+      if (dragSession && dragSession.pointerId === e.pointerId) {
         hoverTrack = track;
         if (appMode === 'challenge') {
           if (dragSession.type === 'head') { if (challengeState.userHead !== track) { challengeState.userHead = track; dragSession.changed = true; renderAll(); } }
@@ -3554,39 +3857,65 @@
           if (dragSession.type === 'head') { if (freeState.head !== track) { freeState.head = track; dragSession.changed = true; renderAll(); } }
           else { const it = freeState.queue.find(q => q.id === dragSession.id); if (it && it.value !== track) { it.value = track; dragSession.changed = true; renderAll(); } }
         }
-      } else if (!paletteDrag && hoverTrack !== track) { hoverTrack = track; renderDiagram(); }
+      } else if (!dragSession && !paletteDrag && e.pointerType === 'mouse' && hoverTrack !== track) { hoverTrack = track; renderDiagram(); }
     });
 
+    function cancelSvgDrag(e) {
+      if (!dragSession || (e && dragSession.pointerId !== e.pointerId)) return;
+      if (dragSession.changed && dragSession.snapshot) {
+        const snapObj = dragSession.snapshot;
+        if (appMode === 'challenge') {
+          challengeState.userHead = snapObj.userHead;
+          challengeState.userSteps = snapObj.userSteps;
+          challengeState.nextId = snapObj.nextId;
+        } else {
+          freeState.head = snapObj.head;
+          freeState.queue = snapObj.queue;
+          freeState.nextId = snapObj.nextId;
+        }
+      }
+      if (e) safeReleaseCapture(svgEl, e.pointerId);
+      dragSession = null; hoverTrack = null;
+      renderAll();
+    }
+
     function finishSvgDrag(e) {
-      if (!dragSession) return;
+      if (!dragSession || (e && dragSession.pointerId !== e.pointerId)) return;
       if (dragSession.changed) pushUndo(dragSession.snapshot);
-      if (e && svgEl.hasPointerCapture(e.pointerId)) svgEl.releasePointerCapture(e.pointerId);
+      if (e) safeReleaseCapture(svgEl, e.pointerId);
       dragSession = null;
+      if (e && e.pointerType !== 'mouse') hoverTrack = null;
       if (appMode === 'challenge') checkChallengeInterrupts();
       renderAll();
     }
     svgEl.addEventListener('pointerup', finishSvgDrag);
-    svgEl.addEventListener('pointercancel', finishSvgDrag);
+    svgEl.addEventListener('pointercancel', cancelSvgDrag);
     svgEl.addEventListener('pointerleave', () => { if (!dragSession && !paletteDrag) { hoverTrack = null; hoverNodeKey = null; renderDiagram(); } });
 
     function setupPaletteToken(el, mode) {
       el.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0) return;
+        if (!e.isPrimary || e.button !== 0) return;
         e.preventDefault(); stopAnimation();
-        paletteDrag = { mode, startX: e.clientX, startY: e.clientY, moved: false, insideSvg: false };
-        el.setPointerCapture(e.pointerId);
-        updateFloatingGhost(e.clientX, e.clientY, mode);
+        paletteDrag = { mode, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, insideSvg: false, isTouch: e.pointerType === 'touch' };
+        safeSetCapture(el, e.pointerId);
+        updateFloatingGhost(e.clientX, e.clientY, mode, paletteDrag.isTouch);
       });
       el.addEventListener('pointermove', (e) => {
-        if (!paletteDrag || paletteDrag.mode !== mode) return;
-        if (Math.hypot(e.clientX - paletteDrag.startX, e.clientY - paletteDrag.startY) > 4) paletteDrag.moved = true;
+        if (!paletteDrag || paletteDrag.mode !== mode || paletteDrag.pointerId !== e.pointerId) return;
+        if (Math.hypot(e.clientX - paletteDrag.startX, e.clientY - paletteDrag.startY) > 6) paletteDrag.moved = true;
         const pt = clientToSvgPoint(e.clientX, e.clientY);
         paletteDrag.insideSvg = pt.inside;
         if (pt.inside) { hoverTrack = svgXToTrack(pt.x); floatingGhostEl.style.display = 'none'; renderDiagram(); }
-        else { hoverTrack = null; updateFloatingGhost(e.clientX, e.clientY, mode); renderDiagram(); }
+        else { hoverTrack = null; updateFloatingGhost(e.clientX, e.clientY, mode, paletteDrag.isTouch); renderDiagram(); }
       });
+      const cancel = (e) => {
+        if (!paletteDrag || paletteDrag.mode !== mode || paletteDrag.pointerId !== e.pointerId) return;
+        floatingGhostEl.style.display = 'none';
+        safeReleaseCapture(el, e.pointerId);
+        paletteDrag = null; hoverTrack = null; renderAll();
+      };
       const end = (e) => {
-        if (!paletteDrag || paletteDrag.mode !== mode) return;
+        if (!paletteDrag || paletteDrag.mode !== mode || paletteDrag.pointerId !== e.pointerId) return;
         const pt = clientToSvgPoint(e.clientX, e.clientY);
         floatingGhostEl.style.display = 'none';
         if (!paletteDrag.moved) {
@@ -3606,17 +3935,17 @@
             freeState.canvasMode = 'auto';
           }
         }
-        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        safeReleaseCapture(el, e.pointerId);
         paletteDrag = null; hoverTrack = null; renderAll();
       };
       el.addEventListener('pointerup', end);
-      el.addEventListener('pointercancel', end);
+      el.addEventListener('pointercancel', cancel);
     }
 
-    function updateFloatingGhost(x, y, mode) {
+    function updateFloatingGhost(x, y, mode, isTouch = false) {
       floatingGhostEl.style.display = 'inline-flex';
       floatingGhostEl.style.left = `${x}px`;
-      floatingGhostEl.style.top = `${y - 16}px`;
+      floatingGhostEl.style.top = `${y - (isTouch ? 56 : 16)}px`;
       floatingGhostEl.textContent = mode === 'head' ? '● 拖曳至下方圖表放置讀寫頭' : (appMode === 'challenge' ? '● 拖曳至下方圖表放置下一步' : '● 拖曳至下方圖表新增後續位置');
     }
     setupPaletteToken(tokenHeadEl, 'head');
@@ -3954,9 +4283,96 @@
       btnExport.disabled = freeState.head === null && freeState.queue.length === 0;
     }
 
+    const diskNudgeBar = document.getElementById('disk-nudge-bar');
+    const diskNudgeInfo = document.getElementById('disk-nudge-info');
+
+    function nudgeSelectedDiskNode(delta) {
+      const maxT = getActiveMaxTrack();
+      const sel = appMode === 'challenge' ? challengeState.selectedNode : freeState.selectedNode;
+      if (!sel) return;
+      stopAnimation();
+      if (appMode === 'challenge') {
+        if (sel.type === 'head' && challengeState.userHead !== null) {
+          pushUndo();
+          challengeState.userHead = Math.max(0, Math.min(maxT, challengeState.userHead + delta));
+          challengeState.gradeResult = null; checkChallengeInterrupts(); renderAll();
+        } else if (sel.type === 'queue') {
+          const it = challengeState.userSteps.find(s => s.id === sel.id);
+          if (it) {
+            pushUndo();
+            it.value = Math.max(0, Math.min(maxT, it.value + delta));
+            challengeState.gradeResult = null; checkChallengeInterrupts(); renderAll();
+          }
+        }
+      } else {
+        if (sel.type === 'head' && freeState.head !== null) {
+          pushUndo();
+          freeState.head = Math.max(0, Math.min(maxT, freeState.head + delta));
+          renderAll();
+        } else if (sel.type === 'queue') {
+          const it = freeState.queue.find(q => q.id === sel.id);
+          if (it) {
+            pushUndo();
+            it.value = Math.max(0, Math.min(maxT, it.value + delta));
+            renderAll();
+          }
+        }
+      }
+    }
+
+    function deleteSelectedDiskNode() {
+      const sel = appMode === 'challenge' ? challengeState.selectedNode : freeState.selectedNode;
+      if (!sel) return;
+      stopAnimation(); pushUndo();
+      if (appMode === 'challenge') {
+        if (sel.type === 'head') challengeState.userHead = null;
+        else challengeState.userSteps = challengeState.userSteps.filter(s => s.id !== sel.id);
+        challengeState.selectedNode = null;
+        challengeState.gradeResult = null;
+      } else {
+        if (sel.type === 'head') freeState.head = null;
+        else freeState.queue = freeState.queue.filter(q => q.id !== sel.id);
+        freeState.selectedNode = null;
+      }
+      renderAll();
+    }
+
+    function renderDiskNudgeBar() {
+      if (!diskNudgeBar || !diskNudgeInfo) return;
+      if (appMode === 'challenge' && challengeState.view === 'map') {
+        diskNudgeBar.classList.add('hidden');
+        return;
+      }
+      const sel = appMode === 'challenge' ? challengeState.selectedNode : freeState.selectedNode;
+      let label = null;
+      if (sel) {
+        if (sel.type === 'head') {
+          const v = appMode === 'challenge' ? challengeState.userHead : freeState.head;
+          if (v !== null) label = `已選取：讀寫頭（磁柱 ${v}）`;
+        } else if (sel.type === 'queue') {
+          const list = appMode === 'challenge' ? challengeState.userSteps : freeState.queue;
+          const idx = list.findIndex(x => x.id === sel.id);
+          if (idx >= 0) label = `已選取：${appMode === 'challenge' ? '第 ' + (idx + 1) + ' 步' : '請求 #' + (idx + 1)}（磁柱 ${list[idx].value}）`;
+        }
+      }
+      if (!label) {
+        diskNudgeBar.classList.add('hidden');
+      } else {
+        diskNudgeInfo.textContent = label;
+        diskNudgeBar.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('btn-disk-nudge-m5')?.addEventListener('click', () => nudgeSelectedDiskNode(-5));
+    document.getElementById('btn-disk-nudge-m1')?.addEventListener('click', () => nudgeSelectedDiskNode(-1));
+    document.getElementById('btn-disk-nudge-p1')?.addEventListener('click', () => nudgeSelectedDiskNode(1));
+    document.getElementById('btn-disk-nudge-p5')?.addEventListener('click', () => nudgeSelectedDiskNode(5));
+    document.getElementById('btn-disk-nudge-del')?.addEventListener('click', deleteSelectedDiskNode);
+
     function renderAll() {
       const schedule = (appMode === 'challenge' && challengeState.view === 'map') ? null : renderDiagram();
       renderSummaryAndChips(schedule);
+      renderDiskNudgeBar();
     }
 
     // 步驟動畫與 PNG 匯出
@@ -4004,6 +4420,7 @@
         a.href = canvas.toDataURL('image/png');
         a.click();
       };
+      img.onerror = () => URL.revokeObjectURL(url);
       img.src = url;
     }
 
@@ -4137,12 +4554,18 @@
 
     function switchSubject(subj) {
       stopAnimation();
+      if (subj !== 'flow' && window.FlowchartModule && typeof window.FlowchartModule.redockCodeCard === 'function') {
+        window.FlowchartModule.redockCodeCard();
+      }
       subjectDiskEl.classList.toggle('hidden', subj !== 'disk');
       subjectFlowEl.classList.toggle('hidden', subj !== 'flow');
       subjectNetEl.classList.toggle('hidden', subj !== 'net');
       btnSubjectDisk.classList.toggle('active', subj === 'disk');
       btnSubjectFlow.classList.toggle('active', subj === 'flow');
       btnSubjectNet.classList.toggle('active', subj === 'net');
+      btnSubjectDisk.setAttribute('aria-selected', String(subj === 'disk'));
+      btnSubjectFlow.setAttribute('aria-selected', String(subj === 'flow'));
+      btnSubjectNet.setAttribute('aria-selected', String(subj === 'net'));
       if (subj === 'flow' && window.FlowchartModule) window.FlowchartModule.render();
       if (subj === 'net' && window.NetworkModule) window.NetworkModule.render();
     }
