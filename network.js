@@ -1604,6 +1604,15 @@
         message: `恭喜通過第 ${p.level} 關（${st}）！${passNote}，${newlyUnlocked ? `已解鎖第 ${p.level + 1} 關！` : '可挑戰下一關或重玩衝三星！'}`
       };
       renderAll();
+      if (window.StageQuiz) {
+        const curLv = p.level;
+        setTimeout(() => window.StageQuiz.trigger({
+          subject: 'net',
+          level: curLv,
+          onNextLevel: () => startNetLevel(curLv + 1),
+          onBackMap: openNetMap
+        }), 380);
+      }
       return;
     }
 
