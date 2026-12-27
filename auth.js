@@ -23,6 +23,10 @@
   let syncTimer = null;
   let isApplyingRemote = false;
   let activePullPromise = null;
+  let lastPulledUserId = null;
+  let isAuthSubmitting = false;
+  let isOpeningAccountPanel = false;
+  let initialized = false;
   let authTab = 'login'; // 'login' | 'signup'
   let pendingResendEmail = '';
 
@@ -164,6 +168,7 @@
       }
 
       currentDisplayName = finalName;
+      lastPulledUserId = user.id;
       writeLocalProgress(STORAGE_KEYS.disk, finalDisk);
       writeLocalProgress(STORAGE_KEYS.flow, finalFlow);
       writeLocalProgress(STORAGE_KEYS.net, finalNet);
@@ -186,6 +191,10 @@
   }
 
   async function pushToCloudNow() {
+    if (syncTimer) {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+    }
     if (!sb || !currentUser) return false;
     syncStatus = 'syncing';
     renderAuthBar();
@@ -281,12 +290,20 @@
     const tabLogin = document.getElementById('auth-tab-login');
     const tabSignup = document.getElementById('auth-tab-signup');
     const nameField = document.getElementById('auth-name-field');
+    const passInput = document.getElementById('auth-pass-input');
     const submitBtn = document.getElementById('btn-auth-submit');
     const subNote = document.getElementById('auth-sub-note');
 
-    if (tabLogin) tabLogin.classList.toggle('active', authTab === 'login');
-    if (tabSignup) tabSignup.classList.toggle('active', authTab === 'signup');
+    if (tabLogin) {
+      tabLogin.classList.toggle('active', authTab === 'login');
+      tabLogin.setAttribute('aria-selected', String(authTab === 'login'));
+    }
+    if (tabSignup) {
+      tabSignup.classList.toggle('active', authTab === 'signup');
+      tabSignup.setAttribute('aria-selected', String(authTab === 'signup'));
+    }
     if (nameField) nameField.classList.toggle('hidden', authTab !== 'signup');
+    if (passInput) passInput.autocomplete = authTab === 'signup' ? 'new-password' : 'current-password';
     if (submitBtn) submitBtn.textContent = authTab === 'signup' ? '建立帳號並開始同步' : '登入並載入雲端紀錄';
     if (subNote) {
       subNote.textContent = authTab === 'signup'
@@ -319,25 +336,35 @@
       openAuthModal('login', '雲端連線尚未就緒，請稍候再試。');
       return;
     }
-    const { data, error } = await sb.auth.getUser();
-    if (error || !data?.user) {
-      currentUser = null;
-      syncStatus = 'guest';
-      renderAuthBar();
-      openAuthModal('login', '此區域為受保護的帳號雲端存檔頁面，請先登入帳號。');
-      return;
+    if (isOpeningAccountPanel) return;
+    isOpeningAccountPanel = true;
+    try {
+      const { data, error } = await sb.auth.getUser();
+      if (error || !data?.user) {
+        currentUser = null;
+        lastPulledUserId = null;
+        syncStatus = 'guest';
+        renderAuthBar();
+        openAuthModal('login', '此區域為受保護的帳號雲端存檔頁面，請先登入帳號。');
+        return;
+      }
+      currentUser = data.user;
+      if (window.location.hash !== '#account') {
+        history.replaceState(null, '', '#account');
+      }
+      const panelMsg = document.getElementById('acct-panel-msg');
+      if (panelMsg) {
+        panelMsg.className = 'auth-msg hidden';
+        panelMsg.textContent = '';
+      }
+      renderAccountPanel();
+      document.getElementById('account-modal')?.classList.remove('hidden');
+    } catch (err) {
+      console.error('[CloudAuth] 驗證登入狀態失敗:', err);
+      openAuthModal('login', '無法驗證登入狀態，請檢查網路連線後重試。');
+    } finally {
+      isOpeningAccountPanel = false;
     }
-    currentUser = data.user;
-    if (window.location.hash !== '#account') {
-      history.replaceState(null, '', '#account');
-    }
-    const panelMsg = document.getElementById('acct-panel-msg');
-    if (panelMsg) {
-      panelMsg.className = 'auth-msg hidden';
-      panelMsg.textContent = '';
-    }
-    renderAccountPanel();
-    document.getElementById('account-modal')?.classList.remove('hidden');
   }
 
   function closeAccountPanel() {
@@ -413,6 +440,7 @@
     }
 
     submitBtn.disabled = true;
+    isAuthSubmitting = true;
     setAuthMessage(authTab === 'signup' ? '正在建立帳號...' : '正在登入...', 'info');
 
     try {
@@ -428,6 +456,7 @@
         });
         if (error) throw error;
 
+        if (passInput) passInput.value = '';
         if (data?.session && data?.user) {
           currentUser = data.user;
           currentDisplayName = displayName;
@@ -449,6 +478,7 @@
           setAuthMessage(translateAuthError(error), 'error', isUnconfirmed);
           return;
         }
+        if (passInput) passInput.value = '';
         if (data?.user) {
           currentUser = data.user;
           closeAuthModal();
@@ -458,6 +488,7 @@
     } catch (err) {
       setAuthMessage(translateAuthError(err), 'error', false);
     } finally {
+      isAuthSubmitting = false;
       submitBtn.disabled = false;
     }
   }
@@ -481,28 +512,48 @@
     }
   }
 
-  async function handleSignOut() {
-    if (!sb) return;
+  function clearLocalAuthSessionState() {
     if (syncTimer) {
       clearTimeout(syncTimer);
       syncTimer = null;
-      await pushToCloudNow();
     }
-    await sb.auth.signOut();
     currentUser = null;
     currentDisplayName = '';
     lastSyncedAt = null;
+    lastPulledUserId = null;
+    pendingResendEmail = '';
     syncStatus = 'guest';
 
-    // 登出時清空共用瀏覽器上的本機存檔，避免下一位登入者誤合併他人紀錄
+    // 登出時清空共用瀏覽器上的本機存檔與表單內容，避免下一位登入者誤合併或看到前一位資料
     localStorage.removeItem(STORAGE_KEYS.disk);
     localStorage.removeItem(STORAGE_KEYS.flow);
     localStorage.removeItem(STORAGE_KEYS.net);
     localStorage.removeItem(STORAGE_KEYS.lastUid);
+    const form = document.getElementById('auth-form');
+    if (form) form.reset();
 
     closeAccountPanel();
     reloadAllModules();
     renderAuthBar();
+  }
+
+  async function handleSignOut() {
+    if (!sb) return;
+    const btn = document.getElementById('btn-acct-signout');
+    if (btn) btn.disabled = true;
+    try {
+      if (syncTimer) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+        await pushToCloudNow();
+      }
+      await sb.auth.signOut();
+    } catch (err) {
+      console.warn('[CloudAuth] 遠端登出失敗，改為清除本機登入狀態:', err);
+    } finally {
+      clearLocalAuthSessionState();
+      if (btn) btn.disabled = false;
+    }
   }
 
   function handleHashRouteGuard() {
@@ -515,6 +566,8 @@
   // 初始化
   // =========================================================
   async function initCloudAuth() {
+    if (initialized) return;
+    initialized = true;
     renderAuthBar();
 
     // 綁定彈窗事件
@@ -532,21 +585,33 @@
       if (e.target.id === 'account-modal') closeAccountPanel();
     });
     document.getElementById('btn-acct-save-name')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-acct-save-name');
       const inp = document.getElementById('acct-display-name');
       const msgEl = document.getElementById('acct-panel-msg');
-      currentDisplayName = (inp?.value || '').trim().slice(0, 40);
-      const ok = await pushToCloudNow();
-      if (msgEl) {
-        msgEl.className = `auth-msg ${ok ? 'success' : 'error'}`;
-        msgEl.textContent = ok ? '暱稱與三大主題進度已儲存至雲端。' : '同步失敗，請稍後再試。';
+      if (btn) btn.disabled = true;
+      try {
+        currentDisplayName = (inp?.value || '').trim().slice(0, 40);
+        const ok = await pushToCloudNow();
+        if (msgEl) {
+          msgEl.className = `auth-msg ${ok ? 'success' : 'error'}`;
+          msgEl.textContent = ok ? '暱稱與三大主題進度已儲存至雲端。' : '同步失敗，請稍後再試。';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
     document.getElementById('btn-acct-sync-now')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-acct-sync-now');
       const msgEl = document.getElementById('acct-panel-msg');
-      const ok = await pushToCloudNow();
-      if (msgEl) {
-        msgEl.className = `auth-msg ${ok ? 'success' : 'error'}`;
-        msgEl.textContent = ok ? '雲端進度同步完成。' : '同步失敗，請確認網路連線。';
+      if (btn) btn.disabled = true;
+      try {
+        const ok = await pushToCloudNow();
+        if (msgEl) {
+          msgEl.className = `auth-msg ${ok ? 'success' : 'error'}`;
+          msgEl.textContent = ok ? '雲端進度同步完成。' : '同步失敗，請確認網路連線。';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
     document.getElementById('btn-acct-signout')?.addEventListener('click', handleSignOut);
@@ -558,6 +623,16 @@
       }
     });
     window.addEventListener('hashchange', handleHashRouteGuard);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && syncTimer && currentUser && sb) {
+        pushToCloudNow();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (syncTimer && currentUser && sb) {
+        pushToCloudNow();
+      }
+    });
 
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
       console.warn('[CloudAuth] 未偵測到 Supabase JS SDK，暫以本機訪客模式運作。');
@@ -572,28 +647,32 @@
       }
     });
 
-    const { data: { session } } = await sb.auth.getSession();
-    if (session?.user) {
-      currentUser = session.user;
-      await pullAndMergeFromCloud(session.user);
-    } else {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        await pullAndMergeFromCloud(session.user);
+      } else {
+        renderAuthBar();
+      }
+    } catch (err) {
+      console.error('[CloudAuth] 讀取登入階段失敗:', err);
       renderAuthBar();
     }
 
     sb.auth.onAuthStateChange((event, sess) => {
       if (event === 'SIGNED_IN' && sess?.user) {
-        const prevId = currentUser?.id;
         currentUser = sess.user;
         renderAuthBar();
-        if (prevId !== sess.user.id) {
+        if (!isAuthSubmitting && lastPulledUserId !== sess.user.id) {
           setTimeout(() => pullAndMergeFromCloud(sess.user), 0);
         }
       } else if (event === 'SIGNED_OUT') {
-        currentUser = null;
-        currentDisplayName = '';
-        lastSyncedAt = null;
-        syncStatus = 'guest';
-        renderAuthBar();
+        if (currentUser || localStorage.getItem(STORAGE_KEYS.lastUid)) {
+          clearLocalAuthSessionState();
+        } else {
+          renderAuthBar();
+        }
       }
     });
 
