@@ -1,11 +1,7 @@
 // =========================================================================
-// 主主題 F：演算法互動實戰與動畫沙盒（Ch12 演算法）
-// 涵蓋四大互動題型：
-//   1. 循序搜尋（Sequential Search）逐步點擊追蹤
-//   2. 二元搜尋（Binary Search）精準點選 middle 與區間折半
-//   3. 氣泡排序 / 插入排序 指定回合陣列還原
-//   4. 時間複雜度 Big-O 由小到大排序挑戰
-// 並附自由練習模式：逐步動畫演示四大演算法執行過程
+// 主主題 F：演算法問答闖關與動畫沙盒（Ch12 演算法）
+// 闖關模式：純問答闖關（無限關 ∞），每關出 3~5 題 Ch12 演算法期末考點選擇題
+// 自由動畫沙盒：保留二元搜尋／循序搜尋／氣泡排序／插入排序逐步動畫演示
 // =========================================================================
 (function () {
   'use strict';
@@ -14,38 +10,320 @@
   const WORLD_SIZE = 15;
 
   const WORLD_THEMES = [
-    { name: '世界 1：搜尋與排序啟蒙' },
-    { name: '世界 2：折半查找與複雜度' },
-    { name: '世界 3：高階回合追蹤挑戰' },
-    { name: '世界 4：演算法無盡殿堂' }
+    { name: '世界 1：演算法基礎觀念' },
+    { name: '世界 2：搜尋與排序實戰問答' },
+    { name: '世界 3：複雜度與追蹤高手' },
+    { name: '世界 4：演算法無盡考場' }
   ];
 
-  // 課本 Page 15 八大時間複雜度（由小到大標準順序）
-  const BIGO_CATALOG = [
-    { key: 'o1',      label: 'O(1)',        sub: '常數 Constant',      rank: 1 },
-    { key: 'ologn',   label: 'O(log₂n)',    sub: '對數 Logarithmic',   rank: 2 },
-    { key: 'on',      label: 'O(n)',        sub: '線性 Linear',        rank: 3 },
-    { key: 'onlogn',  label: 'O(n log₂n)',  sub: '對數線性 Log linear', rank: 4 },
-    { key: 'on2',     label: 'O(n²)',       sub: '平方 Quadratic',     rank: 5 },
-    { key: 'on3',     label: 'O(n³)',       sub: '立方 Cubic',         rank: 6 },
-    { key: 'o2n',     label: 'O(2ⁿ)',       sub: '指數 Exponential',   rank: 7 },
-    { key: 'onfact',  label: 'O(n!)',       sub: '階層 Factorial',     rank: 8 }
+  // Ch12 演算法完整問答題庫（tier: 1 基礎 / 2 進階 / 3 高階追蹤與計算）
+  const ALGO_QUESTIONS = [
+    // --- Tier 1：基礎觀念 ---
+    {
+      id: 'a01', tier: 1, sec: '12-1 認識演算法',
+      q: '一個合法的演算法必須符合五大條件，下列哪一項「不在」這五大條件之中？',
+      options: ['輸入 (input) 與輸出 (output)', '明確性 (definiteness)', '有效性 (effectiveness) 與有限性 (finiteness)', '無限迴圈性 (infiniteness)'],
+      answer: 3,
+      explain: '演算法五大條件為：輸入、輸出、明確性、有效性與有限性（必須在有限步驟內終止）。'
+    },
+    {
+      id: 'a02', tier: 1, sec: '12-1 歐幾里德演算法',
+      q: '經典的「歐幾里德演算法（Euclidean Algorithm）」是用來求兩個正整數的什麼？',
+      options: ['最大公因數 (GCD)', '最小公倍數 (LCM)', '質因數個數', '算術平均數'],
+      answer: 0,
+      explain: '歐幾里德演算法透過反覆以較大數 M 除以較小數 N 求餘數 R，當 R = 0 時 N 即為兩數的最大公因數。'
+    },
+    {
+      id: 'a03', tier: 1, sec: '12-2 構思演算法',
+      q: '資訊科學中解決問題的四個基本階段，依正確順序排列為何？',
+      options: [
+        '分析問題 → 想出演算法 → 擬定步驟並轉換成程式 → 評估精確度與潛力',
+        '直接寫程式 → 分析問題 → 評估精確度 → 想出演算法',
+        '想出演算法 → 評估精確度 → 分析問題 → 轉換成程式',
+        '評估精確度 → 擬定步驟 → 分析問題 → 想出演算法'
+      ],
+      answer: 0,
+      explain: '講義 12-2 四階段依序為：階段一分析問題、階段二想出演算法、階段三擬定步驟並轉成程式、階段四評估精確度及潛力。'
+    },
+    {
+      id: 'a04', tier: 1, sec: '12-2 構思演算法',
+      q: '在階段二想出演算法時，「將大問題逐步拆解、一層層細化為具體步驟」的方法稱為什麼？',
+      options: ['循序漸進法 (stepwise refinement)', '反推法 (backward)', '嘗試錯誤法 (try and error)', '類推法'],
+      answer: 0,
+      explain: '12-2 常見構思方法包含：類推法、反推法 (backward)、循序漸進法 (stepwise refinement) 與嘗試錯誤法 (try and error)。'
+    },
+    {
+      id: 'a05', tier: 1, sec: '12-3 演算法的結構',
+      q: '任何結構化演算法通常皆由哪三種基本控制結構所組成？',
+      options: [
+        '序列 (sequence)、決策 (decision)、重覆 (repetition)',
+        '輸入、處理、輸出',
+        '編譯、連結、執行',
+        '搜尋、排序、加密'
+      ],
+      answer: 0,
+      explain: '演算法的三大基本結構為：序列 (sequence)、決策 (decision) 與重覆 (repetition)。'
+    },
+    {
+      id: 'a06', tier: 1, sec: '12-4 演算法的表示方式',
+      q: '講義 12-4 介紹的演算法兩大表示方式分別是什麼？',
+      options: ['流程圖 (flowchart) 與虛擬碼 (pseudocode)', '機器碼與組合語言', '二進位與十六進位', '條碼與二維碼'],
+      answer: 0,
+      explain: '演算法常用「流程圖」（圖形符號）與「虛擬碼」（近似英文但語法更精確的描述）來表示。'
+    },
+    {
+      id: 'a07', tier: 1, sec: '12-4-2 虛擬碼',
+      q: '關於「虛擬碼 (pseudocode)」的敘述，下列何者正確？',
+      options: [
+        '以近似於英文但語法更為精確的方式描述問題解法，不拘泥於特定程式語言',
+        '必須完全符合 C 語言編譯器語法才能算虛擬碼',
+        '只能用來表示序列結構，無法表示決策與重覆結構',
+        '必須以幾何圖形符號繪製而成'
+      ],
+      answer: 0,
+      explain: '虛擬碼以類英文精確敘述表示序列、決策 (if-then-else) 與重覆 (while-end while) 結構。'
+    },
+    {
+      id: 'a08', tier: 1, sec: '12-5 反覆與遞迴',
+      q: '關於「反覆 (iteration)」與「遞迴 (recursive)」的敘述，下列何者正確？',
+      options: [
+        '反覆以迴圈重覆執行；遞迴透過個個擊破呼叫自身，且必須有終止條件',
+        '遞迴不需要終止條件也能自動停止',
+        '反覆無法用來計算 n!（n 階層）',
+        '遞迴完全不能改寫成反覆'
+      ],
+      answer: 0,
+      explain: '反覆以迴圈 (loop) 重覆執行指令；遞迴將問題分割為小問題並呼叫自己，且必須有終止條件（如 n == 0 回傳 1）。'
+    },
+    {
+      id: 'a09', tier: 1, sec: '12-6 演算法的技巧',
+      q: '下列哪一組「全部」屬於講義 12-6 列舉的五大演算法設計技巧？',
+      options: [
+        '暴力法、個個擊破法、動態規劃法、貪婪法、回溯法',
+        '循序搜尋、二元搜尋、插入排序、氣泡排序、雜湊法',
+        '輸入、輸出、明確性、有效性、有限性',
+        '序列、決策、重覆、流程圖、虛擬碼'
+      ],
+      answer: 0,
+      explain: '12-6 五大演算法技巧為：暴力法 (brute force)、個個擊破法 (divide and conquer)、動態規劃法 (dynamic programming)、貪婪法 (greedy method)、回溯法 (backtracking)。'
+    },
+    {
+      id: 'a10', tier: 1, sec: '12-6 演算法的技巧',
+      q: '講義 12-6 中，經典的「八皇后問題（8-Queens）」是哪一種演算法技巧的代表範例？',
+      options: ['回溯法 (backtracking)', '貪婪法 (greedy method)', '暴力法 (brute force)', '動態規劃法 (dynamic programming)'],
+      answer: 0,
+      explain: '八皇后問題在擺放遇到衝突時會退回上一步另尋可行位置，是「回溯法 (backtracking)」的經典範例。'
+    },
+
+    // --- Tier 2：搜尋、排序與複雜度核心 ---
+    {
+      id: 'a11', tier: 2, sec: '12-7 搜尋演算法',
+      q: '關於「循序搜尋 (sequential search)」，下列敘述何者正確？',
+      options: [
+        '又稱線性搜尋 (linear search)，從頭一筆一筆往下找，資料不需要事先排序',
+        '資料必須先由小到大排序才能使用循序搜尋',
+        '每次比對都能排除一半的資料',
+        '找不到資料時依課本程式會回傳 0'
+      ],
+      answer: 0,
+      explain: '循序搜尋不需事先排序，從索引 0 逐筆比對，找不到時依課本程式回傳 -1。'
+    },
+    {
+      id: 'a12', tier: 2, sec: '12-7 非循序搜尋',
+      q: '下列哪一種演算法屬於「非循序搜尋 (nonsequential search)」？',
+      options: ['二元搜尋與二元樹搜尋', '線性搜尋', '氣泡排序', '插入排序'],
+      answer: 0,
+      explain: '講義 12-7 指出非循序搜尋不會一筆一筆依序尋找，常見的有二元搜尋、二元樹搜尋等。'
+    },
+    {
+      id: 'a13', tier: 2, sec: '12-7 二元搜尋前提',
+      q: '使用「二元搜尋 (binary search)」之前，資料陣列必須先滿足什麼前提條件？',
+      options: ['資料必須事先排序完成', '資料筆數必須是偶數', '陣列中不能包含 0', '資料必須完全隨機排列'],
+      answer: 0,
+      explain: '二元搜尋仰賴比較 list[middle] 與 key 的大小來捨棄左半或右半，因此資料必須先排序完成。'
+    },
+    {
+      id: 'a14', tier: 2, sec: '12-8 排序演算法',
+      q: '講義 12-8 指出，對多筆資料進行「排序 (sort)」通常有哪兩大目的？',
+      options: [
+        '幫助搜尋、在串列中進行比對',
+        '壓縮檔案、加密通訊',
+        '節省網路頻寬、防範病毒',
+        '擴大記憶體容量、加快 CPU 時脈'
+      ],
+      answer: 0,
+      explain: '排序的兩大目的：其一是幫助搜尋（例如讓二元搜尋可行），其二是在串列中進行比對。'
+    },
+    {
+      id: 'a15', tier: 2, sec: '12-8-1 插入排序',
+      q: '哪一種排序演算法的運作原理，最常被比喻為「整理手上撲克牌」——每次拿一張新牌插入前面已排好的牌中？',
+      options: ['插入排序 (insertion sort)', '氣泡排序 (bubble sort)', '二元搜尋 (binary search)', '歐幾里德演算法'],
+      answer: 0,
+      explain: '插入排序從第二張牌 (i = 1) 開始，把新牌 next 與前方已排序資料比較並右移騰出空位插入。'
+    },
+    {
+      id: 'a16', tier: 2, sec: '12-8-2 氣泡排序',
+      q: '對 n 筆資料執行由小到大的「氣泡排序 (bubble sort)」，最多需分成幾個回合？第 i 回合結束時會有何結果？',
+      options: [
+        'n - 1 個回合；第 i 大的資料會浮現在從右邊數回來的第 i 個位置',
+        'n 個回合；第 i 小的資料會移到最右邊',
+        'log₂n 個回合；所有資料一次排好',
+        '固定只需 2 個回合即可完成'
+      ],
+      answer: 0,
+      explain: '氣泡排序將相鄰資料兩兩比較，共分 n - 1 回合，第 i 回合會將第 i 大的資料浮到右側倒數第 i 個位置。'
+    },
+    {
+      id: 'a17', tier: 2, sec: '12-8-2 氣泡排序優化',
+      q: '課本的氣泡排序程式中設有變數 flag，若某一回合結束後 flag 仍為 0，代表什麼意義？',
+      options: [
+        '該回合沒有發生任何交換，表示已排序完畢，可直接 break 提早結束',
+        '陣列內所有數字都等於 0',
+        '必須重新從頭多跑 n 次回合',
+        '發生索引溢位錯誤'
+      ],
+      answer: 0,
+      explain: 'flag 用來記錄該回合有無交換；若 flag 仍為 0 代表陣列已經有序，可立即 break 離開外層迴圈。'
+    },
+    {
+      id: 'a18', tier: 2, sec: '12-9 分析演算法的複雜度',
+      q: '分析演算法效能好壞時，通常會從哪兩個方面來評估複雜度？',
+      options: [
+        '時間複雜度 (time complexity) 與空間複雜度 (space complexity)',
+        '程式碼行數與變數個數',
+        'CPU 溫度與硬碟剩餘空間',
+        '螢幕解析度與網路延遲'
+      ],
+      answer: 0,
+      explain: '演算法複雜度分析主要針對時間複雜度（執行所需時間）與空間複雜度（所需記憶體空間）。'
+    },
+    {
+      id: 'a19', tier: 2, sec: '12-9 漸進符號',
+      q: '在時間複雜度的三種漸進符號中，O()、Ω()、Θ() 分別代表什麼？',
+      options: [
+        'O() 理論上限、Ω() 理論下限、Θ() 理論上下限',
+        'O() 理論下限、Ω() 理論上限、Θ() 平均時間',
+        'O() 空間大小、Ω() 時間大小、Θ() 迴圈次數',
+        '三者意義完全相同'
+      ],
+      answer: 0,
+      explain: 'O() (big-O) 為理論上限、Ω() (omega) 為理論下限、Θ() (theta) 為理論上下限。'
+    },
+    {
+      id: 'a20', tier: 2, sec: '12-9 常見時間複雜度',
+      q: '時間複雜度 O(log₂n)、O(n log₂n) 與 O(2ⁿ) 分別稱為什麼？',
+      options: [
+        '對數 (Logarithmic)、對數線性 (Log linear)、指數 (Exponential)',
+        '線性 (Linear)、平方 (Quadratic)、立方 (Cubic)',
+        '常數 (Constant)、線性 (Linear)、階層 (Factorial)',
+        '指數 (Exponential)、對數 (Logarithmic)、常數 (Constant)'
+      ],
+      answer: 0,
+      explain: 'O(log₂n) 為對數、O(n log₂n) 為對數線性、O(2ⁿ) 為指數、O(n!) 為階層。'
+    },
+
+    // --- Tier 3：高階追蹤、手算與比較 ---
+    {
+      id: 'a21', tier: 3, sec: '12-1 歐幾里德演算法追蹤',
+      q: '以歐幾里德演算法求 M = 48, N = 18 的最大公因數，第一次與第二次求得的餘數 R 分別為何？最後最大公因數為何？',
+      options: [
+        '餘數依序為 12、6、0，最大公因數為 6',
+        '餘數依序為 18、12、0，最大公因數為 12',
+        '餘數依序為 10、8、0，最大公因數為 8',
+        '餘數依序為 6、3、0，最大公因數為 3'
+      ],
+      answer: 0,
+      explain: '48 ÷ 18 餘 12 → 18 ÷ 12 餘 6 → 12 ÷ 6 餘 0，當 R = 0 時回傳 N = 6。'
+    },
+    {
+      id: 'a22', tier: 3, sec: '12-5 遞迴執行過程',
+      q: '執行課本遞迴函式 factorial(3)（終止條件 factorial(0) = 1）時，總共呼叫幾次 factorial 函式（含最初呼叫）？最終傳回值為何？',
+      options: ['共呼叫 4 次（3 → 2 → 1 → 0），最終傳回 6', '共呼叫 3 次，最終傳回 6', '共呼叫 4 次，最終傳回 3', '共呼叫 2 次，最終傳回 1'],
+      answer: 0,
+      explain: '依講義 Page 21：factorial(3) → factorial(2) → factorial(1) → factorial(0)=1，共呼叫 4 次，層層傳回 1×1=1、2×1=2、3×2=6。'
+    },
+    {
+      id: 'a23', tier: 3, sec: '12-7 循序搜尋追蹤',
+      q: '對陣列 list = [54, 2, 40, 22, 17, 22, 60, 35] 執行循序搜尋尋找 key = 22，程式會回傳哪一個索引值？共比較了幾次？',
+      options: ['回傳索引 3，共比較 4 次', '回傳索引 5，共比較 6 次', '回傳索引 2，共比較 3 次', '回傳 -1，共比較 8 次'],
+      answer: 0,
+      explain: '從索引 0 依序比較 54、2、40、22，在第 4 次比較（索引 3）即命中第一個 22 並立刻停止回傳 3。'
+    },
+    {
+      id: 'a24', tier: 3, sec: '12-7 二元搜尋追蹤',
+      q: '在課本二元搜尋程式中，對已排序陣列 list = [6, 14, 23, 35, 48, 62, 79]（索引 0~6）尋找 key = 62，依 middle = (left + right) / 2 計算，前兩次比較到的索引依序為何？',
+      options: ['索引 3（值 35）→ 索引 5（值 62，命中）', '索引 3（值 35）→ 索引 4（值 48）', '索引 4（值 48）→ 索引 5（值 62）', '索引 0（值 6）→ 索引 5（值 62）'],
+      answer: 0,
+      explain: '第 1 步：(0+6)/2 = 3，list[3]=35 < 62，更新 left = 4；第 2 步：(4+6)/2 = 5，list[5]=62 命中！'
+    },
+    {
+      id: 'a25', tier: 3, sec: '12-7 二元搜尋分支',
+      q: '課本二元搜尋程式中，當 COMPARE(list[middle], key) 傳回 1（表示 list[middle] > key，目標值較小）時，下一次遞迴應搜尋哪個區間？',
+      options: ['binary_search(list, left, middle - 1, key)', 'binary_search(list, middle + 1, right, key)', 'binary_search(list, left, middle + 1, key)', '直接回傳 middle'],
+      answer: 0,
+      explain: '當中間值大於搜尋目標 key 時，目標只可能落在左半邊，故呼叫 binary_search(list, left, middle - 1, key)。'
+    },
+    {
+      id: 'a26', tier: 3, sec: '12-8-1 插入排序實例',
+      q: '對初始陣列 [5, 4, 3, 2, 1] 執行由小到大的「插入排序」，完成 i = 2（前 3 筆處理完畢）後的陣列狀態為何？',
+      options: ['[3, 4, 5, 2, 1]', '[4, 3, 2, 1, 5]', '[1, 2, 3, 4, 5]', '[4, 5, 3, 2, 1]'],
+      answer: 0,
+      explain: 'i = 1 時 4 插入 5 前得 [4, 5, 3, 2, 1]；i = 2 時 3 插入 [4, 5] 前得 [3, 4, 5, 2, 1]。'
+    },
+    {
+      id: 'a27', tier: 3, sec: '12-8-2 氣泡排序實例',
+      q: '對初始陣列 [5, 4, 3, 2, 1] 執行由小到大的「氣泡排序」，完成「第 1 回合」後的陣列狀態為何？',
+      options: ['[4, 3, 2, 1, 5]', '[3, 4, 5, 2, 1]', '[1, 5, 4, 3, 2]', '[4, 5, 3, 2, 1]'],
+      answer: 0,
+      explain: '第 1 回合相鄰兩兩交換，5 依序與 4, 3, 2, 1 交換一路浮到最右側，陣列變為 [4, 3, 2, 1, 5]。'
+    },
+    {
+      id: 'a28', tier: 3, sec: '12-9 步驟計數表',
+      q: '在講義 Page 13「分析加總演算法的程式步驟個數」表格中，迴圈標頭 for (i = 0; i < n; i++) 的執行頻率為多少？總步驟數為多少？',
+      options: ['頻率為 n + 1，總步驟數為 2n + 3（時間複雜度 O(n)）', '頻率為 n，總步驟數為 n + 1', '頻率為 1，總步驟數為 O(1)', '頻率為 n²，總步驟數為 n² + 2'],
+      answer: 0,
+      explain: 'for 條件判斷最後會多檢查一次不成立才跳出，故頻率為 n + 1；加上迴圈體 n 次與初始化/回傳，總計 2n + 3 = O(n)。'
+    },
+    {
+      id: 'a29', tier: 3, sec: '12-9 常見時間複雜度排序',
+      q: '下列常見時間複雜度由小到大（執行速度由快到慢）的排序，何者完全正確？',
+      options: [
+        'O(1) < O(log₂n) < O(n) < O(n log₂n) < O(n²) < O(n³) < O(2ⁿ) < O(n!)',
+        'O(1) < O(n) < O(log₂n) < O(n²) < O(n log₂n) < O(2ⁿ) < O(n³) < O(n!)',
+        'O(log₂n) < O(1) < O(n) < O(n²) < O(n log₂n) < O(n³) < O(n!) < O(2ⁿ)',
+        'O(1) < O(log₂n) < O(n) < O(n²) < O(n³) < O(n log₂n) < O(2ⁿ) < O(n!)'
+      ],
+      answer: 0,
+      explain: '課本 Page 15 經典排序：O(1) < O(log₂n) < O(n) < O(n log₂n) < O(n²) < O(n³) < O(2ⁿ) < O(n!)。'
+    },
+    {
+      id: 'a30', tier: 3, sec: '12-9 最佳／最差／平均情況',
+      q: '對含有 n 個資料的陣列進行「循序搜尋」，其最佳情況、最差情況與平均情況的比較次數／時間複雜度為何？',
+      options: [
+        '最佳 O(1)（1 次）、最差 O(n)（n 次）、平均 O(n)（(n + 1) / 2 次）',
+        '最佳 O(1)、最差 O(log₂n)、平均 O(log₂n)',
+        '最佳 O(n)、最差 O(n²)、平均 O(n)',
+        '最佳 O(1)、最差 O(n)、平均 O(1)'
+      ],
+      answer: 0,
+      explain: '循序搜尋第一個就找到只需 1 次為 O(1)；最後一個才找到或找不到需 n 次為 O(n)；平均比較 (n + 1) / 2 次仍為 O(n)。'
+    }
   ];
 
   function getHintProfile(level) {
     if (level <= 2) {
-      return { tier: '新手暖身', assistLabel: '完整引導', assistClass: 'full', showChecklist: true, maxHints: 99, solutionMode: 'always' };
+      return { tier: '新手暖身', assistLabel: '完整引導', assistClass: 'full', maxHints: 99, qCount: 3, passNeed: 2 };
     }
     if (level <= 4) {
-      return { tier: '基礎實戰', assistLabel: '有限提示', assistClass: 'mid', showChecklist: true, maxHints: 3, solutionMode: 'always' };
+      return { tier: '基礎實戰', assistLabel: '有限提示', assistClass: 'mid', maxHints: 2, qCount: 4, passNeed: 3 };
     }
     if (level <= 6) {
-      return { tier: '進階運用', assistLabel: '模糊提示', assistClass: 'low', showChecklist: false, maxHints: 2, solutionMode: 'after2Fails' };
+      return { tier: '進階運用', assistLabel: '模糊提示', assistClass: 'low', maxHints: 1, qCount: 4, passNeed: 3 };
     }
     if (level <= 9) {
-      return { tier: '高階挑戰', assistLabel: '嚴格考驗', assistClass: 'strict', showChecklist: false, maxHints: 1, solutionMode: 'after2Fails' };
+      return { tier: '高階挑戰', assistLabel: '嚴格考驗', assistClass: 'strict', maxHints: 1, qCount: 5, passNeed: 4 };
     }
-    return { tier: '演算法大師', assistLabel: '無提示大師', assistClass: 'none', showChecklist: false, maxHints: 0, solutionMode: 'none' };
+    return { tier: '演算法大師', assistLabel: '無提示大師', assistClass: 'none', maxHints: 0, qCount: 5, passNeed: 4 };
   }
 
   function shuffle(arr) {
@@ -65,313 +343,7 @@
     return [...set];
   }
 
-  // 計算氣泡排序第 pass 回合（1-based）結束後的陣列
-  function computeBubbleAfterPass(arr, passCount) {
-    const a = [...arr];
-    const n = a.length;
-    for (let p = 0; p < Math.min(passCount, n - 1); p++) {
-      let swapped = false;
-      for (let j = 0; j < n - 1 - p; j++) {
-        if (a[j] > a[j + 1]) {
-          [a[j], a[j + 1]] = [a[j + 1], a[j]];
-          swapped = true;
-        }
-      }
-      if (!swapped) break;
-    }
-    return a;
-  }
-
-  // 計算插入排序完成 i = 1..passCount 後的陣列
-  function computeInsertionAfterPass(arr, passCount) {
-    const a = [...arr];
-    const n = a.length;
-    for (let i = 1; i <= Math.min(passCount, n - 1); i++) {
-      const next = a[i];
-      let j = i - 1;
-      while (j >= 0 && next < a[j]) {
-        a[j + 1] = a[j];
-        j--;
-      }
-      a[j + 1] = next;
-    }
-    return a;
-  }
-
-  // 計算標準二元搜尋步驟序列
-  function computeBinarySearchTrace(sortedArr, key) {
-    let left = 0;
-    let right = sortedArr.length - 1;
-    const steps = [];
-    let foundIndex = -1;
-    while (left <= right) {
-      const mid = Math.floor((left + right) / 2);
-      steps.push({ left, right, mid, val: sortedArr[mid] });
-      if (sortedArr[mid] === key) {
-        foundIndex = mid;
-        break;
-      } else if (sortedArr[mid] < key) {
-        left = mid + 1;
-      } else {
-        right = mid - 1;
-      }
-    }
-    return { steps, foundIndex };
-  }
-
-  // 計算標準循序搜尋步驟序列
-  function computeSeqSearchTrace(arr, key) {
-    const steps = [];
-    let foundIndex = -1;
-    for (let i = 0; i < arr.length; i++) {
-      steps.push(i);
-      if (arr[i] === key) {
-        foundIndex = i;
-        break;
-      }
-    }
-    return { steps, foundIndex };
-  }
-
-  // 建立各關題目
-  function buildPuzzle(level) {
-    if (level === 1) {
-      const arr = [54, 2, 40, 22, 17, 22, 60, 35];
-      const key = 22;
-      const trace = computeSeqSearchTrace(arr, key);
-      return {
-        level,
-        kind: 'seq_search',
-        title: '循序搜尋實戰（課本經典陣列）',
-        tag: '12-7 循序搜尋（線性搜尋）',
-        desc: `請從索引 0 開始，依序點擊循序搜尋尋找 key = ${key} 時「比較過的每一個陣列元素」，找到第一個符合的值就立刻停止並送出答案！`,
-        checklist: [
-          '循序搜尋會從 list[0] 往後一筆一筆比對',
-          '遇到第一個等於 22 的元素（索引 3）就會停止並回傳索引，不會繼續比對後面的 22'
-        ],
-        arr,
-        key,
-        expectedSteps: trace.steps,
-        expectedFound: trace.foundIndex
-      };
-    }
-
-    if (level === 2) {
-      const arr = [6, 14, 23, 35, 48, 62, 79];
-      const key = 62;
-      const trace = computeBinarySearchTrace(arr, key);
-      return {
-        level,
-        kind: 'bin_search',
-        title: '二元搜尋入門（折半查找追蹤）',
-        tag: '12-7 非循序搜尋 — 二元搜尋',
-        desc: `已排序陣列中尋找 key = ${key}。每一步請依公式 middle = Math.floor((left + right) / 2) 點選正確的中間索引，直到命中目標！`,
-        checklist: [
-          '初始 left = 0, right = 6，第一步 middle = (0 + 6) / 2 = 3（list[3] = 35）',
-          '因為 35 < 62，左半邊全部排除，改在右半邊繼續找 middle'
-        ],
-        arr,
-        key,
-        expectedSteps: trace.steps,
-        expectedFound: trace.foundIndex
-      };
-    }
-
-    if (level === 3) {
-      const initArr = [5, 4, 3, 2, 1];
-      const pass = 1;
-      return {
-        level,
-        kind: 'bubble_pass',
-        title: '氣泡排序實戰（課本實例・第 1 回合）',
-        tag: '12-8-2 氣泡排序',
-        desc: '請對初始陣列 [5, 4, 3, 2, 1] 執行「由小到大」氣泡排序的「第 1 回合」（相鄰兩兩比較交換），點擊兩個方塊互換，還原第 1 回合結束後的陣列！',
-        checklist: [
-          '由左到右相鄰兩兩比較，左邊大於右邊就交換',
-          '第 1 回合結束時，最大值 5 會浮到最右邊 list[4]'
-        ],
-        initArr,
-        pass,
-        expectedArr: computeBubbleAfterPass(initArr, pass)
-      };
-    }
-
-    if (level === 4) {
-      const initArr = [5, 4, 3, 2, 1];
-      const pass = 2;
-      return {
-        level,
-        kind: 'insertion_pass',
-        title: '插入排序實戰（課本實例・i = 2 回合）',
-        tag: '12-8-1 插入排序',
-        desc: '如同整理撲克牌！請對 [5, 4, 3, 2, 1] 執行插入排序（由小到大），還原完成 i = 1 與 i = 2（前 3 張牌排好，後面未動）後的陣列狀態！',
-        checklist: [
-          'i = 1 時將 4 插入 [5] 前方 → [4, 5, 3, 2, 1]',
-          'i = 2 時將 3 插入 [4, 5] 前方 → 前三格變為 [3, 4, 5]，後兩格尚未處理'
-        ],
-        initArr,
-        pass,
-        expectedArr: computeInsertionAfterPass(initArr, pass)
-      };
-    }
-
-    if (level === 5) {
-      const subsetKeys = ['o1', 'ologn', 'on', 'onlogn', 'on2'];
-      const items = shuffle(BIGO_CATALOG.filter((x) => subsetKeys.includes(x.key)));
-      return {
-        level,
-        kind: 'bigo_order',
-        title: '時間複雜度排序（五大基礎 Big-O）',
-        tag: '12-9 時間複雜度',
-        desc: '請點擊任兩張卡片交換順序，將下列 5 種時間複雜度由「最小（最快）」到「最大（最慢）」由左至右排列整齊！',
-        checklist: [
-          '由快到慢：常數 < 對數 < 線性 < 對數線性 < 平方'
-        ],
-        initItems: items,
-        expectedKeys: subsetKeys
-      };
-    }
-
-    if (level === 6) {
-      const arr = [8, 15, 24, 31, 45, 58, 72, 86];
-      const key = 50; // 刻意不存在！
-      const trace = computeBinarySearchTrace(arr, key);
-      return {
-        level,
-        kind: 'bin_search',
-        title: '二元搜尋進階（目標不存在：回傳 -1）',
-        tag: '12-7 二元搜尋 — 搜尋失敗',
-        desc: `請在已排序陣列中以二元搜尋尋找 key = ${key}。每次點選正確 middle 直到 left > right，最後點擊「找不到（回傳 -1）」並送出！`,
-        checklist: [
-          '每次使用整數除法 middle = Math.floor((left + right) / 2)',
-          '當區間縮到無剩餘元素時，代表目標不在陣列中，須宣告回傳 -1'
-        ],
-        arr,
-        key,
-        expectedSteps: trace.steps,
-        expectedFound: trace.foundIndex
-      };
-    }
-
-    if (level === 7) {
-      const initArr = [38, 12, 49, 25, 9, 31];
-      const pass = 2;
-      return {
-        level,
-        kind: 'bubble_pass',
-        title: '氣泡排序進階（第 2 回合結果）',
-        tag: '12-8-2 氣泡排序',
-        desc: '請對 6 筆資料 [38, 12, 49, 25, 9, 31] 執行由小到大的氣泡排序，還原「第 2 回合」結束後的陣列（前兩大數字應已就定位在最右側）！',
-        checklist: [],
-        initArr,
-        pass,
-        expectedArr: computeBubbleAfterPass(initArr, pass)
-      };
-    }
-
-    if (level === 8) {
-      const initArr = [42, 19, 55, 27, 13, 36];
-      const pass = 3;
-      return {
-        level,
-        kind: 'insertion_pass',
-        title: '插入排序進階（完成 i = 3 回合）',
-        tag: '12-8-1 插入排序',
-        desc: '請對 [42, 19, 55, 27, 13, 36] 執行由小到大的插入排序，還原完成 i = 3（前 4 筆資料有序、後 2 筆尚未處理）後的陣列狀態！',
-        checklist: [],
-        initArr,
-        pass,
-        expectedArr: computeInsertionAfterPass(initArr, pass)
-      };
-    }
-
-    if (level === 9) {
-      const allKeys = BIGO_CATALOG.map((x) => x.key);
-      let items = shuffle(BIGO_CATALOG);
-      if (items.every((it, idx) => it.key === allKeys[idx])) {
-        items = [...BIGO_CATALOG].reverse();
-      }
-      return {
-        level,
-        kind: 'bigo_order',
-        title: '終極 Big-O 排序（課本完整八大複雜度）',
-        tag: '12-9 完整時間複雜度排序',
-        desc: '請將課本 Page 15 的全部 8 種時間複雜度由「最快（最小）」到「最慢（最大）」依序排好！',
-        checklist: [],
-        initItems: items,
-        expectedKeys: allKeys
-      };
-    }
-
-    // Lv 10+ 無限關：隨機產生四大題型
-    const roll = Math.floor(Math.random() * 4);
-    if (roll === 0) {
-      const len = 7 + Math.floor(Math.random() * 3);
-      const arr = randomUniqueInts(len, 5, 95).sort((a, b) => a - b);
-      const miss = Math.random() < 0.35;
-      const key = miss ? arr[Math.floor(len / 2)] + 1 : arr[Math.floor(Math.random() * len)];
-      const finalKey = miss && arr.includes(key) ? 99 : key;
-      const trace = computeBinarySearchTrace(arr, finalKey);
-      return {
-        level,
-        kind: 'bin_search',
-        title: `無限二元搜尋挑戰（${len} 筆資料）`,
-        tag: '12-7 二元搜尋大師',
-        desc: `請以二元搜尋尋找 key = ${finalKey}（整數除法 middle = Math.floor((left + right) / 2)），找到即停或找不到則宣告回傳 -1！`,
-        checklist: [],
-        arr,
-        key: finalKey,
-        expectedSteps: trace.steps,
-        expectedFound: trace.foundIndex
-      };
-    }
-    if (roll === 1) {
-      const arr = randomUniqueInts(6, 5, 89);
-      const pass = 1 + Math.floor(Math.random() * 3);
-      return {
-        level,
-        kind: 'bubble_pass',
-        title: `無限氣泡排序挑戰（第 ${pass} 回合）`,
-        tag: '12-8-2 氣泡排序大師',
-        desc: `請對初始陣列 [${arr.join(', ')}] 執行由小到大氣泡排序，還原「第 ${pass} 回合」結束後的陣列！`,
-        checklist: [],
-        initArr: arr,
-        pass,
-        expectedArr: computeBubbleAfterPass(arr, pass)
-      };
-    }
-    if (roll === 2) {
-      const arr = randomUniqueInts(6, 5, 89);
-      const pass = 2 + Math.floor(Math.random() * 3);
-      return {
-        level,
-        kind: 'insertion_pass',
-        title: `無限插入排序挑戰（i = ${pass} 回合）`,
-        tag: '12-8-1 插入排序大師',
-        desc: `請對初始陣列 [${arr.join(', ')}] 執行由小到大插入排序，還原完成 i = ${pass}（前 ${pass + 1} 筆有序）後的陣列！`,
-        checklist: [],
-        initArr: arr,
-        pass,
-        expectedArr: computeInsertionAfterPass(arr, pass)
-      };
-    }
-    const allKeys = BIGO_CATALOG.map((x) => x.key);
-    const items = shuffle(BIGO_CATALOG);
-    return {
-      level,
-      kind: 'bigo_order',
-      title: '無限 Big-O 全複雜度排序挑戰',
-      tag: '12-9 複雜度大師',
-      desc: '請將全部 8 種時間複雜度由最快（最小）到最慢（最大）依序排好！',
-      checklist: [],
-      initItems: items,
-      expectedKeys: allKeys
-    };
-  }
-
-  // =========================================================
-  // 自由沙盒：逐步演算法視覺化播放器
-  // =========================================================
+  // 自由沙盒：逐步演算法視覺化播放器（保留供考前複習使用）
   function buildSandboxFrames(algoType, initArr, key) {
     const frames = [];
     const arr = [...initArr];
@@ -436,7 +408,6 @@
       }
       frames.push({ arr: [...arr], sortedFrom: 0, msg: `氣泡排序全部完成：[${arr.join(', ')}]` });
     } else {
-      // insertion
       const n = arr.length;
       frames.push({ arr: [...arr], sortedTo: 0, msg: `初始陣列 [${arr.join(', ')}]，將 list[0]=${arr[0]} 視為已排序的第一張牌。` });
       for (let i = 1; i < n; i++) {
@@ -464,24 +435,20 @@
   let worldPage = 0;
 
   let curLevel = 1;
-  let curPuzzle = null;
-  let wrongAttempts = 0;
+  let questions = [];
+  let qIdx = 0;
+  let correctCount = 0;
+  let answeredOpt = null;
+  let eliminatedOpts = new Set(); // 本題使用 50/50 提示刪除的選項索引
   let hintsUsed = 0;
-  let showSolution = false;
-  let viewedSolution = false;
-  let levelCleared = false;
+  let finished = false;
+  let passed = false;
+  let earnedStars = 0;
   let gradeResult = null;
-
-  // 闖關操作狀態
-  let userSearchSteps = []; // 點過的索引清單
-  let userDeclaredNotFound = false;
-  let userWorkArr = [];     // 排序關的目前陣列
-  let userBigoItems = [];   // Big-O 關的目前卡片陣列
-  let swapSelectedIdx = null;
-  let undoStack = [];
+  const masteredIds = new Set();
 
   // 自由沙盒狀態
-  let freeAlgo = 'bin'; // 'bin' | 'seq' | 'bubble' | 'insertion'
+  let freeAlgo = 'bin';
   let freeFrames = [];
   let freeStepIdx = 0;
   let freeTimer = null;
@@ -550,38 +517,37 @@
     render();
   }
 
-  function pushUndo() {
-    undoStack.push({
-      userSearchSteps: [...userSearchSteps],
-      userDeclaredNotFound,
-      userWorkArr: [...userWorkArr],
-      userBigoItems: [...userBigoItems]
+  function pickLevelQuestions(level) {
+    const profile = getHintProfile(level);
+    let pool;
+    if (level <= 2) {
+      pool = ALGO_QUESTIONS.filter((q) => q.tier === 1);
+    } else if (level <= 4) {
+      pool = ALGO_QUESTIONS.filter((q) => q.tier <= 2);
+    } else if (level <= 7) {
+      pool = ALGO_QUESTIONS.filter((q) => q.tier >= 2);
+    } else {
+      pool = [...ALGO_QUESTIONS];
+    }
+
+    let unseen = pool.filter((q) => !masteredIds.has(q.id));
+    if (unseen.length < profile.qCount) {
+      pool.forEach((q) => masteredIds.delete(q.id));
+      unseen = [...pool];
+    }
+
+    return shuffle(unseen).slice(0, profile.qCount).map((item) => {
+      const indexed = item.options.map((text, idx) => ({ text, isAns: idx === item.answer }));
+      const mixed = shuffle(indexed);
+      return {
+        id: item.id,
+        sec: item.sec,
+        q: item.q,
+        options: mixed.map((x) => x.text),
+        answer: mixed.findIndex((x) => x.isAns),
+        explain: item.explain
+      };
     });
-    if (undoStack.length > 40) undoStack.shift();
-  }
-
-  function restoreUndo() {
-    if (!undoStack.length) return;
-    const prev = undoStack.pop();
-    userSearchSteps = prev.userSearchSteps;
-    userDeclaredNotFound = prev.userDeclaredNotFound;
-    userWorkArr = prev.userWorkArr;
-    userBigoItems = prev.userBigoItems;
-    swapSelectedIdx = null;
-    gradeResult = null;
-    render();
-  }
-
-  function resetCurrentAttempt() {
-    if (!curPuzzle) return;
-    pushUndo();
-    userSearchSteps = [];
-    userDeclaredNotFound = false;
-    userWorkArr = curPuzzle.initArr ? [...curPuzzle.initArr] : [];
-    userBigoItems = curPuzzle.initItems ? [...curPuzzle.initItems] : [];
-    swapSelectedIdx = null;
-    gradeResult = null;
-    render();
   }
 
   function openMap() {
@@ -601,20 +567,16 @@
     subMode = 'challenge';
     view = 'play';
     curLevel = level;
-    curPuzzle = buildPuzzle(level);
-    wrongAttempts = 0;
+    questions = pickLevelQuestions(level);
+    qIdx = 0;
+    correctCount = 0;
+    answeredOpt = null;
+    eliminatedOpts = new Set();
     hintsUsed = 0;
-    showSolution = false;
-    viewedSolution = false;
-    levelCleared = false;
+    finished = false;
+    passed = false;
+    earnedStars = 0;
     gradeResult = null;
-
-    userSearchSteps = [];
-    userDeclaredNotFound = false;
-    userWorkArr = curPuzzle.initArr ? [...curPuzzle.initArr] : [];
-    userBigoItems = curPuzzle.initItems ? [...curPuzzle.initItems] : [];
-    swapSelectedIdx = null;
-    undoStack = [];
     render();
   }
 
@@ -626,333 +588,200 @@
     showMapToast._t = setTimeout(() => el.mapToast.classList.add('hidden'), 2600);
   }
 
-  function computeCurrentBinRange() {
-    if (!curPuzzle || curPuzzle.kind !== 'bin_search') return { left: 0, right: 0, done: false };
-    let left = 0;
-    let right = curPuzzle.arr.length - 1;
-    for (let s = 0; s < userSearchSteps.length; s++) {
-      const idx = userSearchSteps[s];
-      const mid = Math.floor((left + right) / 2);
-      if (idx !== mid) {
-        // 使用者走偏後維持原區間，等批改或復原
-        break;
-      }
-      if (curPuzzle.arr[mid] === curPuzzle.key) {
-        return { left, right, done: true, found: true };
-      } else if (curPuzzle.arr[mid] < curPuzzle.key) {
-        left = mid + 1;
-      } else {
-        right = mid - 1;
-      }
-    }
-    return { left, right, done: left > right, found: false };
-  }
-
-  function giveHint() {
-    if (!curPuzzle) return;
+  function useHint5050() {
+    if (finished || answeredOpt !== null) return;
     const profile = getHintProfile(curLevel);
     if (profile.maxHints <= 0 || hintsUsed >= profile.maxHints) return;
+    if (eliminatedOpts.size > 0) return;
+
+    const q = questions[qIdx];
+    if (!q) return;
+    const wrongIndices = [0, 1, 2, 3].filter((i) => i !== q.answer);
+    const toRemove = shuffle(wrongIndices).slice(0, 2);
+    toRemove.forEach((i) => eliminatedOpts.add(i));
     hintsUsed++;
-
-    let msg = '';
-    if (curPuzzle.kind === 'seq_search') {
-      const nextIdx = userSearchSteps.length;
-      if (nextIdx < curPuzzle.expectedSteps.length) {
-        msg = `下一步應點擊索引 ${curPuzzle.expectedSteps[nextIdx]}（數值 ${curPuzzle.arr[curPuzzle.expectedSteps[nextIdx]]}）。`;
-      } else if (curPuzzle.expectedFound === -1 && !userDeclaredNotFound) {
-        msg = '全部元素都已比較完且找不到目標，請點擊「找不到（回傳 -1）」再送出！';
-      } else {
-        msg = '已找到目標，可以直接點擊「送出答案檢查」！';
-      }
-    } else if (curPuzzle.kind === 'bin_search') {
-      const nextStep = curPuzzle.expectedSteps[userSearchSteps.length];
-      if (nextStep) {
-        msg = `第 ${userSearchSteps.length + 1} 步區間為 [${nextStep.left}, ${nextStep.right}]，middle = Math.floor((${nextStep.left} + ${nextStep.right}) / 2) = ${nextStep.mid}。`;
-      } else if (curPuzzle.expectedFound === -1) {
-        msg = '區間已為空（left > right），請點擊「找不到（回傳 -1）」並送出！';
-      } else {
-        msg = '已命中目標，請直接送出答案！';
-      }
-    } else if (curPuzzle.kind === 'bubble_pass' || curPuzzle.kind === 'insertion_pass') {
-      const diffIdx = curPuzzle.expectedArr.findIndex((v, i) => userWorkArr[i] !== v);
-      if (diffIdx >= 0) {
-        msg = `索引 list[${diffIdx}] 在目標回合結束後應為「${curPuzzle.expectedArr[diffIdx]}」（目前為 ${userWorkArr[diffIdx]}）。`;
-      } else {
-        msg = '陣列順序已經完全正確，請點擊「送出答案檢查」！';
-      }
-    } else if (curPuzzle.kind === 'bigo_order') {
-      const diffIdx = curPuzzle.expectedKeys.findIndex((k, i) => userBigoItems[i]?.key !== k);
-      if (diffIdx >= 0) {
-        const want = BIGO_CATALOG.find((x) => x.key === curPuzzle.expectedKeys[diffIdx]);
-        msg = `由左數來第 ${diffIdx + 1} 個位置應放置「${want?.label}（${want?.sub}）」。`;
-      } else {
-        msg = '全部時間複雜度已由小到大排好，請點擊「送出答案檢查」！';
-      }
-    }
-
-    gradeResult = { type: 'info', text: `提示 ${hintsUsed}：${msg}` };
+    gradeResult = {
+      type: 'info',
+      text: `提示已生效：已為本題刪去 2 個錯誤選項（50/50 刪去法）！`
+    };
     render();
-    el.feedbackBanner?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  function checkAnswer() {
-    if (!curPuzzle) return;
-    let ok = false;
-    let errText = '';
+  function answerQuestion(optIdx) {
+    if (finished || answeredOpt !== null || eliminatedOpts.has(optIdx)) return;
+    const q = questions[qIdx];
+    if (!q) return;
+    answeredOpt = optIdx;
+    if (optIdx === q.answer) {
+      correctCount++;
+      masteredIds.add(q.id);
+    }
+    gradeResult = null;
+    render();
+  }
 
-    if (curPuzzle.kind === 'seq_search') {
-      const exp = curPuzzle.expectedSteps;
-      const sameSteps = userSearchSteps.length === exp.length && userSearchSteps.every((v, i) => v === exp[i]);
-      const needNotFound = curPuzzle.expectedFound === -1;
-      if (sameSteps && userDeclaredNotFound === needNotFound) {
-        ok = true;
-      } else if (!sameSteps) {
-        errText = `比較順序不正確：循序搜尋應從索引 0 開始依序比對，遇到第一個 key = ${curPuzzle.key} 即停止（目前你點了 [${userSearchSteps.join(', ')}]）。`;
-      } else {
-        errText = needNotFound ? '此目標不存在陣列中，請記得點擊「找不到（回傳 -1）」。' : '目標已存在於陣列中，不應標記「找不到（回傳 -1）」。';
-      }
-    } else if (curPuzzle.kind === 'bin_search') {
-      const expMids = curPuzzle.expectedSteps.map((s) => s.mid);
-      const sameSteps = userSearchSteps.length === expMids.length && userSearchSteps.every((v, i) => v === expMids[i]);
-      const needNotFound = curPuzzle.expectedFound === -1;
-      if (sameSteps && userDeclaredNotFound === needNotFound) {
-        ok = true;
-      } else if (!sameSteps) {
-        const badIdx = userSearchSteps.findIndex((v, i) => v !== expMids[i]);
-        if (badIdx >= 0) {
-          errText = `第 ${badIdx + 1} 步選錯了 middle（你點了索引 ${userSearchSteps[badIdx]}），請依 Math.floor((left + right) / 2) 重新確認。`;
-        } else {
-          errText = `二元搜尋步驟尚未完成（目前完成 ${userSearchSteps.length} 步，應繼續折半查找）。`;
-        }
-      } else {
-        errText = needNotFound ? '搜尋結束仍找不到目標，請點擊「找不到（回傳 -1）」再送出。' : '已找到目標，不應宣告「找不到（回傳 -1）」。';
-      }
-    } else if (curPuzzle.kind === 'bubble_pass' || curPuzzle.kind === 'insertion_pass') {
-      ok = curPuzzle.expectedArr.every((v, i) => userWorkArr[i] === v);
-      if (!ok) {
-        const wrongCount = curPuzzle.expectedArr.filter((v, i) => userWorkArr[i] !== v).length;
-        errText = `陣列結果與第 ${curPuzzle.pass} 回合標準狀態尚有 ${wrongCount} 個位置不同，請再檢查一次！`;
-      }
-    } else if (curPuzzle.kind === 'bigo_order') {
-      ok = curPuzzle.expectedKeys.every((k, i) => userBigoItems[i]?.key === k);
-      if (!ok) {
-        const wrongCount = curPuzzle.expectedKeys.filter((k, i) => userBigoItems[i]?.key !== k).length;
-        errText = `複雜度排序尚未完全正確，有 ${wrongCount} 張卡片位置有誤（由左到右須由最快到最慢）。`;
-      }
+  function goNextQuestionOrFinish() {
+    if (answeredOpt === null) return;
+    if (qIdx + 1 < questions.length) {
+      qIdx++;
+      answeredOpt = null;
+      eliminatedOpts = new Set();
+      gradeResult = null;
+      render();
+      return;
     }
 
-    if (ok) {
-      let starsEarned = 3;
-      if (viewedSolution) starsEarned = 1;
-      else if (wrongAttempts > 0 || hintsUsed > 0) starsEarned = 2;
+    // 結算本關
+    const profile = getHintProfile(curLevel);
+    finished = true;
+    passed = correctCount >= profile.passNeed;
+    if (passed) {
+      if (correctCount === questions.length && hintsUsed === 0) earnedStars = 3;
+      else if (correctCount === questions.length || correctCount >= profile.passNeed + 1) earnedStars = 2;
+      else earnedStars = 2;
+      if (correctCount < questions.length && hintsUsed > 0) earnedStars = 1;
 
       const prev = Number(campaign.stars[String(curLevel)] || 0);
-      campaign.stars[String(curLevel)] = Math.max(prev, starsEarned);
+      campaign.stars[String(curLevel)] = Math.max(prev, earnedStars);
       campaign.streak = (campaign.streak || 0) + 1;
       if (curLevel >= campaign.unlockedLevel) {
         campaign.unlockedLevel = curLevel + 1;
       }
       saveProgress();
 
-      levelCleared = true;
       gradeResult = {
         type: 'success',
-        text: `第 ${curLevel} 關通關成功！獲得 ${'★'.repeat(starsEarned)}${'☆'.repeat(3 - starsEarned)}（已解鎖至第 ${campaign.unlockedLevel} 關）`
+        text: `第 ${curLevel} 關通關成功！答對 ${correctCount} / ${questions.length} 題，獲得 ${'★'.repeat(earnedStars)}${'☆'.repeat(3 - earnedStars)}（已解鎖至第 ${campaign.unlockedLevel} 關）`
       };
-      render();
-
-      if (window.StageQuiz && typeof window.StageQuiz.trigger === 'function') {
-        window.StageQuiz.trigger({
-          subject: 'algo',
-          level: curLevel,
-          onNextLevel: () => startLevel(curLevel + 1),
-          onBackMap: openMap
-        });
-      }
     } else {
-      wrongAttempts++;
+      earnedStars = 0;
       campaign.streak = 0;
       saveProgress();
       gradeResult = {
         type: 'error',
-        text: `回答錯誤（第 ${wrongAttempts} 次嘗試）：${errText}`
+        text: `尚未過關：本關答對 ${correctCount} / ${questions.length} 題（需至少答對 ${profile.passNeed} 題），請點擊「重新挑戰本關」再試一次！`
       };
-      render();
-      el.feedbackBanner?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+    render();
+    el.feedbackBanner?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   // =========================================================
   // 畫面渲染
   // =========================================================
-  function renderChallengeStage() {
-    if (!curPuzzle || !el.stage) return;
+  function renderQuizStage() {
+    if (!el.stage) return;
     el.stage.innerHTML = '';
+    const profile = getHintProfile(curLevel);
 
-    if (curPuzzle.kind === 'seq_search' || curPuzzle.kind === 'bin_search') {
-      const isBin = curPuzzle.kind === 'bin_search';
-      const binState = isBin ? computeCurrentBinRange() : null;
-      const profile = getHintProfile(curLevel);
+    if (finished) {
+      const box = document.createElement('div');
+      box.className = 'algo-quiz-summary';
+      box.innerHTML = `
+        <div class="algo-quiz-score">${correctCount} / ${questions.length}</div>
+        <div class="algo-quiz-verdict">${passed ? `恭喜通過第 ${curLevel} 關！` : '差一點點就能過關了！'}</div>
+        <div class="algo-quiz-sub">${passed ? `本關獲得 ${'★'.repeat(earnedStars)}${'☆'.repeat(3 - earnedStars)}，已自動保存進度。` : `本關需至少答對 ${profile.passNeed} 題才能解鎖下一關。`}</div>
+      `;
 
-      // 目標與狀態列
-      const infoRow = document.createElement('div');
-      infoRow.className = 'algo-info-strip';
-      let extraHtml = `<span>已點擊步驟：<strong>${userSearchSteps.length ? userSearchSteps.map((i) => `list[${i}]`).join(' → ') : '尚未點擊'}</strong></span>`;
-      if (isBin && profile.showChecklist && binState) {
-        extraHtml += `<span>目前有效區間：<strong>${binState.done ? (binState.found ? '已命中' : '區間為空 (left > right)') : `[${binState.left}, ${binState.right}]`}</strong></span>`;
+      const acts = document.createElement('div');
+      acts.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;';
+
+      if (passed) {
+        const btnN = document.createElement('button');
+        btnN.type = 'button';
+        btnN.className = 'btn success';
+        btnN.textContent = `挑戰第 ${curLevel + 1} 關 →`;
+        btnN.addEventListener('click', () => startLevel(curLevel + 1));
+        acts.appendChild(btnN);
       }
-      infoRow.innerHTML = `<span class="algo-key-pill">搜尋目標 key = ${curPuzzle.key}</span>${extraHtml}`;
-      el.stage.appendChild(infoRow);
 
-      // 陣列格子列
-      const row = document.createElement('div');
-      row.className = 'algo-array-row';
-      curPuzzle.arr.forEach((val, idx) => {
-        const stepOrder = userSearchSteps.indexOf(idx);
-        const outOfRange = isBin && binState && !binState.found && (idx < binState.left || idx > binState.right) && stepOrder === -1;
-        const isHit = stepOrder !== -1 && val === curPuzzle.key;
+      const btnR = document.createElement('button');
+      btnR.type = 'button';
+      btnR.className = 'btn primary';
+      btnR.textContent = '重新挑戰本關';
+      btnR.addEventListener('click', () => startLevel(curLevel));
+      acts.appendChild(btnR);
 
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'algo-cell' +
-          (isHit ? ' is-hit' : (stepOrder !== -1 ? ' is-visited' : '')) +
-          (outOfRange ? ' is-dim' : '');
+      const btnM = document.createElement('button');
+      btnM.type = 'button';
+      btnM.className = 'btn';
+      btnM.textContent = '回選關地圖';
+      btnM.addEventListener('click', openMap);
+      acts.appendChild(btnM);
 
-        cell.innerHTML = `
-          <span class="algo-cell-idx">[${idx}]</span>
-          <span class="algo-cell-val">${val}</span>
-          <span class="algo-cell-tag">${stepOrder !== -1 ? `第 ${stepOrder + 1} 步` : (outOfRange ? '已排除' : '點擊比對')}</span>
-        `;
-        cell.addEventListener('click', () => {
-          pushUndo();
-          userSearchSteps.push(idx);
-          userDeclaredNotFound = false;
-          gradeResult = null;
-          render();
-        });
-        row.appendChild(cell);
-      });
-      el.stage.appendChild(row);
-
-      // 找不到（回傳 -1）切換鈕
-      const nfWrap = document.createElement('div');
-      nfWrap.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;';
-      const btnNF = document.createElement('button');
-      btnNF.type = 'button';
-      btnNF.id = 'btn-algo-not-found';
-      btnNF.className = 'btn' + (userDeclaredNotFound ? ' primary' : '');
-      btnNF.textContent = userDeclaredNotFound ? '✓ 已宣告：找不到（回傳 -1）' : '宣告：找不到（回傳 -1）';
-      btnNF.addEventListener('click', () => {
-        pushUndo();
-        userDeclaredNotFound = !userDeclaredNotFound;
-        gradeResult = null;
-        render();
-      });
-      nfWrap.appendChild(btnNF);
-      el.stage.appendChild(nfWrap);
-
-      if (showSolution) {
-        const sol = document.createElement('div');
-        sol.className = 'algo-solution-box';
-        const seqTxt = isBin
-          ? curPuzzle.expectedSteps.map((s, i) => `第 ${i + 1} 步：list[${s.mid}]=${s.val}（區間 [${s.left},${s.right}]）`).join(' → ')
-          : curPuzzle.expectedSteps.map((idx, i) => `第 ${i + 1} 步：list[${idx}]=${curPuzzle.arr[idx]}`).join(' → ');
-        sol.textContent = `標準解答：${seqTxt}${curPuzzle.expectedFound === -1 ? ' → 找不到（回傳 -1）' : ` → 找到於索引 ${curPuzzle.expectedFound}`}`;
-        el.stage.appendChild(sol);
-      }
+      box.appendChild(acts);
+      el.stage.appendChild(box);
       return;
     }
 
-    if (curPuzzle.kind === 'bubble_pass' || curPuzzle.kind === 'insertion_pass') {
-      const initStrip = document.createElement('div');
-      initStrip.className = 'algo-info-strip';
-      initStrip.innerHTML = `<span>初始陣列：<strong>[${curPuzzle.initArr.join(', ')}]</strong></span><span>目標：<strong>${curPuzzle.kind === 'bubble_pass' ? `氣泡排序第 ${curPuzzle.pass} 回合結束` : `插入排序完成 i = ${curPuzzle.pass} 回合`}</strong></span>`;
-      el.stage.appendChild(initStrip);
+    const q = questions[qIdx];
+    if (!q) return;
 
-      const row = document.createElement('div');
-      row.className = 'algo-array-row';
-      userWorkArr.forEach((val, idx) => {
-        const isSel = swapSelectedIdx === idx;
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'algo-cell' + (isSel ? ' is-selected' : '');
-        cell.innerHTML = `
-          <span class="algo-cell-idx">list[${idx}]</span>
-          <span class="algo-cell-val">${val}</span>
-          <span class="algo-cell-tag">${isSel ? '點另一格交換' : '點擊選取'}</span>
-        `;
-        cell.addEventListener('click', () => {
-          if (swapSelectedIdx === null) {
-            swapSelectedIdx = idx;
-            render();
-          } else if (swapSelectedIdx === idx) {
-            swapSelectedIdx = null;
-            render();
-          } else {
-            pushUndo();
-            [userWorkArr[swapSelectedIdx], userWorkArr[idx]] = [userWorkArr[idx], userWorkArr[swapSelectedIdx]];
-            swapSelectedIdx = null;
-            gradeResult = null;
-            render();
-          }
-        });
-        row.appendChild(cell);
-      });
-      el.stage.appendChild(row);
+    // 進度列
+    const strip = document.createElement('div');
+    strip.className = 'algo-info-strip';
+    strip.innerHTML = `
+      <span class="algo-key-pill">第 ${qIdx + 1} / ${questions.length} 題</span>
+      <span>章節考點：<strong>${q.sec}</strong></span>
+      <span>已答對：<strong>${correctCount}</strong> 題（過關門檻：至少 <strong>${profile.passNeed}</strong> 題）</span>
+    `;
+    el.stage.appendChild(strip);
 
-      if (showSolution) {
-        const sol = document.createElement('div');
-        sol.className = 'algo-solution-box';
-        sol.textContent = `標準解答陣列：[${curPuzzle.expectedArr.join(', ')}]`;
-        el.stage.appendChild(sol);
+    // 題目卡片
+    const card = document.createElement('div');
+    card.className = 'algo-quiz-card';
+
+    const qText = document.createElement('div');
+    qText.className = 'algo-quiz-question';
+    qText.textContent = q.q;
+    card.appendChild(qText);
+
+    const optList = document.createElement('div');
+    optList.className = 'algo-quiz-options';
+    const letters = ['A', 'B', 'C', 'D'];
+
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isElim = eliminatedOpts.has(idx);
+      let cls = 'algo-quiz-opt';
+      if (isElim) cls += ' is-eliminated';
+      if (answeredOpt !== null) {
+        if (idx === q.answer) cls += ' is-correct';
+        else if (idx === answeredOpt) cls += ' is-wrong';
       }
-      return;
+      btn.className = cls;
+      btn.disabled = answeredOpt !== null || isElim;
+      btn.innerHTML = `<span class="algo-opt-letter">${letters[idx]}</span><span>${optText}</span>`;
+      btn.addEventListener('click', () => answerQuestion(idx));
+      optList.appendChild(btn);
+    });
+    card.appendChild(optList);
+
+    // 作答後即時解析與下一題鈕
+    if (answeredOpt !== null) {
+      const isRight = answeredOpt === q.answer;
+      const exp = document.createElement('div');
+      exp.className = 'algo-quiz-explain ' + (isRight ? 'is-right' : 'is-wrong');
+      exp.innerHTML = `
+        <div class="algo-quiz-explain-head">${isRight ? '答對了！' : `答錯了！正確答案是 ${letters[q.answer]}`}</div>
+        <div>${q.explain}</div>
+      `;
+      card.appendChild(exp);
+
+      const nextRow = document.createElement('div');
+      nextRow.style.cssText = 'display:flex;justify-content:flex-end;margin-top:12px;';
+      const btnNextQ = document.createElement('button');
+      btnNextQ.type = 'button';
+      btnNextQ.id = 'btn-algo-next-q';
+      btnNextQ.className = 'btn primary';
+      btnNextQ.textContent = qIdx + 1 < questions.length ? '下一題 →' : '查看本關結算';
+      btnNextQ.addEventListener('click', goNextQuestionOrFinish);
+      nextRow.appendChild(btnNextQ);
+      card.appendChild(nextRow);
     }
 
-    if (curPuzzle.kind === 'bigo_order') {
-      const dirHint = document.createElement('div');
-      dirHint.className = 'algo-info-strip';
-      dirHint.innerHTML = '<span>排列方向：<strong>最左側＝最快（複雜度最小）</strong>  →  <strong>最右側＝最慢（複雜度最大）</strong></span>';
-      el.stage.appendChild(dirHint);
-
-      const row = document.createElement('div');
-      row.className = 'algo-bigo-row';
-      userBigoItems.forEach((item, idx) => {
-        const isSel = swapSelectedIdx === idx;
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'algo-bigo-card' + (isSel ? ' is-selected' : '');
-        card.innerHTML = `
-          <span class="algo-cell-idx">#${idx + 1}</span>
-          <span class="algo-bigo-expr">${item.label}</span>
-          <span class="algo-bigo-sub">${item.sub}</span>
-        `;
-        card.addEventListener('click', () => {
-          if (swapSelectedIdx === null) {
-            swapSelectedIdx = idx;
-            render();
-          } else if (swapSelectedIdx === idx) {
-            swapSelectedIdx = null;
-            render();
-          } else {
-            pushUndo();
-            [userBigoItems[swapSelectedIdx], userBigoItems[idx]] = [userBigoItems[idx], userBigoItems[swapSelectedIdx]];
-            swapSelectedIdx = null;
-            gradeResult = null;
-            render();
-          }
-        });
-        row.appendChild(card);
-      });
-      el.stage.appendChild(row);
-
-      if (showSolution) {
-        const sol = document.createElement('div');
-        sol.className = 'algo-solution-box';
-        sol.textContent = '標準順序：' + curPuzzle.expectedKeys.map((k) => BIGO_CATALOG.find((x) => x.key === k)?.label).join(' < ');
-        el.stage.appendChild(sol);
-      }
-    }
+    el.stage.appendChild(card);
   }
 
   function renderFreeStage() {
@@ -1026,7 +855,6 @@
   }
 
   function renderPlayPanel() {
-    if (!curPuzzle) return;
     const profile = getHintProfile(curLevel);
 
     el.levelBadge.textContent = `第 ${curLevel} 關`;
@@ -1039,17 +867,10 @@
     const best = Number(campaign.stars[String(curLevel)] || 0);
     el.bestStars.textContent = '★'.repeat(best) + '☆'.repeat(3 - best);
 
-    el.puzzleTitle.textContent = curPuzzle.title;
-    el.goalTag.textContent = curPuzzle.tag;
-    el.puzzleDesc.textContent = curPuzzle.desc;
-
-    if (profile.showChecklist && curPuzzle.checklist && curPuzzle.checklist.length) {
-      el.checklistWrap.classList.remove('hidden');
-      el.checklistWrap.innerHTML = curPuzzle.checklist.map((c) => `<div>• ${c}</div>`).join('');
-    } else {
-      el.checklistWrap.classList.add('hidden');
-      el.checklistWrap.innerHTML = '';
-    }
+    el.puzzleTitle.textContent = `第 ${curLevel} 關：Ch12 演算法考點問答挑戰（共 ${questions.length} 題）`;
+    el.goalTag.textContent = `過關條件：答對至少 ${profile.passNeed} / ${questions.length} 題`;
+    el.puzzleDesc.textContent = '依序回答本關全部 Ch12 演算法選擇題，每題作答後即時顯示詳解，達標即可解鎖下一關！';
+    el.checklistWrap.classList.add('hidden');
 
     if (gradeResult) {
       el.feedbackBanner.className = 'feedback-banner visible ' + gradeResult.type;
@@ -1059,29 +880,16 @@
       el.feedbackText.textContent = '';
     }
 
-    el.btnCheck.disabled = false;
-    el.btnUndo.disabled = undoStack.length === 0;
-    el.btnNext.classList.toggle('hidden', !levelCleared);
-
     const hintsLeft = Math.max(0, profile.maxHints - hintsUsed);
     if (profile.maxHints === 0) {
       el.btnHint.disabled = true;
       el.btnHint.textContent = '無提示模式';
     } else {
-      el.btnHint.disabled = hintsLeft <= 0;
-      el.btnHint.textContent = profile.maxHints > 10 ? '提示下一步' : `提示（剩 ${hintsLeft}）`;
+      el.btnHint.disabled = hintsLeft <= 0 || finished || answeredOpt !== null || eliminatedOpts.size > 0;
+      el.btnHint.textContent = profile.maxHints > 10 ? '50/50 刪去錯選項' : `刪去錯選項（剩 ${hintsLeft}）`;
     }
 
-    if (profile.solutionMode === 'none') {
-      el.btnSolution.disabled = true;
-      el.btnSolution.textContent = '無解答對照';
-    } else if (profile.solutionMode === 'after2Fails' && wrongAttempts < 2 && !showSolution) {
-      el.btnSolution.disabled = true;
-      el.btnSolution.textContent = '答錯 2 次解鎖解答';
-    } else {
-      el.btnSolution.disabled = false;
-      el.btnSolution.textContent = showSolution ? '隱藏解答' : '檢視解答';
-    }
+    el.btnNext.classList.toggle('hidden', !(finished && passed));
   }
 
   function render() {
@@ -1106,7 +914,7 @@
 
     if (isChallenge) {
       renderPlayPanel();
-      renderChallengeStage();
+      renderQuizStage();
     } else {
       el.btnFreeBin.classList.toggle('primary', freeAlgo === 'bin');
       el.btnFreeSeq.classList.toggle('primary', freeAlgo === 'seq');
@@ -1123,7 +931,7 @@
     el.btnSubChallenge.addEventListener('click', () => {
       stopSandboxAuto();
       subMode = 'challenge';
-      if (view !== 'play' || !curPuzzle) view = 'map';
+      if (view !== 'play' || !questions.length) view = 'map';
       render();
     });
     el.btnSubFree.addEventListener('click', () => {
@@ -1144,19 +952,8 @@
     el.btnWorldNext.addEventListener('click', () => { worldPage++; render(); });
 
     el.btnBackMap.addEventListener('click', openMap);
-    el.btnCheck.addEventListener('click', checkAnswer);
-    el.btnHint.addEventListener('click', giveHint);
-    el.btnSolution.addEventListener('click', () => {
-      const profile = getHintProfile(curLevel);
-      if (profile.solutionMode === 'none') return;
-      if (profile.solutionMode === 'after2Fails' && wrongAttempts < 2 && !showSolution) return;
-      showSolution = !showSolution;
-      if (showSolution) viewedSolution = true;
-      render();
-    });
+    el.btnHint.addEventListener('click', useHint5050);
     el.btnReroll.addEventListener('click', () => startLevel(curLevel));
-    el.btnUndo.addEventListener('click', restoreUndo);
-    el.btnReset.addEventListener('click', resetCurrentAttempt);
     el.btnNext.addEventListener('click', () => startLevel(curLevel + 1));
 
     // 自由動畫沙盒控制鈕
@@ -1190,17 +987,6 @@
         }
       }, 950);
       render();
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
-      const root = document.getElementById('subject-algo');
-      if (!root || root.classList.contains('hidden')) return;
-      if (subMode === 'challenge' && view === 'map') return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        restoreUndo();
-      }
     });
   }
 
@@ -1237,12 +1023,8 @@
     el.workspace = document.getElementById('algo-workspace');
     el.challengeControls = document.getElementById('algo-challenge-controls');
     el.freeControls = document.getElementById('algo-free-controls');
-    el.btnCheck = document.getElementById('btn-algo-check');
     el.btnHint = document.getElementById('btn-algo-hint');
-    el.btnSolution = document.getElementById('btn-algo-solution');
     el.btnReroll = document.getElementById('btn-algo-reroll');
-    el.btnUndo = document.getElementById('btn-algo-undo');
-    el.btnReset = document.getElementById('btn-algo-reset');
     el.btnNext = document.getElementById('btn-algo-next');
 
     el.btnFreeBin = document.getElementById('btn-algo-free-bin');
@@ -1273,6 +1055,6 @@
     init,
     render,
     reloadFromStorage,
-    getState: () => ({ subMode, view, curLevel, curPuzzle, campaign })
+    getState: () => ({ subMode, view, curLevel, questions, qIdx, correctCount, finished, passed, campaign })
   };
 })();
