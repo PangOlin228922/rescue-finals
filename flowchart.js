@@ -403,7 +403,7 @@
         const [c1, c2, sA, sB] = cp;
         return makeSpec(
           '短路邏輯展開（if (A && B)）',
-          `if (${c1} && ${c2}) {\n    ${sA};\n} else {\n    ${sB};\n}`,
+          `// 限制：請展開短路邏輯（拆成兩個獨立判斷菱形）\nif (${c1} && ${c2}) {\n    ${sA};\n} else {\n    ${sB};\n}`,
           [
             makeExpectedNode('c1', c1, 'cond', 440, 155),
             makeExpectedNode('c2', c2, 'cond2', 280, 280),
@@ -425,7 +425,7 @@
         const [c1, c2, sA, sB] = cp;
         return makeSpec(
           '短路邏輯展開（if (A || B)）',
-          `if (${c1} || ${c2}) {\n    ${sA};\n} else {\n    ${sB};\n}`,
+          `// 限制：請展開短路邏輯（拆成兩個獨立判斷菱形）\nif (${c1} || ${c2}) {\n    ${sA};\n} else {\n    ${sB};\n}`,
           [
             makeExpectedNode('c1', c1, 'cond', 440, 155),
             makeExpectedNode('c2', c2, 'cond2', 600, 280),
