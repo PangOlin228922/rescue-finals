@@ -1117,6 +1117,43 @@
       return;
     }
     closeInlineEditor(false);
+    if (window.TextbookDiagrams && window.TextbookDiagrams.shouldRunAtLevel('ch7', levelNum)) {
+      if (redockCodeCardFn) redockCodeCardFn();
+      state.subMode = 'challenge';
+      state.view = 'play';
+      state.level = levelNum;
+      state.worldPage = Math.ceil(levelNum / LEVELS_PER_WORLD);
+      state.puzzle = null;
+      state.passedThisPuzzle = false;
+      state.resetConfirmArmed = false;
+      renderAll();
+      window.TextbookDiagrams.startCampaignStage({
+        chapterId: 'ch7',
+        subjectElId: 'subject-flow',
+        containerId: 'ch7-diagrams-root',
+        level: levelNum,
+        getMeta: () => ({ streak: state.streak, unlockedLevel: state.unlockedLevel, bestStars: state.stars[levelNum] || 0 }),
+        onPass: (earnedStars) => {
+          state.stars[levelNum] = Math.max(state.stars[levelNum] || 0, earnedStars);
+          if (levelNum >= state.unlockedLevel) state.unlockedLevel = levelNum + 1;
+          if (!state.passedThisPuzzle) { state.passedThisPuzzle = true; state.streak += 1; }
+          saveProgress();
+          if (window.StageQuiz) {
+            setTimeout(() => window.StageQuiz.trigger({
+              subject: 'flow',
+              level: levelNum,
+              onNextLevel: () => startFlowLevel(levelNum + 1),
+              onBackMap: openFlowMap
+            }), 380);
+          }
+        },
+        onFail: () => { state.streak = 0; saveProgress(); },
+        onBackMap: openFlowMap,
+        onNextLevel: () => startFlowLevel(levelNum + 1)
+      });
+      return;
+    }
+    if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-flow');
     state.view = 'play';
     state.level = levelNum;
     state.worldPage = Math.ceil(levelNum / LEVELS_PER_WORLD);
@@ -1147,6 +1184,7 @@
   function openFlowMap() {
     closeInlineEditor(false);
     if (redockCodeCardFn) redockCodeCardFn();
+    if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-flow');
     state.view = 'map';
     state.wirePendingFromId = null;
     state.resetConfirmArmed = false;
@@ -2254,8 +2292,8 @@
     svg.addEventListener('pointerup', endSvgPointer);
     svg.addEventListener('pointercancel', cancelSvgPointer);
 
-    document.getElementById('flow-submode-challenge').addEventListener('click', () => { closeInlineEditor(true); state.subMode = 'challenge'; state.wirePendingFromId = null; if (!state.puzzle) { state.view = 'map'; if (redockCodeCardFn) redockCodeCardFn(); } renderAll(); });
-    document.getElementById('flow-submode-free').addEventListener('click', () => { closeInlineEditor(true); if (redockCodeCardFn) redockCodeCardFn(); state.subMode = 'free'; state.wirePendingFromId = null; renderAll(); });
+    document.getElementById('flow-submode-challenge').addEventListener('click', () => { closeInlineEditor(true); state.subMode = 'challenge'; state.wirePendingFromId = null; if (!state.puzzle) { state.view = 'map'; if (redockCodeCardFn) redockCodeCardFn(); if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-flow'); } renderAll(); });
+    document.getElementById('flow-submode-free').addEventListener('click', () => { closeInlineEditor(true); if (redockCodeCardFn) redockCodeCardFn(); if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-flow'); state.subMode = 'free'; state.wirePendingFromId = null; renderAll(); });
     document.getElementById('btn-flow-map-continue').addEventListener('click', () => startFlowLevel(state.unlockedLevel));
     document.getElementById('btn-flow-map-reset').addEventListener('click', () => {
       if (!state.resetConfirmArmed) { state.resetConfirmArmed = true; renderFlowLevelMap(); return; }
