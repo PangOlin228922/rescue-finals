@@ -530,7 +530,6 @@
   // 關卡流程與批改
   // =========================================================
   function openMap() {
-    if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-ecom');
     subMode = 'challenge';
     view = 'map';
     worldPage = Math.floor((campaign.unlockedLevel - 1) / WORLD_SIZE);
@@ -542,44 +541,6 @@
       showMapToast(`第 ${level} 關尚未解鎖，請先通過第 ${campaign.unlockedLevel} 關！`);
       return;
     }
-    if (window.TextbookDiagrams && window.TextbookDiagrams.shouldRunAtLevel('ch11', level)) {
-      subMode = 'challenge';
-      view = 'play';
-      curLevel = level;
-      curPuzzle = null;
-      levelCleared = false;
-      render();
-      window.TextbookDiagrams.startCampaignStage({
-        chapterId: 'ch11',
-        subjectElId: 'subject-ecom',
-        containerId: 'ch11-diagrams-root',
-        level,
-        getMeta: () => ({ streak: campaign.streak || 0, unlockedLevel: campaign.unlockedLevel, bestStars: Number(campaign.stars[String(level)] || 0) }),
-        onPass: (starsEarned) => {
-          const prev = Number(campaign.stars[String(level)] || 0);
-          campaign.stars[String(level)] = Math.max(prev, starsEarned);
-          if (!levelCleared) {
-            levelCleared = true;
-            campaign.streak = (campaign.streak || 0) + 1;
-          }
-          if (level >= campaign.unlockedLevel) campaign.unlockedLevel = level + 1;
-          saveProgress();
-          if (window.StageQuiz && typeof window.StageQuiz.trigger === 'function') {
-            setTimeout(() => window.StageQuiz.trigger({
-              subject: 'ecom',
-              level,
-              onNextLevel: () => startLevel(level + 1),
-              onBackMap: openMap
-            }), 380);
-          }
-        },
-        onFail: () => { campaign.streak = 0; saveProgress(); },
-        onBackMap: openMap,
-        onNextLevel: () => startLevel(level + 1)
-      });
-      return;
-    }
-    if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-ecom');
     subMode = 'challenge';
     view = 'play';
     curLevel = level;
@@ -1163,14 +1124,10 @@
   function bindEvents() {
     el.btnSubChallenge.addEventListener('click', () => {
       subMode = 'challenge';
-      if (view !== 'play' || !curPuzzle) {
-        view = 'map';
-        if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-ecom');
-      }
+      if (view !== 'play' || !curPuzzle) view = 'map';
       render();
     });
     el.btnSubFree.addEventListener('click', () => {
-      if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-ecom');
       subMode = 'free';
       setupFreeBoard(freeBoard, false);
     });

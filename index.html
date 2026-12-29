@@ -1841,17 +1841,15 @@
       .subject-tabs {
         order: 3;
         width: 100%;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex;
       }
 
       .subject-tab {
+        flex: 1;
         text-align: center;
-        padding: 8px 4px;
-        font-size: 12px;
+        padding: 8px 6px;
+        font-size: 12.5px;
         white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .auth-nav-area {
@@ -2453,26 +2451,6 @@
       color: var(--text-muted);
     }
 
-    /* 課本重點流程圖混入無限闖關模式之專屬舞台切換 */
-    .chapter-diagrams-root {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      order: 2;
-    }
-
-    .in-diagram-stage > .header-card {
-      order: 1;
-    }
-
-    .in-diagram-stage > :not(.header-card):not(.chapter-diagrams-root) {
-      display: none !important;
-    }
-
-    .in-diagram-stage > .chapter-diagrams-root {
-      display: flex !important;
-    }
-
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2485,19 +2463,18 @@
         <span class="sub-tag">計算機概論六主題闖關</span>
       </div>
       <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
-        <button id="btn-subject-disk" class="subject-tab active" role="tab">Ch6 作業系統</button>
-        <button id="btn-subject-flow" class="subject-tab" role="tab">Ch7 程式語言</button>
-        <button id="btn-subject-net" class="subject-tab" role="tab">Ch8-9 網路</button>
-        <button id="btn-subject-sec" class="subject-tab" role="tab">Ch10 資訊安全</button>
-        <button id="btn-subject-ecom" class="subject-tab" role="tab">Ch11 電子商務</button>
-        <button id="btn-subject-algo" class="subject-tab" role="tab">Ch12 演算法</button>
+        <button id="btn-subject-disk" class="subject-tab active" role="tab">磁碟排程演算法</button>
+        <button id="btn-subject-flow" class="subject-tab" role="tab">程式流程控制</button>
+        <button id="btn-subject-net" class="subject-tab" role="tab">網路通訊</button>
+        <button id="btn-subject-sec" class="subject-tab" role="tab">資訊安全</button>
+        <button id="btn-subject-ecom" class="subject-tab" role="tab">電子商務</button>
+        <button id="btn-subject-algo" class="subject-tab" role="tab">演算法</button>
       </div>
       <div id="auth-nav-area" class="auth-nav-area"></div>
     </div>
 
-    <!-- ==================== 主主題 A：Ch6 作業系統 ==================== -->
+    <!-- ==================== 主主題 A：磁碟排程演算法 ==================== -->
     <div id="subject-disk" style="display:flex;flex-direction:column;gap:14px;">
-    <div id="ch6-diagrams-root" class="chapter-diagrams-root"></div>
     <!-- 頂部：模式切換與演算法分頁 -->
     <div class="card header-card">
       <div class="header-top">
@@ -2729,9 +2706,8 @@
     </div>
     </div><!-- /#subject-disk -->
 
-    <!-- ==================== 主主題 B：Ch7 程式語言 ==================== -->
+    <!-- ==================== 主主題 B：程式流程控制 ==================== -->
     <div id="subject-flow" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <div id="ch7-diagrams-root" class="chapter-diagrams-root"></div>
       <!-- 流程控制標題與子模式切換 -->
       <div class="card header-card">
         <div class="header-top">
@@ -2864,9 +2840,8 @@
       </div>
     </div><!-- /#subject-flow -->
 
-    <!-- ==================== 主主題 C：Ch8-9 網路通訊與網際網路 ==================== -->
+    <!-- ==================== 主主題 C：網路通訊（OSI / 網路運作方式 / 拓樸 / 設備） ==================== -->
     <div id="subject-net" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <div id="ch89-diagrams-root" class="chapter-diagrams-root"></div>
       <div class="card header-card">
         <div class="header-top">
           <div class="title-group">
@@ -2992,9 +2967,8 @@
       </div>
     </div><!-- /#subject-net -->
 
-    <!-- ==================== 主主題 D：Ch10 資訊安全 ==================== -->
+    <!-- ==================== 主主題 D：資訊安全（對稱式／非對稱式加密／數位簽章） ==================== -->
     <div id="subject-sec" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <div id="ch10-diagrams-root" class="chapter-diagrams-root"></div>
       <div class="card header-card">
         <div class="header-top">
           <div class="title-group">
@@ -3116,9 +3090,8 @@
       </div>
     </div><!-- /#subject-sec -->
 
-    <!-- ==================== 主主題 E：Ch11 電子商務 ==================== -->
+    <!-- ==================== 主主題 E：電子商務（11-2 經營模式） ==================== -->
     <div id="subject-ecom" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-      <div id="ch11-diagrams-root" class="chapter-diagrams-root"></div>
       <div class="card header-card">
         <div class="header-top">
           <div class="title-group">
@@ -4075,43 +4048,6 @@
         return;
       }
       stopAnimation();
-      if (window.TextbookDiagrams && window.TextbookDiagrams.shouldRunAtLevel('ch6', levelNum)) {
-        appMode = 'challenge';
-        challengeState.view = 'play';
-        challengeState.level = levelNum;
-        challengeState.worldPage = Math.ceil(levelNum / LEVELS_PER_WORLD);
-        challengeState.puzzle = null;
-        challengeState.passedThisPuzzle = false;
-        challengeState.resetConfirmArmed = false;
-        renderAll();
-        window.TextbookDiagrams.startCampaignStage({
-          chapterId: 'ch6',
-          subjectElId: 'subject-disk',
-          containerId: 'ch6-diagrams-root',
-          level: levelNum,
-          getMeta: () => ({ streak: challengeState.streak, unlockedLevel: challengeState.unlockedLevel, bestStars: challengeState.stars[levelNum] || 0 }),
-          onPass: (earnedStars) => {
-            const prevStars = challengeState.stars[levelNum] || 0;
-            challengeState.stars[levelNum] = Math.max(prevStars, earnedStars);
-            if (levelNum >= challengeState.unlockedLevel) challengeState.unlockedLevel = levelNum + 1;
-            if (!challengeState.passedThisPuzzle) { challengeState.passedThisPuzzle = true; challengeState.streak += 1; }
-            saveCampaignProgress();
-            if (window.StageQuiz) {
-              setTimeout(() => window.StageQuiz.trigger({
-                subject: 'disk',
-                level: levelNum,
-                onNextLevel: () => startChallengeLevel(levelNum + 1),
-                onBackMap: openLevelMap
-              }), 380);
-            }
-          },
-          onFail: () => { challengeState.streak = 0; saveCampaignProgress(); },
-          onBackMap: openLevelMap,
-          onNextLevel: () => startChallengeLevel(levelNum + 1)
-        });
-        return;
-      }
-      if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-disk');
       challengeState.view = 'play';
       challengeState.level = levelNum;
       challengeState.worldPage = Math.ceil(levelNum / LEVELS_PER_WORLD);
@@ -4136,7 +4072,6 @@
 
     function openLevelMap() {
       stopAnimation();
-      if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-disk');
       challengeState.view = 'map';
       challengeState.resetConfirmArmed = false;
       challengeState.worldPage = Math.ceil(challengeState.level / LEVELS_PER_WORLD);
@@ -5168,7 +5103,6 @@
       tokenQueueEl.classList.toggle('mode-selected', canvasMode === 'queue');
 
       if (isPlayView) {
-        if (!challengeState.puzzle) return;
         renderChallengePlayPanel();
         const p = challengeState.puzzle;
         const meta = ALGO_META[p.algo];
@@ -5483,7 +5417,6 @@
     // =========================================================
     modeFreeBtn.addEventListener('click', () => {
       if (appMode === 'free') return;
-      if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-disk');
       stopAnimation(); appMode = 'free'; hoverTrack = null; hoverNodeKey = null; renderAll();
     });
 
@@ -5491,10 +5424,7 @@
       if (appMode === 'challenge') return;
       stopAnimation(); appMode = 'challenge'; hoverTrack = null; hoverNodeKey = null;
       // 進入闖關模式先顯示憤怒鳥選關地圖（若正在某關遊玩也可保留，預設先看選關地圖）
-      if (!challengeState.puzzle) {
-        challengeState.view = 'map';
-        if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-disk');
-      }
+      if (!challengeState.puzzle) challengeState.view = 'map';
       renderAll();
     });
 
@@ -5664,7 +5594,6 @@
   <script src="security.js"></script>
   <script src="ecommerce.js"></script>
   <script src="algorithm.js"></script>
-  <script src="diagrams.js"></script>
   <script src="quiz.js"></script>
   <script src="auth.js"></script>
   <script>
@@ -5675,8 +5604,6 @@
     if (window.AlgorithmModule) window.AlgorithmModule.init();
     if (window.StageQuiz) window.StageQuiz.init();
     if (window.CloudAuth) window.CloudAuth.init();
-
-
   </script>
 </body>
 </html>

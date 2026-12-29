@@ -1533,42 +1533,6 @@
       showNetMapToast(`第 ${levelNum} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
       return;
     }
-    if (window.TextbookDiagrams && window.TextbookDiagrams.shouldRunAtLevel('ch89', levelNum)) {
-      state.subMode = 'challenge';
-      state.view = 'play';
-      state.level = levelNum;
-      state.worldPage = Math.ceil(levelNum / LEVELS_PER_WORLD);
-      state.puzzle = null;
-      state.passedThisPuzzle = false;
-      state.resetConfirmArmed = false;
-      renderAll();
-      window.TextbookDiagrams.startCampaignStage({
-        chapterId: 'ch89',
-        subjectElId: 'subject-net',
-        containerId: 'ch89-diagrams-root',
-        level: levelNum,
-        getMeta: () => ({ streak: state.streak, unlockedLevel: state.unlockedLevel, bestStars: state.stars[levelNum] || 0 }),
-        onPass: (earnedStars) => {
-          if (earnedStars > (state.stars[levelNum] || 0)) state.stars[levelNum] = earnedStars;
-          if (levelNum >= state.unlockedLevel) state.unlockedLevel = levelNum + 1;
-          if (!state.passedThisPuzzle) { state.passedThisPuzzle = true; state.streak += 1; }
-          saveProgress();
-          if (window.StageQuiz) {
-            setTimeout(() => window.StageQuiz.trigger({
-              subject: 'net',
-              level: levelNum,
-              onNextLevel: () => startNetLevel(levelNum + 1),
-              onBackMap: openNetMap
-            }), 380);
-          }
-        },
-        onFail: () => { state.streak = 0; saveProgress(); },
-        onBackMap: openNetMap,
-        onNextLevel: () => startNetLevel(levelNum + 1)
-      });
-      return;
-    }
-    if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-net');
     state.view = 'play';
     state.level = levelNum;
     state.worldPage = Math.ceil(levelNum / LEVELS_PER_WORLD);
@@ -1594,7 +1558,6 @@
   }
 
   function openNetMap() {
-    if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-net');
     state.view = 'map';
     state.wirePendingFromId = null;
     state.osiWirePending = null;
@@ -3603,8 +3566,8 @@
     svg.addEventListener('pointerup', endPtr);
     svg.addEventListener('pointercancel', cancelPtr);
 
-    document.getElementById('net-submode-challenge').addEventListener('click', () => { state.subMode = 'challenge'; state.armedDockPayload = null; state.wirePendingFromId = null; state.osiWirePending = null; if (!state.puzzle) { state.view = 'map'; if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-net'); } renderAll(); });
-    document.getElementById('net-submode-free').addEventListener('click', () => { if (window.TextbookDiagrams) window.TextbookDiagrams.hideStage('subject-net'); state.subMode = 'free'; state.armedDockPayload = null; state.wirePendingFromId = null; state.osiWirePending = null; renderAll(); });
+    document.getElementById('net-submode-challenge').addEventListener('click', () => { state.subMode = 'challenge'; state.armedDockPayload = null; state.wirePendingFromId = null; state.osiWirePending = null; if (!state.puzzle) state.view = 'map'; renderAll(); });
+    document.getElementById('net-submode-free').addEventListener('click', () => { state.subMode = 'free'; state.armedDockPayload = null; state.wirePendingFromId = null; state.osiWirePending = null; renderAll(); });
     document.getElementById('net-free-kind-topo').addEventListener('click', () => { state.freeKind = 'topo'; state.armedDockPayload = null; state.selected = null; renderAll(); });
     document.getElementById('net-free-kind-osi').addEventListener('click', () => { state.freeKind = 'osi'; state.armedDockPayload = null; state.selected = null; renderAll(); });
     document.getElementById('net-free-kind-tcpip')?.addEventListener('click', () => { state.freeKind = 'tcpip'; state.armedDockPayload = null; state.selected = null; renderAll(); });
