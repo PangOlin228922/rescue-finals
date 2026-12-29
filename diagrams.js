@@ -634,23 +634,48 @@
     }
   };
 
+  // 優先讓原模式尚未涵蓋的「全新課本流程圖」先出現在無限闖關混池中
+  const PRIORITY_ORDER = {
+    ch10: ['ch10_attacks', 'ch10_firewall', 'ch10_firewall_proxy', 'ch10_symmetric', 'ch10_asymmetric', 'ch10_digital_sig'],
+    ch11: ['ch11_ecash', 'ch11_credit', 'ch11_third_party', 'ch11_set', 'ch11_b2c', 'ch11_models']
+  };
+  Object.entries(PRIORITY_ORDER).forEach(([cid, order]) => {
+    const pack = CHAPTER_PACKS[cid];
+    if (!pack) return;
+    pack.diagrams.sort((a, b) => {
+      const ia = order.indexOf(a.id);
+      const ib = order.indexOf(b.id);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+  });
+
   // =========================================================
-  // 2. 進度儲存與通用工具
+  // 2. 無限闖關難度設定與通用工具
   // =========================================================
-  function loadProgress() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-    } catch (_) {}
-    return { stars: {} };
+  function getCampaignProfile(level) {
+    if (level <= 2) {
+      return { name: '完整引導', cls: 'tier-beginner', blankRatio: 0.65, addDistractors: false, maxHints: 99, solutionMode: 'always', markWrong: true };
+    }
+    if (level <= 4) {
+      return { name: '有限提示', cls: 'tier-intermediate', blankRatio: 0.85, addDistractors: false, maxHints: 2, solutionMode: 'always', markWrong: true };
+    }
+    if (level <= 6) {
+      return { name: '模糊提示', cls: 'tier-advanced', blankRatio: 1.0, addDistractors: true, maxHints: 1, solutionMode: 'after2Fails', markWrong: true };
+    }
+    if (level <= 9) {
+      return { name: '嚴格考驗', cls: 'tier-expert', blankRatio: 1.0, addDistractors: true, maxHints: 0, solutionMode: 'none', markWrong: true };
+    }
+    return { name: '無提示大師', cls: 'tier-master', blankRatio: 1.0, addDistractors: true, maxHints: 0, solutionMode: 'none', markWrong: false };
   }
 
-  function saveProgress(prog) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prog)); } catch (_) {}
+  function shouldRunAtLevel(chapterId, level) {
+    return Boolean(CHAPTER_PACKS[chapterId]) && Number(level) >= 2 && Number(level) % 3 === 2;
   }
 
-  const progress = loadProgress();
-  if (!progress.stars || typeof progress.stars !== 'object') progress.stars = {};
+  function hideStage(subjectElId) {
+    const el = document.getElementById(subjectElId);
+    if (el) el.classList.remove('in-diagram-stage');
+  }
 
   function svgEl(tag, attrs = {}, text = null) {
     const el = document.createElementNS(SVG_NS, tag);
@@ -683,78 +708,81 @@
   }
 
   // =========================================================
-  // 3. 互動流程圖實例工廠（每個章節獨立一個控制器）
+  // 3. 無限闖關混池關卡引擎（每個章節共用同一組 DOM 控制器）
   // =========================================================
-  const instances = {};
+  const stageControllers = {};
 
-  function mountChapter(chapterId, containerId) {
+  function getOrCreateController(chapterId, containerId) {
     const pack = CHAPTER_PACKS[chapterId];
     const root = document.getElementById(containerId);
-    if (!pack || !root) return;
-    if (instances[chapterId]) {
-      instances[chapterId].render();
-      return;
-    }
+    if (!pack || !root) return null;
+    if (stageControllers[chapterId]) return stageControllers[chapterId];
 
     const st = {
+      opts: null,
+      level: 2,
       diagramIdx: 0,
-      mode: 'quiz', // 'quiz'（互動闖關） | 'study'（標準圖解背誦）
-      placements: {}, // { [slotKey]: labelText }
+      activeSlotKeys: new Set(),
+      placements: {},
       armedLabel: null,
       gradeResult: null,
       wrongAttempts: 0,
       hintsUsed: 0,
+      showSolution: false,
+      viewedSolution: false,
+      passedThisStage: false,
       cardOrder: []
     };
 
     function currentDiagram() { return pack.diagrams[st.diagramIdx]; }
 
-    function getExpectedSlots(diag) {
+    function getAllBlankableSlots(diag) {
       const slots = [];
       diag.nodes.forEach(n => { if (n.blank) slots.push({ key: `n:${n.id}`, kind: 'node', answer: n.label, x: n.x, y: n.y, w: n.w, h: n.h }); });
       diag.edges.forEach(e => { if (e.blank && e.label) slots.push({ key: `e:${e.id}`, kind: 'edge', answer: e.label, x: e.lx, y: e.ly, w: 146, h: 30 }); });
       return slots;
     }
 
-    function resetDiagramState(idx) {
-      st.diagramIdx = idx;
+    function getActiveSlots(diag) {
+      return getAllBlankableSlots(diag).filter(s => st.activeSlotKeys.has(s.key));
+    }
+
+    function setupDiagram(idx) {
+      st.diagramIdx = ((idx % pack.diagrams.length) + pack.diagrams.length) % pack.diagrams.length;
       st.placements = {};
       st.armedLabel = null;
       st.gradeResult = null;
       st.wrongAttempts = 0;
       st.hintsUsed = 0;
+      st.showSolution = false;
+      st.viewedSolution = false;
+      st.passedThisStage = false;
+
       const diag = currentDiagram();
-      const answers = getExpectedSlots(diag).map(s => s.answer);
-      const uniqueCards = [...new Set([...answers, ...(diag.distractors || [])])];
-      st.cardOrder = shuffleArr(uniqueCards);
+      const profile = getCampaignProfile(st.level);
+      const allSlots = getAllBlankableSlots(diag);
+      const targetCount = Math.max(2, Math.min(allSlots.length, Math.round(allSlots.length * profile.blankRatio)));
+      const chosen = profile.blankRatio >= 1 ? allSlots : shuffleArr(allSlots).slice(0, targetCount);
+      st.activeSlotKeys = new Set(chosen.map(s => s.key));
+
+      const answers = chosen.map(s => s.answer);
+      const extras = profile.addDistractors ? (diag.distractors || []) : [];
+      st.cardOrder = shuffleArr([...new Set([...answers, ...extras])]);
     }
 
-    resetDiagramState(0);
-
-    // 建構章節專屬卡片 HTML
     root.innerHTML = `
-      <div class="card header-card">
-        <div class="header-top">
-          <div class="title-group">
-            <h1>${pack.title}</h1>
-            <p>${pack.subtitle}</p>
-          </div>
-          <div class="mode-switcher" role="tablist">
-            <button type="button" class="mode-btn challenge-active" data-role="mode-quiz">互動填空闖關</button>
-            <button type="button" class="mode-btn" data-role="mode-study">標準圖解（背誦）</button>
-          </div>
-        </div>
-        <div class="algo-tabs" data-role="diag-tabs"></div>
-      </div>
-
       <div class="card challenge-card">
         <div class="challenge-top">
           <div class="level-badges">
-            <span class="level-pill" data-role="sec-badge"></span>
-            <span class="tier-pill" data-role="star-badge">☆☆☆</span>
+            <button type="button" class="btn" data-role="btn-back-map">☰ 選關地圖</button>
+            <span class="level-pill" data-role="level-pill">第 2 關</span>
+            <span class="tier-pill" data-role="tier-pill">完整引導</span>
+            <span class="level-pill" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;" data-role="sec-badge">課本流程圖</span>
           </div>
           <div class="challenge-metrics">
-            <span data-role="progress-text">已填入 0 / 0</span>
+            <span data-role="metric-streak">連勝：0</span>
+            <span data-role="metric-unlocked">已解鎖：第 1 關</span>
+            <span data-role="metric-stars">本關最佳：☆☆☆</span>
           </div>
         </div>
         <div class="flow-mission-note" style="padding:10px 12px;">
@@ -772,9 +800,12 @@
             拖曳卡片放入虛線槽位（手機可直接「輕點卡片 → 再點槽位」；點已填槽位可退回）
           </span>
           <div class="controls-group">
-            <button type="button" class="btn primary" data-role="btn-check">✓ 送出檢查</button>
+            <button type="button" class="btn primary" data-role="btn-check">✓ 送出答案檢查</button>
             <button type="button" class="btn" data-role="btn-hint">提示一格</button>
+            <button type="button" class="btn" data-role="btn-solution">檢視解答</button>
+            <button type="button" class="btn" data-role="btn-reroll">換一張流程圖</button>
             <button type="button" class="btn danger" data-role="btn-clear">清空重填</button>
+            <button type="button" class="btn primary hidden" data-role="btn-next">下一關 →</button>
           </div>
         </div>
         <div class="flow-dock-row" data-role="card-dock"></div>
@@ -788,30 +819,33 @@
     `;
 
     const q = (role) => root.querySelector(`[data-role="${role}"]`);
-    const btnQuiz = q('mode-quiz');
-    const btnStudy = q('mode-study');
-    const tabsEl = q('diag-tabs');
+    const btnBackMap = q('btn-back-map');
+    const levelPill = q('level-pill');
+    const tierPill = q('tier-pill');
     const secBadge = q('sec-badge');
-    const starBadge = q('star-badge');
-    const progText = q('progress-text');
+    const metricStreak = q('metric-streak');
+    const metricUnlocked = q('metric-unlocked');
+    const metricStars = q('metric-stars');
     const titleEl = q('diag-title');
     const descEl = q('diag-desc');
     const fbBanner = q('feedback-banner');
     const fbText = q('feedback-text');
-    const dockCard = q('dock-card');
     const dockHint = q('dock-hint');
     const cardDock = q('card-dock');
     const btnCheck = q('btn-check');
     const btnHint = q('btn-hint');
+    const btnSolution = q('btn-solution');
+    const btnReroll = q('btn-reroll');
     const btnClear = q('btn-clear');
+    const btnNext = q('btn-next');
     const svg = q('diag-svg');
 
     let dragState = null;
 
     function placeCardInSlot(slotKey, label) {
-      // 若同一張卡片在別的槽位（且解答裡沒有重複需求），先移過來
+      if (st.showSolution) return;
       const diag = currentDiagram();
-      const slots = getExpectedSlots(diag);
+      const slots = getActiveSlots(diag);
       const neededCount = slots.filter(s => s.answer === label).length;
       const placedKeys = Object.entries(st.placements).filter(([, v]) => v === label).map(([k]) => k);
       if (placedKeys.length >= neededCount && !placedKeys.includes(slotKey)) {
@@ -834,11 +868,11 @@
     }
 
     function findHitSlot(svgX, svgY) {
-      const slots = getExpectedSlots(currentDiagram());
+      const slots = getActiveSlots(currentDiagram());
       let best = null, bestD = Infinity;
       slots.forEach(s => {
-        const hw = Math.max(s.w / 2 + 12, 68);
-        const hh = Math.max(s.h / 2 + 10, 26);
+        const hw = Math.max(s.w / 2 + 14, 70);
+        const hh = Math.max(s.h / 2 + 12, 28);
         if (Math.abs(svgX - s.x) <= hw && Math.abs(svgY - s.y) <= hh) {
           const d = Math.hypot(svgX - s.x, svgY - s.y);
           if (d < bestD) { bestD = d; best = s; }
@@ -850,7 +884,7 @@
     function bindCardChip(el, label) {
       const ghost = ensureGhostEl();
       el.addEventListener('pointerdown', (e) => {
-        if (!e.isPrimary || e.button !== 0 || st.mode !== 'quiz') return;
+        if (!e.isPrimary || e.button !== 0 || st.showSolution) return;
         e.preventDefault();
         dragState = { label, pid: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, isTouch: e.pointerType === 'touch' };
         safeSetCapture(el, e.pointerId);
@@ -945,7 +979,6 @@
       svg.appendChild(defs);
 
       const nodeMap = new Map(diag.nodes.map(n => [n.id, n]));
-      const isStudy = st.mode === 'study';
       const gr = st.gradeResult;
 
       // 1. 畫箭頭連線
@@ -974,19 +1007,21 @@
         if (e.dashed) pathAttrs['stroke-dasharray'] = '5,4';
         svg.appendChild(svgEl('path', pathAttrs));
 
-        // 箭頭上的文字或填空槽
         if (e.label && typeof e.lx === 'number' && typeof e.ly === 'number') {
           const key = `e:${e.id}`;
-          if (!e.blank || isStudy) {
+          const isInteractiveBlank = st.activeSlotKeys.has(key) && !st.showSolution;
+          if (!isInteractiveBlank) {
+            const isSolHighlight = st.showSolution && st.activeSlotKeys.has(key);
             const tw = Math.min(186, Math.max(58, e.label.length * 11 + 14));
             svg.appendChild(svgEl('rect', {
               x: e.lx - tw / 2, y: e.ly - 12, width: tw, height: 22, rx: 6,
-              fill: 'rgba(255,255,255,0.92)', stroke: e.blank ? '#15803d' : '#e2e8f0', 'stroke-width': e.blank ? '1.5' : '1'
+              fill: isSolHighlight ? '#dcfce7' : 'rgba(255,255,255,0.92)',
+              stroke: isSolHighlight ? '#15803d' : '#e2e8f0', 'stroke-width': isSolHighlight ? '1.6' : '1'
             }));
             svg.appendChild(svgEl('text', {
               x: e.lx, y: e.ly + 3.5, 'text-anchor': 'middle',
               'font-size': e.label.length > 10 ? '10.5' : '11.5', 'font-weight': '700',
-              fill: e.blank ? '#15803d' : '#1e293b', 'pointer-events': 'none'
+              fill: isSolHighlight ? '#15803d' : '#1e293b', 'pointer-events': 'none'
             }, e.label));
           } else {
             const val = st.placements[key];
@@ -1027,15 +1062,16 @@
       // 2. 畫節點方塊／空槽
       diag.nodes.forEach(n => {
         const key = `n:${n.id}`;
-        const isBlankQuiz = n.blank && !isStudy;
+        const isBlankQuiz = st.activeSlotKeys.has(key) && !st.showSolution;
+        const isSolHighlight = st.showSolution && st.activeSlotKeys.has(key);
         const val = isBlankQuiz ? st.placements[key] : n.label;
         const isWrong = isBlankQuiz && gr && gr.wrongKeys?.has(key);
         const isOk = isBlankQuiz && gr && gr.passed;
         const isArmed = isBlankQuiz && Boolean(st.armedLabel);
 
-        let fill = n.fill || '#f8fafc';
-        let stroke = n.stroke || '#334155';
-        let strokeW = '1.8';
+        let fill = isSolHighlight ? '#dcfce7' : (n.fill || '#f8fafc');
+        let stroke = isSolHighlight ? '#15803d' : (n.stroke || '#334155');
+        let strokeW = isSolHighlight ? '2.2' : '1.8';
 
         if (isBlankQuiz) {
           fill = isOk ? '#dcfce7' : (isWrong ? '#fee2e2' : (val ? n.fill : (isArmed ? '#dbeafe' : '#ffffff')));
@@ -1055,7 +1091,7 @@
         g.appendChild(svgEl('text', {
           x: n.x, y: n.y + 4.5, 'text-anchor': 'middle',
           'font-size': fontSize, 'font-weight': val ? '700' : '600',
-          fill: isWrong ? '#dc2626' : (val ? '#0f172a' : (isArmed ? '#1d4ed8' : '#64748b')),
+          fill: isWrong ? '#dc2626' : (isSolHighlight ? '#15803d' : (val ? '#0f172a' : (isArmed ? '#1d4ed8' : '#64748b'))),
           'pointer-events': 'none'
         }, display));
 
@@ -1078,7 +1114,8 @@
 
     function gradeCurrent() {
       const diag = currentDiagram();
-      const slots = getExpectedSlots(diag);
+      const slots = getActiveSlots(diag);
+      const profile = getCampaignProfile(st.level);
       const wrongKeys = new Set();
       let emptyCount = 0;
 
@@ -1089,87 +1126,113 @@
       });
 
       if (wrongKeys.size === 0) {
-        const earned = st.wrongAttempts === 0 && st.hintsUsed === 0 ? 3 : (st.wrongAttempts <= 1 && st.hintsUsed <= 1 ? 2 : 1);
-        progress.stars[diag.id] = Math.max(progress.stars[diag.id] || 0, earned);
-        saveProgress(progress);
+        const earned = (st.viewedSolution || st.wrongAttempts >= 3) ? 1 : (st.wrongAttempts === 0 && st.hintsUsed === 0 ? 3 : 2);
+        st.passedThisStage = true;
+        if (st.opts && typeof st.opts.onPass === 'function') {
+          st.opts.onPass(earned);
+        }
+        const meta = st.opts && typeof st.opts.getMeta === 'function' ? st.opts.getMeta() : { unlockedLevel: st.level + 1 };
         st.gradeResult = {
-          passed: true, type: 'success', wrongKeys,
-          msg: `恭喜全對（${'★'.repeat(earned)}${'☆'.repeat(3 - earned)}）！「${diag.title}」已完全掌握！`
+          passed: true, type: 'success', wrongKeys: new Set(),
+          msg: `恭喜通過第 ${st.level} 關（${'★'.repeat(earned)}${'☆'.repeat(3 - earned)}）！「${diag.title}」完全正確，已解鎖第 ${meta.unlockedLevel} 關！`
         };
       } else {
         st.wrongAttempts += 1;
-        st.gradeResult = {
-          passed: false, type: 'error', wrongKeys,
-          msg: emptyCount > 0
-            ? `還有 ${emptyCount} 格未填入，或有放錯的卡片（已標紅，點紅格可退回重放）。`
-            : `有 ${wrongKeys.size} 格位置不正確（已標紅），點擊紅格即可退回重新配對！`
-        };
+        if (st.opts && typeof st.opts.onFail === 'function') {
+          st.opts.onFail();
+        }
+        const visibleWrong = profile.markWrong ? wrongKeys : new Set();
+        let msg;
+        if (!profile.markWrong) {
+          msg = '答案尚未完全正確（無提示大師模式不揭露錯誤位置，請獨立排查！）。';
+        } else if (emptyCount > 0) {
+          msg = `還有 ${emptyCount} 格未填入，或有放錯的卡片（已標紅，點紅格可退回重放）。`;
+        } else {
+          msg = `有 ${wrongKeys.size} 格位置不正確（已標紅），點擊紅格即可退回重新配對！`;
+        }
+        st.gradeResult = { passed: false, type: 'error', wrongKeys: visibleWrong, msg };
       }
       render();
     }
 
     function giveHint() {
+      const profile = getCampaignProfile(st.level);
+      if (profile.maxHints <= 0 || st.hintsUsed >= profile.maxHints || st.showSolution) return;
       const diag = currentDiagram();
-      const slots = getExpectedSlots(diag);
+      const slots = getActiveSlots(diag);
       const target = slots.find(s => st.placements[s.key] !== s.answer);
       if (!target) return;
       st.hintsUsed += 1;
       placeCardInSlot(target.key, target.answer);
-      st.gradeResult = { passed: false, type: 'info', wrongKeys: new Set(), msg: `提示：已為你自動填入「${target.answer}」！` };
+      st.gradeResult = { passed: false, type: 'info', wrongKeys: new Set(), msg: `提示 ${st.hintsUsed}：已為你自動填入「${target.answer}」！` };
       render();
     }
 
     function render() {
       const diag = currentDiagram();
-      const slots = getExpectedSlots(diag);
-      const isQuiz = st.mode === 'quiz';
+      const slots = getActiveSlots(diag);
+      const profile = getCampaignProfile(st.level);
+      const meta = st.opts && typeof st.opts.getMeta === 'function'
+        ? st.opts.getMeta()
+        : { streak: 0, unlockedLevel: st.level, bestStars: 0 };
 
-      btnQuiz.className = `mode-btn${isQuiz ? ' challenge-active' : ''}`;
-      btnStudy.className = `mode-btn${!isQuiz ? ' active' : ''}`;
+      levelPill.textContent = `第 ${st.level} 關`;
+      tierPill.textContent = profile.name;
+      tierPill.className = `tier-pill ${profile.cls}`;
+      secBadge.textContent = `課本流程圖 · ${diag.section}`;
 
-      // 分頁按鈕（每張重點流程圖）
-      tabsEl.innerHTML = '';
-      pack.diagrams.forEach((d, idx) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `algo-btn${idx === st.diagramIdx ? ' active' : ''}`;
-        const stCount = progress.stars[d.id] || 0;
-        b.textContent = `${idx + 1}. ${d.title.replace(/流程圖|架構圖|比較圖|對應圖|運作圖/g, '')}${stCount ? ' ★'.repeat(stCount) : ''}`;
-        b.addEventListener('click', () => { resetDiagramState(idx); render(); });
-        tabsEl.appendChild(b);
-      });
+      metricStreak.textContent = `連勝：${meta.streak || 0}`;
+      metricUnlocked.textContent = `已解鎖：第 ${meta.unlockedLevel || 1} 關`;
+      const bs = Number(meta.bestStars || 0);
+      metricStars.textContent = `本關最佳：${'★'.repeat(bs)}${'☆'.repeat(3 - bs)}`;
 
-      secBadge.textContent = diag.section;
-      const bestStar = progress.stars[diag.id] || 0;
-      starBadge.textContent = '★'.repeat(bestStar) + '☆'.repeat(3 - bestStar);
       titleEl.textContent = diag.title;
       descEl.textContent = diag.desc;
 
       const filledCount = slots.filter(s => Boolean(st.placements[s.key])).length;
-      progText.textContent = isQuiz ? `已填入 ${filledCount} / ${slots.length} 格` : '標準圖解背誦模式（完整顯示答案）';
+      dockHint.textContent = st.showSolution
+        ? '目前為標準解答檢視模式（再點一次「隱藏解答」即可繼續作答）'
+        : (st.armedLabel
+          ? `已選取卡片「${st.armedLabel}」— 請點擊下方虛線槽位放入（已填 ${filledCount}/${slots.length}）`
+          : `拖曳卡片放入虛線槽位（手機輕點卡片 → 再點槽位；已填 ${filledCount}/${slots.length}）`);
 
-      dockCard.classList.toggle('hidden', !isQuiz);
-      if (isQuiz) {
-        dockHint.textContent = st.armedLabel
-          ? `已選取卡片「${st.armedLabel}」— 請點擊下方虛線槽位放入（再點原卡片可取消）`
-          : '拖曳卡片放入下方虛線槽位（手機可輕點卡片 → 再點槽位；點已填槽位可退回）';
+      btnCheck.disabled = filledCount === 0 || st.showSolution;
+      btnClear.disabled = filledCount === 0 || st.showSolution;
 
-        btnCheck.disabled = filledCount === 0;
-        btnClear.disabled = filledCount === 0;
-
-        cardDock.innerHTML = '';
-        const placedValues = Object.values(st.placements);
-        st.cardOrder.forEach(label => {
-          const used = placedValues.includes(label);
-          const chip = document.createElement('div');
-          chip.className = `flow-dock-item${used ? ' placed' : ''}${st.armedLabel === label ? ' armed' : ''}`;
-          chip.textContent = label;
-          bindCardChip(chip, label);
-          cardDock.appendChild(chip);
-        });
+      if (profile.maxHints <= 0) {
+        btnHint.disabled = true;
+        btnHint.textContent = '無提示';
+      } else {
+        const left = profile.maxHints - st.hintsUsed;
+        btnHint.disabled = left <= 0 || st.showSolution;
+        btnHint.textContent = profile.maxHints >= 99 ? '提示一格' : `提示一格 (剩 ${Math.max(0, left)})`;
       }
 
-      if (st.gradeResult && isQuiz) {
+      if (profile.solutionMode === 'none') {
+        btnSolution.disabled = true;
+        btnSolution.textContent = '禁看解答';
+      } else if (profile.solutionMode === 'after2Fails' && st.wrongAttempts < 2 && !st.showSolution) {
+        btnSolution.disabled = true;
+        btnSolution.textContent = `錯 2 次可看解答 (${st.wrongAttempts}/2)`;
+      } else {
+        btnSolution.disabled = false;
+        btnSolution.textContent = st.showSolution ? '隱藏解答' : '檢視解答';
+      }
+
+      btnNext.classList.toggle('hidden', !st.passedThisStage);
+
+      cardDock.innerHTML = '';
+      const placedValues = Object.values(st.placements);
+      st.cardOrder.forEach(label => {
+        const used = placedValues.includes(label);
+        const chip = document.createElement('div');
+        chip.className = `flow-dock-item${used ? ' placed' : ''}${st.armedLabel === label ? ' armed' : ''}`;
+        chip.textContent = label;
+        bindCardChip(chip, label);
+        cardDock.appendChild(chip);
+      });
+
+      if (st.gradeResult) {
         fbBanner.className = `feedback-banner visible ${st.gradeResult.type}`;
         fbText.textContent = st.gradeResult.msg;
       } else {
@@ -1180,18 +1243,62 @@
       renderSvg();
     }
 
-    btnQuiz.addEventListener('click', () => { st.mode = 'quiz'; render(); });
-    btnStudy.addEventListener('click', () => { st.mode = 'study'; st.armedLabel = null; render(); });
+    btnBackMap.addEventListener('click', () => {
+      if (st.opts && typeof st.opts.onBackMap === 'function') st.opts.onBackMap();
+    });
     btnCheck.addEventListener('click', gradeCurrent);
     btnHint.addEventListener('click', giveHint);
-    btnClear.addEventListener('click', () => { st.placements = {}; st.armedLabel = null; st.gradeResult = null; render(); });
+    btnSolution.addEventListener('click', () => {
+      const profile = getCampaignProfile(st.level);
+      if (profile.solutionMode === 'none') return;
+      if (profile.solutionMode === 'after2Fails' && st.wrongAttempts < 2 && !st.showSolution) return;
+      st.showSolution = !st.showSolution;
+      if (st.showSolution) st.viewedSolution = true;
+      st.armedLabel = null;
+      render();
+    });
+    btnReroll.addEventListener('click', () => {
+      setupDiagram(st.diagramIdx + 1);
+      render();
+    });
+    btnClear.addEventListener('click', () => {
+      st.placements = {};
+      st.armedLabel = null;
+      st.gradeResult = null;
+      render();
+    });
+    btnNext.addEventListener('click', () => {
+      if (st.opts && typeof st.opts.onNextLevel === 'function') st.opts.onNextLevel();
+    });
 
-    instances[chapterId] = { render };
-    render();
+    const controller = {
+      start(opts) {
+        st.opts = opts;
+        st.level = Number(opts.level) || 2;
+        const idx = Math.floor(Math.max(0, st.level - 2) / 3) % pack.diagrams.length;
+        setupDiagram(idx);
+        const subjectEl = document.getElementById(opts.subjectElId);
+        if (subjectEl) subjectEl.classList.add('in-diagram-stage');
+        render();
+      },
+      render
+    };
+    stageControllers[chapterId] = controller;
+    return controller;
+  }
+
+  function startCampaignStage(opts) {
+    if (!opts || !opts.chapterId || !opts.containerId) return false;
+    const ctrl = getOrCreateController(opts.chapterId, opts.containerId);
+    if (!ctrl) return false;
+    ctrl.start(opts);
+    return true;
   }
 
   window.TextbookDiagrams = {
-    mountChapter,
-    renderChapter: (id) => { if (instances[id]) instances[id].render(); }
+    shouldRunAtLevel,
+    startCampaignStage,
+    hideStage,
+    getPackCount: (cid) => (CHAPTER_PACKS[cid] ? CHAPTER_PACKS[cid].diagrams.length : 0)
   };
 })();
