@@ -1470,21 +1470,19 @@
       else if (wrongEnv > 0) errors.push(`有 ${wrongEnv} 個環境外框放錯範圍（提示：網路環境包 L1–L3、OSI 環境包 L1–L7）`);
     }
 
-    // 5. 檢查電腦 A ↔ 電腦 B 同層對等通訊線
+    // 5. 檢查電腦 A ↔ 電腦 B 同層對等通訊線（僅擋跨層誤連；多拉其他正確同層線或拉滿 7 條皆算對）
     if ((cfg.peerLinkLayers || []).length > 0) {
       const wantSet = new Set(cfg.peerLinkLayers);
       const foundSet = new Set();
       osi.peerLinks.forEach(lk => {
         if (lk.fromLayer !== lk.toLayer) {
           wrongPeerIds.add(lk.id);
-        } else if (!wantSet.has(lk.fromLayer)) {
-          wrongPeerIds.add(lk.id);
-        } else {
+        } else if (wantSet.has(lk.fromLayer)) {
           foundSet.add(lk.fromLayer);
         }
       });
       const missingPeers = cfg.peerLinkLayers.filter(l => !foundSet.has(l));
-      if (wrongPeerIds.size > 0) errors.push('對等通訊線必須連接電腦 A 與電腦 B 的「相同且指定階層」（誤連線已標紅，右鍵可刪）');
+      if (wrongPeerIds.size > 0) errors.push('對等通訊線必須連接電腦 A 與電腦 B 的「相同階層」（跨層誤連線已標紅，右鍵可刪）');
       if (missingPeers.length > 0) errors.push(`尚未拉出第 ${missingPeers.join('、')} 層的電腦 A ↔ B 對等通訊線`);
     }
 
