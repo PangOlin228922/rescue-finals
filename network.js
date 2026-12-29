@@ -1528,7 +1528,42 @@
   // =========================================================
   // 7. 闖關操作、批改入口與提示系統
   // =========================================================
+  let mockCallback = null;
+
+  function startMockChallenge(opts) {
+    mockCallback = opts && typeof opts.onResult === 'function' ? opts.onResult : null;
+    state.subMode = 'challenge';
+    state.view = 'play';
+    state.level = 15;
+    state.puzzle = generateNetworkPuzzle(15);
+    if (state.puzzle.kind === 'topo') {
+      state.challengeTopo = createEmptyTopoCanvas();
+    } else {
+      state.challengeOsi = createEmptyOsiCanvas(state.puzzle.osiConfig);
+    }
+    state.wireToolActive = false;
+    state.wirePendingFromId = null;
+    state.osiWirePending = null;
+    state.armedDockPayload = null;
+    state.selected = null;
+    state.gradeResult = null;
+    state.showSolution = false;
+    state.wrongAttempts = 0;
+    state.hintsUsed = 0;
+    state.viewedSolution = false;
+    state.passedThisPuzzle = false;
+    state.resetConfirmArmed = false;
+    renderAll();
+  }
+
+  function endMockChallenge() {
+    mockCallback = null;
+    state.view = 'map';
+    renderAll();
+  }
+
   function startNetLevel(levelNum) {
+    mockCallback = null;
     if (levelNum > state.unlockedLevel) {
       showNetMapToast(`第 ${levelNum} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
       return;
@@ -1586,6 +1621,12 @@
       : validateOsiCanvas(state.challengeOsi, p.osiConfig);
 
     if (res.passed) {
+      if (mockCallback) {
+        state.gradeResult = { passed: true, type: 'success', message: '✓ 模擬訓練通過！' };
+        renderAll();
+        mockCallback({ passed: true });
+        return;
+      }
       if (!state.passedThisPuzzle) {
         state.passedThisPuzzle = true;
         state.streak += 1;
@@ -1617,6 +1658,19 @@
     }
 
     state.wrongAttempts += 1;
+    if (mockCallback) {
+      state.gradeResult = {
+        passed: false, type: 'error',
+        message: '答案尚未正確（模擬訓練無提示，不揭露錯誤位置，請自行排查）。',
+        wrongNodes: new Set(), wrongEdges: new Set(),
+        wrongLayerSlots: new Set(), wrongDeviceCards: new Set(),
+        wrongRoleCards: new Set(), wrongEnvSlots: new Set(),
+        wrongPeerIds: new Set(), wrongTcpipLayerSlots: new Set(), wrongTcpipProtos: new Set()
+      };
+      renderAll();
+      mockCallback({ passed: false });
+      return;
+    }
     state.streak = 0;
     saveProgress();
 
@@ -3648,6 +3702,8 @@
     init: initNetworkModule,
     render: renderAll,
     reloadFromStorage,
+    startMockChallenge,
+    endMockChallenge,
     getState: () => state
   };
 })();

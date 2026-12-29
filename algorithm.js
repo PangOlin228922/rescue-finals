@@ -558,7 +558,46 @@
     render();
   }
 
+  let mockCallback = null;
+
+  function startMockChallenge(opts) {
+    stopSandboxAuto();
+    mockCallback = opts && typeof opts.onResult === 'function' ? opts.onResult : null;
+    subMode = 'challenge';
+    view = 'play';
+    curLevel = 15;
+    const hardPool = ALGO_QUESTIONS.filter((q) => q.tier === 3);
+    const picked = hardPool[Math.floor(Math.random() * hardPool.length)] || ALGO_QUESTIONS[0];
+    const indexed = picked.options.map((text, idx) => ({ text, isAns: idx === picked.answer }));
+    const mixed = shuffle(indexed);
+    questions = [{
+      id: picked.id,
+      sec: picked.sec,
+      q: picked.q,
+      options: mixed.map((x) => x.text),
+      answer: mixed.findIndex((x) => x.isAns),
+      explain: picked.explain
+    }];
+    qIdx = 0;
+    correctCount = 0;
+    answeredOpt = null;
+    eliminatedOpts = new Set();
+    hintsUsed = 0;
+    finished = false;
+    passed = false;
+    earnedStars = 0;
+    gradeResult = null;
+    render();
+  }
+
+  function endMockChallenge() {
+    mockCallback = null;
+    view = 'map';
+    render();
+  }
+
   function startLevel(level) {
+    mockCallback = null;
     if (level > campaign.unlockedLevel) {
       showMapToast(`第 ${level} 關尚未解鎖，請先通過第 ${campaign.unlockedLevel} 關！`);
       return;
@@ -612,6 +651,12 @@
     const q = questions[qIdx];
     if (!q) return;
     answeredOpt = optIdx;
+    if (mockCallback) {
+      gradeResult = null;
+      render();
+      mockCallback({ passed: optIdx === q.answer, final: true });
+      return;
+    }
     if (optIdx === q.answer) {
       correctCount++;
       masteredIds.add(q.id);
@@ -717,15 +762,17 @@
     const q = questions[qIdx];
     if (!q) return;
 
-    // 進度列
-    const strip = document.createElement('div');
-    strip.className = 'algo-info-strip';
-    strip.innerHTML = `
-      <span class="algo-key-pill">第 ${qIdx + 1} / ${questions.length} 題</span>
-      <span>章節考點：<strong>${q.sec}</strong></span>
-      <span>已答對：<strong>${correctCount}</strong> 題（過關門檻：至少 <strong>${profile.passNeed}</strong> 題）</span>
-    `;
-    el.stage.appendChild(strip);
+    // 進度列（模擬訓練隱藏章節考點，避免洩露提示）
+    if (!mockCallback) {
+      const strip = document.createElement('div');
+      strip.className = 'algo-info-strip';
+      strip.innerHTML = `
+        <span class="algo-key-pill">第 ${qIdx + 1} / ${questions.length} 題</span>
+        <span>章節考點：<strong>${q.sec}</strong></span>
+        <span>已答對：<strong>${correctCount}</strong> 題（過關門檻：至少 <strong>${profile.passNeed}</strong> 題）</span>
+      `;
+      el.stage.appendChild(strip);
+    }
 
     // 題目卡片
     const card = document.createElement('div');
@@ -769,16 +816,18 @@
       `;
       card.appendChild(exp);
 
-      const nextRow = document.createElement('div');
-      nextRow.style.cssText = 'display:flex;justify-content:flex-end;margin-top:12px;';
-      const btnNextQ = document.createElement('button');
-      btnNextQ.type = 'button';
-      btnNextQ.id = 'btn-algo-next-q';
-      btnNextQ.className = 'btn primary';
-      btnNextQ.textContent = qIdx + 1 < questions.length ? '下一題 →' : '查看本關結算';
-      btnNextQ.addEventListener('click', goNextQuestionOrFinish);
-      nextRow.appendChild(btnNextQ);
-      card.appendChild(nextRow);
+      if (!mockCallback) {
+        const nextRow = document.createElement('div');
+        nextRow.style.cssText = 'display:flex;justify-content:flex-end;margin-top:12px;';
+        const btnNextQ = document.createElement('button');
+        btnNextQ.type = 'button';
+        btnNextQ.id = 'btn-algo-next-q';
+        btnNextQ.className = 'btn primary';
+        btnNextQ.textContent = qIdx + 1 < questions.length ? '下一題 →' : '查看本關結算';
+        btnNextQ.addEventListener('click', goNextQuestionOrFinish);
+        nextRow.appendChild(btnNextQ);
+        card.appendChild(nextRow);
+      }
     }
 
     el.stage.appendChild(card);
@@ -1055,6 +1104,8 @@
     init,
     render,
     reloadFromStorage,
+    startMockChallenge,
+    endMockChallenge,
     getState: () => ({ subMode, view, curLevel, questions, qIdx, correctCount, finished, passed, campaign })
   };
 })();

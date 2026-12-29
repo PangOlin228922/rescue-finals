@@ -1111,7 +1111,48 @@
   // =========================================================
   // 闖關操作與「形狀 + 自訂內容 + 結構同構」批改引擎
   // =========================================================
+  let mockCallback = null;
+
+  function startMockChallenge(opts) {
+    closeInlineEditor(false);
+    mockCallback = opts && typeof opts.onResult === 'function' ? opts.onResult : null;
+    state.subMode = 'challenge';
+    state.view = 'play';
+    state.level = 15;
+    state.puzzle = generateFlowPuzzle(15);
+    state.challengeCanvas = {
+      nodes: [
+        { id: 'start', key: 'start', label: '開始', style: 'terminal', x: 440, y: 44, fixed: true },
+        { id: 'end', key: 'end', label: '結束', style: 'terminal', x: 440, y: 506, fixed: true }
+      ],
+      edges: [],
+      undoStack: [],
+      nextNodeId: 1,
+      nextEdgeId: 1
+    };
+    state.arrowToolActive = false;
+    state.wirePendingFromId = null;
+    state.selected = null;
+    state.gradeResult = null;
+    state.showSolution = false;
+    state.wrongAttempts = 0;
+    state.hintsUsed = 0;
+    state.viewedSolution = false;
+    state.passedThisPuzzle = false;
+    state.resetConfirmArmed = false;
+    renderAll();
+  }
+
+  function endMockChallenge() {
+    mockCallback = null;
+    closeInlineEditor(false);
+    if (redockCodeCardFn) redockCodeCardFn();
+    state.view = 'map';
+    renderAll();
+  }
+
   function startFlowLevel(levelNum) {
+    mockCallback = null;
     if (levelNum > state.unlockedLevel) {
       showFlowMapToast(`第 ${levelNum} 關尚未解鎖！不可跳關，請先通過第 ${state.unlockedLevel} 關。`);
       return;
@@ -1220,6 +1261,18 @@
 
     const failWith = (wrongNodeIds, wrongEdgeIds, fullMsg, edgeOnlyMsg, minimalMsg) => {
       state.wrongAttempts += 1;
+      if (mockCallback) {
+        state.gradeResult = {
+          passed: false,
+          type: 'error',
+          wrongNodeIds: new Set(),
+          wrongEdgeIds: new Set(),
+          message: '答案尚未正確（模擬訓練無提示，不揭露錯誤位置，請自行排查）。'
+        };
+        renderAll();
+        mockCallback({ passed: false });
+        return;
+      }
       let msg;
       if (profile.gradeDetail === 'full') msg = fullMsg;
       else if (profile.gradeDetail === 'edgeOnly') msg = edgeOnlyMsg;
@@ -1363,6 +1416,18 @@
     }
 
     // 過關！
+    if (mockCallback) {
+      state.gradeResult = {
+        passed: true,
+        type: 'success',
+        wrongNodeIds: new Set(),
+        wrongEdgeIds: new Set(),
+        message: '✓ 模擬訓練通過！'
+      };
+      renderAll();
+      mockCallback({ passed: true });
+      return;
+    }
     let earnedStars = 3;
     if (state.viewedSolution || state.wrongAttempts >= 3) earnedStars = 1;
     else if (state.wrongAttempts > 0 || state.hintsUsed > 0) earnedStars = 2;
@@ -2485,6 +2550,8 @@
     render: renderAll,
     reloadFromStorage,
     redockCodeCard: () => { if (redockCodeCardFn) redockCodeCardFn(); },
+    startMockChallenge,
+    endMockChallenge,
     getState: () => state
   };
 })();

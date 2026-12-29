@@ -896,7 +896,38 @@
     render();
   }
 
+  let mockCallback = null;
+
+  function startMockChallenge(opts) {
+    mockCallback = opts && typeof opts.onResult === 'function' ? opts.onResult : null;
+    subMode = 'challenge';
+    view = 'play';
+    curLevel = 15;
+    curPuzzle = buildPuzzle(15);
+    wrongAttempts = 0;
+    hintsUsed = 0;
+    showSolution = false;
+    viewedSolution = false;
+    levelCleared = false;
+    gradeResult = null;
+    nodes = defaultFixedNodes();
+    edges = [];
+    undoStack = [];
+    selectedNodeId = null;
+    selectedEdgeId = null;
+    connectMode = false;
+    connectFromId = null;
+    render();
+  }
+
+  function endMockChallenge() {
+    mockCallback = null;
+    view = 'map';
+    render();
+  }
+
   function startLevel(level) {
+    mockCallback = null;
     if (level > campaign.unlockedLevel) {
       showMapToast(`第 ${level} 關尚未解鎖，請先通過第 ${campaign.unlockedLevel} 關！`);
       return;
@@ -950,6 +981,13 @@
     if (!curPuzzle) return;
     const res = evaluateDiagram(curPuzzle, nodes, edges);
     if (res.ok) {
+      if (mockCallback) {
+        levelCleared = true;
+        gradeResult = { type: 'success', text: '✓ 模擬訓練通過！' };
+        render();
+        mockCallback({ passed: true });
+        return;
+      }
       let starsEarned = 3;
       if (viewedSolution) {
         starsEarned = 1;
@@ -981,6 +1019,15 @@
       }
     } else {
       wrongAttempts++;
+      if (mockCallback) {
+        gradeResult = {
+          type: 'error',
+          text: '答案尚未正確（模擬訓練無提示，不揭露缺少或錯誤元件，請自行排查）。'
+        };
+        render();
+        mockCallback({ passed: false });
+        return;
+      }
       campaign.streak = 0;
       saveProgress();
       gradeResult = {
@@ -1895,6 +1942,8 @@
     init,
     render,
     reloadFromStorage,
+    startMockChallenge,
+    endMockChallenge,
     getState: () => ({ subMode, view, curLevel, curPuzzle, nodes, edges, campaign })
   };
 })();

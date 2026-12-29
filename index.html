@@ -2451,16 +2451,201 @@
       color: var(--text-muted);
     }
 
+    /* ==================== 第七模式：模擬訓練（無提示・最高規格） ==================== */
+    .mock-banner {
+      padding: 12px 16px;
+      border-color: #991b1b;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4c1d95 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mock-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mock-banner-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .mock-pill.strict {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .mock-decoy-bar {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 6px 10px;
+      line-height: 1.5;
+    }
+
+    .mock-result-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .mock-result-bar.success {
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .mock-result-bar.error {
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+
+    .mock-hero {
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mock-hero-head h1 {
+      font-size: 22px;
+      margin: 0 0 6px 0;
+    }
+
+    .mock-hero-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .mock-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .mock-stat-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mock-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .mock-stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .mock-rules-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mock-rule-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    /* 模擬訓練進行中：強制隱藏所有教學說明、提示按鈕、解答按鈕、步驟引導與核對清單 */
+    .mock-exam-active > div[id^="subject-"] > .header-card,
+    .mock-exam-active .challenge-top,
+    .mock-exam-active #diagram-hint-bar,
+    .mock-exam-active #btn-ch-hint,
+    .mock-exam-active #btn-ch-solution,
+    .mock-exam-active #btn-ch-reroll,
+    .mock-exam-active #btn-ch-next,
+    .mock-exam-active #subject-flow .flow-mission-note,
+    .mock-exam-active #flow-step-hint,
+    .mock-exam-active #btn-flow-hint,
+    .mock-exam-active #btn-flow-solution,
+    .mock-exam-active #btn-flow-reroll,
+    .mock-exam-active #btn-flow-next,
+    .mock-exam-active #net-mission-badge,
+    .mock-exam-active #net-puzzle-desc,
+    .mock-exam-active #net-checklist-box,
+    .mock-exam-active .net-checklist-card,
+    .mock-exam-active #net-step-hint,
+    .mock-exam-active #btn-net-hint,
+    .mock-exam-active #btn-net-solution,
+    .mock-exam-active #btn-net-reroll,
+    .mock-exam-active #btn-net-next,
+    .mock-exam-active #sec-goal-tag,
+    .mock-exam-active #sec-puzzle-desc,
+    .mock-exam-active #sec-checklist,
+    .mock-exam-active #sec-step-hint,
+    .mock-exam-active #btn-sec-hint,
+    .mock-exam-active #btn-sec-solution,
+    .mock-exam-active #btn-sec-reroll,
+    .mock-exam-active #btn-sec-next,
+    .mock-exam-active #ecom-goal-tag,
+    .mock-exam-active #ecom-puzzle-desc,
+    .mock-exam-active #ecom-checklist,
+    .mock-exam-active #ecom-step-hint,
+    .mock-exam-active #btn-ecom-hint,
+    .mock-exam-active #btn-ecom-solution,
+    .mock-exam-active #btn-ecom-reroll,
+    .mock-exam-active #btn-ecom-next,
+    .mock-exam-active #algo-play-panel,
+    .mock-exam-active #algo-challenge-controls,
+    .mock-exam-active #algo-workspace > .flow-dock-bar {
+      display: none !important;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- 頂層主主題切換列：磁碟排程 / 程式流程控制 / 網路通訊 / 資訊安全 / 電子商務 / 演算法 -->
+    <!-- 頂層主主題切換列：磁碟排程 / 程式流程控制 / 網路通訊 / 資訊安全 / 電子商務 / 演算法 / 模擬訓練 -->
     <div class="card subject-nav-card">
       <div class="subject-brand">
         <span>搶救期末考</span>
-        <span class="sub-tag">計算機概論六主題闖關</span>
+        <span class="sub-tag">計算機概論七模式實戰</span>
       </div>
       <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
         <button id="btn-subject-disk" class="subject-tab active" role="tab">磁碟排程演算法</button>
@@ -2469,8 +2654,30 @@
         <button id="btn-subject-sec" class="subject-tab" role="tab">資訊安全</button>
         <button id="btn-subject-ecom" class="subject-tab" role="tab">電子商務</button>
         <button id="btn-subject-algo" class="subject-tab" role="tab">演算法</button>
+        <button id="btn-subject-mock" class="subject-tab" role="tab">模擬訓練</button>
       </div>
       <div id="auth-nav-area" class="auth-nav-area"></div>
+    </div>
+
+    <!-- 第七模式模擬訓練進行中頂部考場列 -->
+    <div id="mock-exam-banner" class="card mock-banner hidden">
+      <div class="mock-banner-top">
+        <div class="mock-banner-badges">
+          <span class="mock-pill strict">模擬訓練｜最高規格</span>
+          <span id="mock-round-badge" class="mock-pill">第 1 題</span>
+          <span class="mock-pill">無提示・盲改</span>
+          <span class="mock-pill">⏱ <span id="mock-timer-text">00:00</span></span>
+        </div>
+        <div class="controls-group">
+          <button id="btn-mock-reroll" type="button" class="btn">🎲 換抽一題</button>
+          <button id="btn-mock-exit" type="button" class="btn danger">✕ 結束模擬訓練</button>
+        </div>
+      </div>
+      <div id="mock-decoy-note" class="mock-decoy-bar"></div>
+      <div id="mock-result-bar" class="mock-result-bar hidden">
+        <span id="mock-result-text"></span>
+        <button id="btn-mock-next-q" type="button" class="btn primary hidden">🎲 抽下一題 →</button>
+      </div>
     </div>
 
     <!-- ==================== 主主題 A：磁碟排程演算法 ==================== -->
@@ -3320,6 +3527,52 @@
         </div>
       </div>
     </div><!-- /#subject-algo -->
+
+    <!-- ==================== 主主題 G：第七模式 模擬訓練 ==================== -->
+    <div id="subject-mock" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card mock-hero">
+        <div class="mock-hero-head">
+          <h1>模擬訓練（模式 1～6 隨機單題實戰）</h1>
+          <p>隨機從模式 1～6 的闖關題庫抽出 1 題作答。全程採用最高難度規格，去除多餘教學引導，不提供任何提示、解答或錯誤位置標記，並附帶真實感環境混淆資訊。</p>
+        </div>
+
+        <div class="mock-rules-list">
+          <span class="mock-rule-chip">全範圍隨機（模式 1～6）</span>
+          <span class="mock-rule-chip">無提示・無解答</span>
+          <span class="mock-rule-chip">最高難度規格</span>
+          <span class="mock-rule-chip">盲改（不標記錯誤位置）</span>
+          <span class="mock-rule-chip">精簡題幹＋環境混淆資訊</span>
+        </div>
+
+        <div class="mock-stats-grid">
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">已完成題數</span>
+            <span id="mock-stat-attempted" class="mock-stat-val">0</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">通過題數</span>
+            <span id="mock-stat-passed" class="mock-stat-val">0</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">一次通過率</span>
+            <span id="mock-stat-first-rate" class="mock-stat-val">0%</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">目前連勝</span>
+            <span id="mock-stat-streak" class="mock-stat-val">0</span>
+          </div>
+          <div class="mock-stat-card">
+            <span class="mock-stat-label">最佳連勝</span>
+            <span id="mock-stat-best-streak" class="mock-stat-val">0</span>
+          </div>
+        </div>
+
+        <div class="controls-group">
+          <button id="btn-mock-start" type="button" class="btn primary" style="padding:10px 20px;font-size:15px;">🎲 隨機抽 1 題開始模擬訓練</button>
+          <button id="btn-mock-reset-stats" type="button" class="btn danger">重置戰績統計</button>
+        </div>
+      </div>
+    </div><!-- /#subject-mock -->
   </div>
 
   <div id="floating-ghost" class="floating-ghost"></div>
@@ -4041,8 +4294,43 @@
       };
     }
 
+    let diskMockCallback = null;
+
+    function startDiskMockChallenge(opts) {
+      stopAnimation();
+      diskMockCallback = opts && typeof opts.onResult === 'function' ? opts.onResult : null;
+      appMode = 'challenge';
+      challengeState.view = 'play';
+      challengeState.level = 15;
+      challengeState.puzzle = generatePuzzle(15);
+      challengeState.userHead = null;
+      challengeState.userSteps = [];
+      challengeState.nextId = 1;
+      challengeState.undoStack = [];
+      challengeState.canvasMode = 'auto';
+      challengeState.selectedNode = null;
+      challengeState.gradeResult = null;
+      challengeState.showSolution = false;
+      challengeState.wrongAttempts = 0;
+      challengeState.hintsUsed = 0;
+      challengeState.viewedSolution = false;
+      challengeState.passedThisPuzzle = false;
+      challengeState.resetConfirmArmed = false;
+      hoverTrack = null;
+      hoverNodeKey = null;
+      renderAll();
+    }
+
+    function endDiskMockChallenge() {
+      diskMockCallback = null;
+      stopAnimation();
+      challengeState.view = 'map';
+      renderAll();
+    }
+
     // 嚴格檢查不可跳關：僅允許進入 <= unlockedLevel 的關卡
     function startChallengeLevel(levelNum) {
+      diskMockCallback = null;
       if (levelNum > challengeState.unlockedLevel) {
         showMapToast(`第 ${levelNum} 關尚未解鎖！必須先通過第 ${challengeState.unlockedLevel} 關。`);
         return;
@@ -4153,6 +4441,17 @@
 
       const failWith = (firstWrongIdx, fullMsg, stepOnlyMsg, minimalMsg) => {
         challengeState.wrongAttempts += 1;
+        if (diskMockCallback) {
+          challengeState.gradeResult = {
+            passed: false,
+            type: 'error',
+            firstWrongIdx: -1,
+            message: '答案尚未正確（模擬訓練無提示，不揭露錯誤步驟，請自行排查）。'
+          };
+          renderAll();
+          diskMockCallback({ passed: false });
+          return;
+        }
         let msg;
         if (profile.gradeDetail === 'full') msg = fullMsg;
         else if (profile.gradeDetail === 'stepOnly') msg = stepOnlyMsg;
@@ -4225,6 +4524,18 @@
       }
 
       // 過關！計算星等（1~3 星）並解鎖下一關
+      if (diskMockCallback) {
+        challengeState.gradeResult = {
+          passed: true,
+          type: 'success',
+          firstWrongIdx: -1,
+          earnedStars: 3,
+          message: `✓ 模擬訓練通過！總移動磁柱數 = ${expected.totalSeek}`
+        };
+        renderAll();
+        diskMockCallback({ passed: true });
+        return;
+      }
       let earnedStars = 3;
       if (challengeState.viewedSolution || challengeState.wrongAttempts >= 3) earnedStars = 1;
       else if (challengeState.wrongAttempts > 0 || challengeState.hintsUsed > 0) earnedStars = 2;
@@ -5531,7 +5842,7 @@
     renderAll();
 
     // =========================================================
-    // 頂層六主主題切換（磁碟排程 / 程式流程控制 / 網路通訊 / 資訊安全 / 電子商務 / 演算法）
+    // 頂層七模式切換（磁碟排程 / 程式流程控制 / 網路通訊 / 資訊安全 / 電子商務 / 演算法 / 模擬訓練）
     // =========================================================
     const subjectDiskEl = document.getElementById('subject-disk');
     const subjectFlowEl = document.getElementById('subject-flow');
@@ -5539,14 +5850,20 @@
     const subjectSecEl = document.getElementById('subject-sec');
     const subjectEcomEl = document.getElementById('subject-ecom');
     const subjectAlgoEl = document.getElementById('subject-algo');
+    const subjectMockEl = document.getElementById('subject-mock');
     const btnSubjectDisk = document.getElementById('btn-subject-disk');
     const btnSubjectFlow = document.getElementById('btn-subject-flow');
     const btnSubjectNet = document.getElementById('btn-subject-net');
     const btnSubjectSec = document.getElementById('btn-subject-sec');
     const btnSubjectEcom = document.getElementById('btn-subject-ecom');
     const btnSubjectAlgo = document.getElementById('btn-subject-algo');
+    const btnSubjectMock = document.getElementById('btn-subject-mock');
 
-    function switchSubject(subj) {
+    function switchSubject(subj, opts) {
+      const keepMockTab = Boolean(opts && opts.keepMockTab);
+      if (!keepMockTab && window.MockTraining && typeof window.MockTraining.isActive === 'function' && window.MockTraining.isActive()) {
+        window.MockTraining.exitMock(false);
+      }
       stopAnimation();
       if (subj !== 'flow' && window.FlowchartModule && typeof window.FlowchartModule.redockCodeCard === 'function') {
         window.FlowchartModule.redockCodeCard();
@@ -5557,24 +5874,34 @@
       subjectSecEl.classList.toggle('hidden', subj !== 'sec');
       subjectEcomEl.classList.toggle('hidden', subj !== 'ecom');
       subjectAlgoEl.classList.toggle('hidden', subj !== 'algo');
-      btnSubjectDisk.classList.toggle('active', subj === 'disk');
-      btnSubjectFlow.classList.toggle('active', subj === 'flow');
-      btnSubjectNet.classList.toggle('active', subj === 'net');
-      btnSubjectSec.classList.toggle('active', subj === 'sec');
-      btnSubjectEcom.classList.toggle('active', subj === 'ecom');
-      btnSubjectAlgo.classList.toggle('active', subj === 'algo');
-      btnSubjectDisk.setAttribute('aria-selected', String(subj === 'disk'));
-      btnSubjectFlow.setAttribute('aria-selected', String(subj === 'flow'));
-      btnSubjectNet.setAttribute('aria-selected', String(subj === 'net'));
-      btnSubjectSec.setAttribute('aria-selected', String(subj === 'sec'));
-      btnSubjectEcom.setAttribute('aria-selected', String(subj === 'ecom'));
-      btnSubjectAlgo.setAttribute('aria-selected', String(subj === 'algo'));
+      subjectMockEl.classList.toggle('hidden', subj !== 'mock');
+
+      const tabKey = keepMockTab ? 'mock' : subj;
+      btnSubjectDisk.classList.toggle('active', tabKey === 'disk');
+      btnSubjectFlow.classList.toggle('active', tabKey === 'flow');
+      btnSubjectNet.classList.toggle('active', tabKey === 'net');
+      btnSubjectSec.classList.toggle('active', tabKey === 'sec');
+      btnSubjectEcom.classList.toggle('active', tabKey === 'ecom');
+      btnSubjectAlgo.classList.toggle('active', tabKey === 'algo');
+      btnSubjectMock.classList.toggle('active', tabKey === 'mock');
+
+      btnSubjectDisk.setAttribute('aria-selected', String(tabKey === 'disk'));
+      btnSubjectFlow.setAttribute('aria-selected', String(tabKey === 'flow'));
+      btnSubjectNet.setAttribute('aria-selected', String(tabKey === 'net'));
+      btnSubjectSec.setAttribute('aria-selected', String(tabKey === 'sec'));
+      btnSubjectEcom.setAttribute('aria-selected', String(tabKey === 'ecom'));
+      btnSubjectAlgo.setAttribute('aria-selected', String(tabKey === 'algo'));
+      btnSubjectMock.setAttribute('aria-selected', String(tabKey === 'mock'));
+
       if (subj === 'flow' && window.FlowchartModule) window.FlowchartModule.render();
       if (subj === 'net' && window.NetworkModule) window.NetworkModule.render();
       if (subj === 'sec' && window.SecurityModule) window.SecurityModule.render();
       if (subj === 'ecom' && window.EcommerceModule) window.EcommerceModule.render();
       if (subj === 'algo' && window.AlgorithmModule) window.AlgorithmModule.render();
+      if (subj === 'mock' && window.MockTraining) window.MockTraining.render();
     }
+
+    window.switchSubject = switchSubject;
 
     btnSubjectDisk.addEventListener('click', () => switchSubject('disk'));
     btnSubjectFlow.addEventListener('click', () => switchSubject('flow'));
@@ -5582,10 +5909,13 @@
     btnSubjectSec.addEventListener('click', () => switchSubject('sec'));
     btnSubjectEcom.addEventListener('click', () => switchSubject('ecom'));
     btnSubjectAlgo.addEventListener('click', () => switchSubject('algo'));
+    btnSubjectMock.addEventListener('click', () => switchSubject('mock'));
 
     window.DiskModule = {
       reloadFromStorage: reloadDiskProgressFromStorage,
-      render: renderAll
+      render: renderAll,
+      startMockChallenge: startDiskMockChallenge,
+      endMockChallenge: endDiskMockChallenge
     };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js"></script>
@@ -5594,6 +5924,7 @@
   <script src="security.js"></script>
   <script src="ecommerce.js"></script>
   <script src="algorithm.js"></script>
+  <script src="mock.js"></script>
   <script src="quiz.js"></script>
   <script src="auth.js"></script>
   <script>
@@ -5602,6 +5933,7 @@
     if (window.SecurityModule) window.SecurityModule.init();
     if (window.EcommerceModule) window.EcommerceModule.init();
     if (window.AlgorithmModule) window.AlgorithmModule.init();
+    if (window.MockTraining) window.MockTraining.init();
     if (window.StageQuiz) window.StageQuiz.init();
     if (window.CloudAuth) window.CloudAuth.init();
   </script>
