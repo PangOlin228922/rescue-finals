@@ -1841,15 +1841,17 @@
       .subject-tabs {
         order: 3;
         width: 100%;
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .subject-tab {
-        flex: 1;
         text-align: center;
-        padding: 8px 6px;
-        font-size: 12.5px;
+        padding: 8px 4px;
+        font-size: 12px;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .auth-nav-area {
@@ -2451,6 +2453,84 @@
       color: var(--text-muted);
     }
 
+    /* 章節內子分頁切換列（原核心模擬器 vs 課本重點流程圖） */
+    .chapter-subnav {
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border-color: #bfdbfe;
+    }
+
+    .chapter-subnav-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .chapter-subnav-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chapter-subtab {
+      appearance: none;
+      border: 1.5px solid var(--accent-border);
+      background: #ffffff;
+      color: var(--accent);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chapter-subtab:hover {
+      background: var(--accent-soft);
+    }
+
+    .chapter-subtab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .chapter-diagrams-root {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .subview-diagrams > :not(.chapter-subnav):not(.chapter-diagrams-root) {
+      display: none !important;
+    }
+
+    .subview-diagrams > .chapter-diagrams-root {
+      display: flex !important;
+    }
+
+    @media (max-width: 760px) {
+      .chapter-subnav {
+        padding: 8px 10px;
+      }
+      .chapter-subnav-tabs {
+        width: 100%;
+        display: flex;
+      }
+      .chapter-subtab {
+        flex: 1;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 12px;
+      }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2463,18 +2543,26 @@
         <span class="sub-tag">計算機概論六主題闖關</span>
       </div>
       <div class="subject-tabs" role="tablist" aria-label="學習主題切換">
-        <button id="btn-subject-disk" class="subject-tab active" role="tab">磁碟排程演算法</button>
-        <button id="btn-subject-flow" class="subject-tab" role="tab">程式流程控制</button>
-        <button id="btn-subject-net" class="subject-tab" role="tab">網路通訊</button>
-        <button id="btn-subject-sec" class="subject-tab" role="tab">資訊安全</button>
-        <button id="btn-subject-ecom" class="subject-tab" role="tab">電子商務</button>
-        <button id="btn-subject-algo" class="subject-tab" role="tab">演算法</button>
+        <button id="btn-subject-disk" class="subject-tab active" role="tab">Ch6 作業系統</button>
+        <button id="btn-subject-flow" class="subject-tab" role="tab">Ch7 程式語言</button>
+        <button id="btn-subject-net" class="subject-tab" role="tab">Ch8-9 網路</button>
+        <button id="btn-subject-sec" class="subject-tab" role="tab">Ch10 資訊安全</button>
+        <button id="btn-subject-ecom" class="subject-tab" role="tab">Ch11 電子商務</button>
+        <button id="btn-subject-algo" class="subject-tab" role="tab">Ch12 演算法</button>
       </div>
       <div id="auth-nav-area" class="auth-nav-area"></div>
     </div>
 
-    <!-- ==================== 主主題 A：磁碟排程演算法 ==================== -->
+    <!-- ==================== 主主題 A：Ch6 作業系統 ==================== -->
     <div id="subject-disk" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card chapter-subnav" data-subnav-for="subject-disk">
+      <span class="chapter-subnav-label">模式 1 · Ch6 作業系統</span>
+      <div class="chapter-subnav-tabs">
+        <button type="button" class="chapter-subtab active" data-subview="main">6-10 磁碟排程演算法</button>
+        <button type="button" class="chapter-subtab" data-subview="diagrams" data-pack="ch6">Ch6 重點流程圖（4 題）</button>
+      </div>
+    </div>
+    <div id="ch6-diagrams-root" class="chapter-diagrams-root"></div>
     <!-- 頂部：模式切換與演算法分頁 -->
     <div class="card header-card">
       <div class="header-top">
@@ -2706,8 +2794,16 @@
     </div>
     </div><!-- /#subject-disk -->
 
-    <!-- ==================== 主主題 B：程式流程控制 ==================== -->
+    <!-- ==================== 主主題 B：Ch7 程式語言 ==================== -->
     <div id="subject-flow" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card chapter-subnav" data-subnav-for="subject-flow">
+        <span class="chapter-subnav-label">模式 2 · Ch7 程式語言</span>
+        <div class="chapter-subnav-tabs">
+          <button type="button" class="chapter-subtab active" data-subview="main">7-3-2 程式流程控制</button>
+          <button type="button" class="chapter-subtab" data-subview="diagrams" data-pack="ch7">Ch7 重點流程圖（3 題）</button>
+        </div>
+      </div>
+      <div id="ch7-diagrams-root" class="chapter-diagrams-root"></div>
       <!-- 流程控制標題與子模式切換 -->
       <div class="card header-card">
         <div class="header-top">
@@ -2840,8 +2936,16 @@
       </div>
     </div><!-- /#subject-flow -->
 
-    <!-- ==================== 主主題 C：網路通訊（OSI / 網路運作方式 / 拓樸 / 設備） ==================== -->
+    <!-- ==================== 主主題 C：Ch8-9 網路通訊與網際網路 ==================== -->
     <div id="subject-net" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card chapter-subnav" data-subnav-for="subject-net">
+        <span class="chapter-subnav-label">模式 3 · Ch8 & Ch9 網路與網際網路</span>
+        <div class="chapter-subnav-tabs">
+          <button type="button" class="chapter-subtab active" data-subview="main">Ch8 網路拓樸與 OSI</button>
+          <button type="button" class="chapter-subtab" data-subview="diagrams" data-pack="ch89">Ch9 重點流程圖（4 題）</button>
+        </div>
+      </div>
+      <div id="ch89-diagrams-root" class="chapter-diagrams-root"></div>
       <div class="card header-card">
         <div class="header-top">
           <div class="title-group">
@@ -2967,8 +3071,16 @@
       </div>
     </div><!-- /#subject-net -->
 
-    <!-- ==================== 主主題 D：資訊安全（對稱式／非對稱式加密／數位簽章） ==================== -->
+    <!-- ==================== 主主題 D：Ch10 資訊安全 ==================== -->
     <div id="subject-sec" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card chapter-subnav" data-subnav-for="subject-sec">
+        <span class="chapter-subnav-label">模式 4 · Ch10 資訊安全</span>
+        <div class="chapter-subnav-tabs">
+          <button type="button" class="chapter-subtab active" data-subview="main">10-5 加密與數位簽章闖關</button>
+          <button type="button" class="chapter-subtab" data-subview="diagrams" data-pack="ch10">Ch10 完整重點流程圖（6 題）</button>
+        </div>
+      </div>
+      <div id="ch10-diagrams-root" class="chapter-diagrams-root"></div>
       <div class="card header-card">
         <div class="header-top">
           <div class="title-group">
@@ -3090,8 +3202,16 @@
       </div>
     </div><!-- /#subject-sec -->
 
-    <!-- ==================== 主主題 E：電子商務（11-2 經營模式） ==================== -->
+    <!-- ==================== 主主題 E：Ch11 電子商務 ==================== -->
     <div id="subject-ecom" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card chapter-subnav" data-subnav-for="subject-ecom">
+        <span class="chapter-subnav-label">模式 5 · Ch11 電子商務</span>
+        <div class="chapter-subnav-tabs">
+          <button type="button" class="chapter-subtab active" data-subview="main">11-2 經營模式與 B2C 闖關</button>
+          <button type="button" class="chapter-subtab" data-subview="diagrams" data-pack="ch11">Ch11 完整付款與安全流程圖（6 題）</button>
+        </div>
+      </div>
+      <div id="ch11-diagrams-root" class="chapter-diagrams-root"></div>
       <div class="card header-card">
         <div class="header-top">
           <div class="title-group">
@@ -5594,6 +5714,7 @@
   <script src="security.js"></script>
   <script src="ecommerce.js"></script>
   <script src="algorithm.js"></script>
+  <script src="diagrams.js"></script>
   <script src="quiz.js"></script>
   <script src="auth.js"></script>
   <script>
@@ -5604,6 +5725,25 @@
     if (window.AlgorithmModule) window.AlgorithmModule.init();
     if (window.StageQuiz) window.StageQuiz.init();
     if (window.CloudAuth) window.CloudAuth.init();
+
+    // 模式 1~5 章節內「原互動模組 vs 教科書重點流程圖」切換邏輯（模式 6 依需求維持不動）
+    document.querySelectorAll('.chapter-subnav').forEach(nav => {
+      const subjectId = nav.dataset.subnavFor;
+      const subjectEl = document.getElementById(subjectId);
+      if (!subjectEl) return;
+      const tabs = nav.querySelectorAll('.chapter-subtab');
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.subview;
+          const packId = btn.dataset.pack;
+          tabs.forEach(t => t.classList.toggle('active', t === btn));
+          subjectEl.classList.toggle('subview-diagrams', view === 'diagrams');
+          if (view === 'diagrams' && packId && window.TextbookDiagrams) {
+            window.TextbookDiagrams.mountChapter(packId, `${packId}-diagrams-root`);
+          }
+        });
+      });
+    });
   </script>
 </body>
 </html>
