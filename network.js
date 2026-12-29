@@ -1532,8 +1532,9 @@
     mockCallback = opts && typeof opts.onResult === 'function' ? opts.onResult : null;
     state.subMode = 'challenge';
     state.view = 'play';
-    state.level = 15;
-    state.puzzle = generateNetworkPuzzle(15);
+    const targetLv = (opts && Number(opts.netLevel)) || 16;
+    state.level = targetLv;
+    state.puzzle = generateNetworkPuzzle(targetLv);
     if (state.puzzle.kind === 'topo') {
       state.challengeTopo = createEmptyTopoCanvas();
     } else {

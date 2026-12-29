@@ -611,8 +611,9 @@
     view = 'play';
     curLevel = 15;
     curPuzzle = buildPuzzle(15);
-    if (opts && opts.forceBoard === 'b2c_flow') {
-      while (curPuzzle.board !== 'b2c_flow') curPuzzle = buildPuzzle(15);
+    if (opts && opts.forceBoard) {
+      let guard = 0;
+      while (curPuzzle.board !== opts.forceBoard && guard++ < 40) curPuzzle = buildPuzzle(15);
     }
     activeBoard = curPuzzle.board;
     activeMirror = true;

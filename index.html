@@ -4145,7 +4145,7 @@
       return false;
     }
 
-    function generatePuzzle(level) {
+    function generatePuzzle(level, forcedAlgo = null) {
       const tier = getLevelTierMeta(level);
       let maxTrack, queueSize, algoPool, eventCount, insertPerEvent, trickyLevel;
 
@@ -4178,7 +4178,7 @@
         eventCount = Math.random() < 0.65 ? 2 : 1; insertPerEvent = Math.random() < 0.45 ? 2 : 1; trickyLevel = 5;
       }
 
-      const algo = pickRandom(algoPool);
+      const algo = (forcedAlgo && ALGO_META[forcedAlgo]) ? forcedAlgo : pickRandom(algoPool);
       const direction = (level <= 3 && algo !== 'FCFS') ? 'right' : (Math.random() < 0.5 ? 'right' : 'left');
       let head, values;
 
@@ -4302,7 +4302,7 @@
       appMode = 'challenge';
       challengeState.view = 'play';
       challengeState.level = 15;
-      challengeState.puzzle = generatePuzzle(15);
+      challengeState.puzzle = generatePuzzle(15, opts && opts.algo ? opts.algo : null);
       challengeState.userHead = null;
       challengeState.userSteps = [];
       challengeState.nextId = 1;

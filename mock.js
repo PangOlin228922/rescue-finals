@@ -1,19 +1,60 @@
 // =========================================================================
 // 第七模式：模擬訓練（Mock Training）
 // 從模式 1~6 隨機抽 1 題最高規格考題：無提示、無多餘教學內容、可含中性混淆資訊
+// 隱藏權重機制：每題預設權數 1，答對降低為當前 50%，抽題機率 = 該題權數 / 當前總權數
 // =========================================================================
 (function () {
   'use strict';
 
   const STORAGE_KEY = 'cs_mock_training_v1';
 
-  const MODE_POOL = [
-    { id: 'disk', name: '模式 1' },
-    { id: 'flow', name: '模式 2' },
-    { id: 'net',  name: '模式 3' },
-    { id: 'sec',  name: '模式 4' },
-    { id: 'ecom', name: '模式 5' },
-    { id: 'algo', name: '模式 6' }
+  // 模式 1~6 最高規格獨立題目池（每題預設權數 = 1）
+  const QUESTION_POOL = [
+    // 模式 1：磁碟排程（6 種演算法，Lv 15 最高規格）
+    { qid: 'disk:FCFS',   mode: 'disk', spec: { algo: 'FCFS' } },
+    { qid: 'disk:SSCF',   mode: 'disk', spec: { algo: 'SSCF' } },
+    { qid: 'disk:SCAN',   mode: 'disk', spec: { algo: 'SCAN' } },
+    { qid: 'disk:C-SCAN', mode: 'disk', spec: { algo: 'C-SCAN' } },
+    { qid: 'disk:LOOK',   mode: 'disk', spec: { algo: 'LOOK' } },
+    { qid: 'disk:C-LOOK', mode: 'disk', spec: { algo: 'C-LOOK' } },
+
+    // 模式 2：程式流程控制（5 種最高難度控制結構模板）
+    { qid: 'flow:hard0', mode: 'flow', spec: { hardIdx: 0 } },
+    { qid: 'flow:hard1', mode: 'flow', spec: { hardIdx: 1 } },
+    { qid: 'flow:hard2', mode: 'flow', spec: { hardIdx: 2 } },
+    { qid: 'flow:hard3', mode: 'flow', spec: { hardIdx: 3 } },
+    { qid: 'flow:hard4', mode: 'flow', spec: { hardIdx: 4 } },
+
+    // 模式 3：網路通訊（6 種 Lv 16+ 極限循環題型）
+    { qid: 'net:lv16', mode: 'net', spec: { netLevel: 16 } },
+    { qid: 'net:lv17', mode: 'net', spec: { netLevel: 17 } },
+    { qid: 'net:lv18', mode: 'net', spec: { netLevel: 18 } },
+    { qid: 'net:lv19', mode: 'net', spec: { netLevel: 19 } },
+    { qid: 'net:lv20', mode: 'net', spec: { netLevel: 20 } },
+    { qid: 'net:lv21', mode: 'net', spec: { netLevel: 21 } },
+
+    // 模式 4：資訊安全（4 種核心加密與簽章題型，發收端隨機互換）
+    { qid: 'sec:symmetric',       mode: 'sec', spec: { secKind: 'symmetric' } },
+    { qid: 'sec:asymmetric_conf', mode: 'sec', spec: { secKind: 'asymmetric_conf' } },
+    { qid: 'sec:asymmetric_auth', mode: 'sec', spec: { secKind: 'asymmetric_auth' } },
+    { qid: 'sec:signature_full',  mode: 'sec', spec: { secKind: 'signature_full' } },
+
+    // 模式 5：電子商務（3 種最高規格鏡像畫布題型）
+    { qid: 'ecom:ecosystem',  mode: 'ecom', spec: { forceBoard: 'ecosystem' } },
+    { qid: 'ecom:b2c_flow',   mode: 'ecom', spec: { forceBoard: 'b2c_flow' } },
+    { qid: 'ecom:case_match', mode: 'ecom', spec: { forceBoard: 'case_match' } },
+
+    // 模式 6：演算法（10 題 Tier 3 最高階追蹤與複雜度計算題）
+    { qid: 'algo:a21', mode: 'algo', spec: { algoId: 'a21' } },
+    { qid: 'algo:a22', mode: 'algo', spec: { algoId: 'a22' } },
+    { qid: 'algo:a23', mode: 'algo', spec: { algoId: 'a23' } },
+    { qid: 'algo:a24', mode: 'algo', spec: { algoId: 'a24' } },
+    { qid: 'algo:a25', mode: 'algo', spec: { algoId: 'a25' } },
+    { qid: 'algo:a26', mode: 'algo', spec: { algoId: 'a26' } },
+    { qid: 'algo:a27', mode: 'algo', spec: { algoId: 'a27' } },
+    { qid: 'algo:a28', mode: 'algo', spec: { algoId: 'a28' } },
+    { qid: 'algo:a29', mode: 'algo', spec: { algoId: 'a29' } },
+    { qid: 'algo:a30', mode: 'algo', spec: { algoId: 'a30' } }
   ];
 
   // 中性混淆背景資訊（與考題解答完全無關，且絕不洩露任何解題提示）
@@ -55,12 +96,13 @@
     passed: 0,
     firstTryPass: 0,
     streak: 0,
-    bestStreak: 0
+    bestStreak: 0,
+    weights: {} // 隱藏權重表：{ [qid]: number }，預設 1，答對乘以 0.5
   };
 
   let active = false;
   let currentMode = null;
-  let lastMode = null;
+  let currentQid = null;
   let roundNo = 0;
   let roundAttempts = 0;
   let roundFinished = false;
@@ -69,17 +111,54 @@
 
   const el = {};
 
+  function getWeight(qid) {
+    const w = stats.weights && typeof stats.weights[qid] === 'number' ? stats.weights[qid] : 1;
+    return (Number.isFinite(w) && w > 0) ? w : 1;
+  }
+
+  function decayWeightOnPass(qid) {
+    if (!qid) return;
+    if (!stats.weights || typeof stats.weights !== 'object') stats.weights = {};
+    stats.weights[qid] = getWeight(qid) * 0.5;
+  }
+
+  // 抽題公式：P(i) = w_i / Σ w_j
+  function pickWeightedQuestion(forceMode = null) {
+    const pool = forceMode ? QUESTION_POOL.filter(q => q.mode === forceMode) : QUESTION_POOL;
+    const list = pool.length ? pool : QUESTION_POOL;
+    let totalWeight = 0;
+    for (let i = 0; i < list.length; i++) {
+      totalWeight += getWeight(list[i].qid);
+    }
+    if (!(totalWeight > 0)) return list[Math.floor(Math.random() * list.length)];
+
+    let r = Math.random() * totalWeight;
+    for (let i = 0; i < list.length; i++) {
+      r -= getWeight(list[i].qid);
+      if (r < 0) return list[i];
+    }
+    return list[list.length - 1];
+  }
+
   function loadStats() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
+        const cleanWeights = {};
+        if (p.weights && typeof p.weights === 'object') {
+          Object.entries(p.weights).forEach(([k, v]) => {
+            const num = Number(v);
+            if (Number.isFinite(num) && num > 0) cleanWeights[k] = num;
+          });
+        }
         stats = {
           attempted: Math.max(0, Number(p.attempted) || 0),
           passed: Math.max(0, Number(p.passed) || 0),
           firstTryPass: Math.max(0, Number(p.firstTryPass) || 0),
           streak: Math.max(0, Number(p.streak) || 0),
-          bestStreak: Math.max(0, Number(p.bestStreak) || 0)
+          bestStreak: Math.max(0, Number(p.bestStreak) || 0),
+          weights: cleanWeights
         };
       }
     } catch (_) {}
@@ -112,12 +191,6 @@
     }, 500);
   }
 
-  function pickRandomMode() {
-    const candidates = MODE_POOL.filter(m => m.id !== lastMode);
-    const chosen = candidates[Math.floor(Math.random() * candidates.length)] || MODE_POOL[0];
-    return chosen.id;
-  }
-
   function getDecoyNote(modeId) {
     const arr = DECOY_NOTES[modeId] || [];
     if (!arr.length) return '';
@@ -139,6 +212,7 @@
       mod.endMockChallenge();
     }
     currentMode = null;
+    currentQid = null;
   }
 
   function renderDashboard() {
@@ -175,13 +249,15 @@
       if (roundAttempts === 1) stats.firstTryPass += 1;
       stats.streak += 1;
       if (stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+      // 隱藏權重機制：答對後該題權數降為當前 50%
+      decayWeightOnPass(currentQid);
       saveStats();
       renderDashboard();
       const elapsed = formatDuration(Date.now() - startTimeMs);
       setBannerResult('success', `✓ 模擬訓練通過！耗時 ${elapsed}（嘗試 ${roundAttempts} 次）`, true);
       el.banner?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else if (res && res.final) {
-      // 單選題（模式 6）作答一次即定勝負
+      // 單選題（模式 6）作答一次即定勝負（答錯權重不降）
       roundFinished = true;
       stopTimer();
       stats.attempted += 1;
@@ -197,10 +273,11 @@
     }
   }
 
-  function startRandomQuestion(forceMode = null) {
+  function startRandomQuestion(forceMode = null, extraOpts = null) {
     endActiveModuleMock();
 
-    const modeId = forceMode || pickRandomMode();
+    const picked = pickWeightedQuestion(forceMode);
+    const modeId = picked.mode;
     const modMap = {
       disk: window.DiskModule,
       flow: window.FlowchartModule,
@@ -214,7 +291,7 @@
 
     active = true;
     currentMode = modeId;
-    lastMode = modeId;
+    currentQid = picked.qid;
     roundNo += 1;
     roundAttempts = 0;
     roundFinished = false;
@@ -231,10 +308,10 @@
       window.switchSubject(modeId, { keepMockTab: true });
     }
 
-    mod.startMockChallenge({
+    mod.startMockChallenge(Object.assign({}, picked.spec, extraOpts || {}, {
       onResult: handleMockResult,
       decoyNote: el.decoyNote ? el.decoyNote.textContent : ''
-    });
+    }));
   }
 
   function exitMock(switchToMockDashboard = true) {
@@ -280,7 +357,7 @@
     el.btnExitMock?.addEventListener('click', () => exitMock(true));
     el.btnResetStats?.addEventListener('click', () => {
       if (!confirm('確定要重置模擬訓練戰績統計嗎？')) return;
-      stats = { attempted: 0, passed: 0, firstTryPass: 0, streak: 0, bestStreak: 0 };
+      stats = { attempted: 0, passed: 0, firstTryPass: 0, streak: 0, bestStreak: 0, weights: {} };
       saveStats();
       renderDashboard();
     });

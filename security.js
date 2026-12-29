@@ -904,6 +904,12 @@
     view = 'play';
     curLevel = 15;
     curPuzzle = buildPuzzle(15);
+    if (opts && opts.secKind) {
+      let guard = 0;
+      while (curPuzzle.kind !== opts.secKind && guard++ < 40) {
+        curPuzzle = buildPuzzle(15);
+      }
+    }
     wrongAttempts = 0;
     hintsUsed = 0;
     showSolution = false;

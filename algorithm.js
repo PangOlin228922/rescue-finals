@@ -567,7 +567,8 @@
     view = 'play';
     curLevel = 15;
     const hardPool = ALGO_QUESTIONS.filter((q) => q.tier === 3);
-    const picked = hardPool[Math.floor(Math.random() * hardPool.length)] || ALGO_QUESTIONS[0];
+    const forced = (opts && opts.algoId) ? hardPool.find((q) => q.id === opts.algoId) : null;
+    const picked = forced || hardPool[Math.floor(Math.random() * hardPool.length)] || ALGO_QUESTIONS[0];
     const indexed = picked.options.map((text, idx) => ({ text, isAns: idx === picked.answer }));
     const mixed = shuffle(indexed);
     questions = [{

@@ -144,7 +144,7 @@
   // =========================================================
   // 無限關卡 C 語言程式流程控制題目生成器
   // =========================================================
-  function generateFlowPuzzle(level) {
+  function generateFlowPuzzle(level, forcedHardIdx = null) {
     const tier = getFlowTierMeta(level);
     const condPairs = [
       ['x > 0', 'x % 2 == 0', 'sum += x', 'count++', 'x = 0'],
@@ -485,6 +485,9 @@
       )
     ];
 
+    if (typeof forcedHardIdx === 'number' && forcedHardIdx >= 0) {
+      return hardTemplates[forcedHardIdx % hardTemplates.length]();
+    }
     return pick(level <= 14 ? hardTemplates : [...hardTemplates, ...midTemplates])();
   }
 
@@ -1119,7 +1122,7 @@
     state.subMode = 'challenge';
     state.view = 'play';
     state.level = 15;
-    state.puzzle = generateFlowPuzzle(15);
+    state.puzzle = generateFlowPuzzle(15, (opts && typeof opts.hardIdx === 'number') ? opts.hardIdx : null);
     state.challengeCanvas = {
       nodes: [
         { id: 'start', key: 'start', label: '開始', style: 'terminal', x: 440, y: 44, fixed: true },
