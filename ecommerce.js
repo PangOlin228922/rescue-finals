@@ -111,6 +111,15 @@
     }));
   }
 
+  // B2C 模擬訓練自拉箭頭標準答案（5 條有向箭頭 ＋ 步驟編號 1~5 ＋ 動作內容）
+  const B2C_EXPECTED_ARROWS = [
+    { from: 'r_consumer',  to: 'r_store',     stepNum: 1, action: 's1_raw' },
+    { from: 'r_store',     to: 'r_logistics', stepNum: 2, action: 's2_raw' },
+    { from: 'r_logistics', to: 'r_consumer',  stepNum: 3, action: 's3_raw' },
+    { from: 'r_store',     to: 'r_bank',      stepNum: 4, action: 's4_raw' },
+    { from: 'r_bank',      to: 'r_consumer',  stepNum: 5, action: 's5_raw' }
+  ];
+
   // 建立「B2C 五步驟運作流程圖（Page 6）」的槽位定義
   function makeB2CFlowSlots(withNumbers = true, lockRoles = true) {
     const p = withNumbers ? 'num' : 'raw';
@@ -427,6 +436,13 @@
   let gradeResult = null;
 
   let selectedToken = null; // 輕點選中的晶片代碼，方便點槽位直接填入
+  let manualArrowMode = false; // 模擬訓練 B2C 流程圖：須自行拉箭頭並填寫步驟編號(1~5)與動作
+  let userArrows = []; // [{ id, from, to, stepNum, action }]
+  let nextArrowId = 1;
+  let selectedArrowId = null;
+  let arrowConnectMode = false;
+  let arrowConnectFrom = null;
+  let portDrag = null; // { fromId, curX, curY }
   let undoStack = [];
   let dragState = null; // { token, startX, startY, moved }
   let initialized = false;
@@ -463,16 +479,24 @@
   }
 
   function pushUndo() {
-    undoStack.push(slots.map((s) => s.value));
+    undoStack.push({
+      slotVals: slots.map((s) => s.value),
+      arrows: userArrows.map((a) => ({ ...a })),
+      nextArrowId
+    });
     if (undoStack.length > 40) undoStack.shift();
   }
 
   function restoreUndo() {
     if (!undoStack.length) return;
-    const vals = undoStack.pop();
+    const prev = undoStack.pop();
     slots.forEach((s, i) => {
-      if (!s.locked) s.value = vals[i];
+      if (!s.locked) s.value = prev.slotVals[i];
     });
+    userArrows = prev.arrows.map((a) => ({ ...a }));
+    nextArrowId = prev.nextArrowId;
+    selectedArrowId = null;
+    arrowConnectFrom = null;
     gradeResult = null;
     render();
   }
@@ -482,6 +506,44 @@
     slots.forEach((s) => {
       if (!s.locked) s.value = null;
     });
+    userArrows = [];
+    selectedArrowId = null;
+    arrowConnectFrom = null;
+    gradeResult = null;
+    render();
+  }
+
+  function addManualArrow(fromId, toId) {
+    if (!manualArrowMode || !fromId || !toId || fromId === toId) return;
+    if (userArrows.some((a) => a.from === fromId && a.to === toId)) {
+      const ex = userArrows.find((a) => a.from === fromId && a.to === toId);
+      selectedArrowId = ex ? ex.id : null;
+      render();
+      return;
+    }
+    pushUndo();
+    const arrow = { id: 'ecom_a_' + nextArrowId++, from: fromId, to: toId, stepNum: null, action: null };
+    userArrows.push(arrow);
+    selectedArrowId = arrow.id;
+    selectedToken = null;
+    gradeResult = null;
+    render();
+  }
+
+  function deleteManualArrow(arrowId) {
+    if (!arrowId) return;
+    pushUndo();
+    userArrows = userArrows.filter((a) => a.id !== arrowId);
+    if (selectedArrowId === arrowId) selectedArrowId = null;
+    gradeResult = null;
+    render();
+  }
+
+  function updateSelectedArrow(patch) {
+    const a = userArrows.find((x) => x.id === selectedArrowId);
+    if (!a) return;
+    pushUndo();
+    Object.assign(a, patch);
     gradeResult = null;
     render();
   }
@@ -500,6 +562,11 @@
     freeBoard = boardKind;
     activeBoard = boardKind;
     activeMirror = false;
+    manualArrowMode = false;
+    userArrows = [];
+    selectedArrowId = null;
+    arrowConnectMode = false;
+    arrowConnectFrom = null;
     undoStack = [];
     selectedToken = null;
     gradeResult = null;
@@ -544,10 +611,37 @@
     view = 'play';
     curLevel = 15;
     curPuzzle = buildPuzzle(15);
+    if (opts && opts.forceBoard === 'b2c_flow') {
+      while (curPuzzle.board !== 'b2c_flow') curPuzzle = buildPuzzle(15);
+    }
     activeBoard = curPuzzle.board;
     activeMirror = true;
-    slots = curPuzzle.slots.map((s) => ({ ...s, locked: false, value: null }));
-    dockGroups = curPuzzle.dockGroups;
+    userArrows = [];
+    selectedArrowId = null;
+    arrowConnectMode = false;
+    arrowConnectFrom = null;
+    portDrag = null;
+
+    if (curPuzzle.board === 'b2c_flow') {
+      // 模擬訓練 B2C 流程圖：移除預設箭頭與步驟槽，改由使用者自行拉箭頭並填寫「步驟編號 1~5 ＋ 步驟動作」
+      manualArrowMode = true;
+      curPuzzle = {
+        ...curPuzzle,
+        title: '模擬訓練：B2C 運作流程（自拉箭頭 ＋ 步驟編號與內容）',
+        desc: '請先填入 4 個參與角色，接著從角色邊緣藍點（或使用「拉箭頭工具」）自行拉出全部 5 條有向流程箭頭，並為每條箭頭設定正確的「步驟編號（1～5）」與「步驟內容」！'
+      };
+      slots = curPuzzle.slots
+        .filter((s) => s.cat === 'role')
+        .map((s) => ({ ...s, locked: false, value: null }));
+      dockGroups = [
+        { title: 'B2C 參與角色', tokens: ['consumer', 'store', 'logistics', 'bank'] }
+      ];
+    } else {
+      manualArrowMode = false;
+      slots = curPuzzle.slots.map((s) => ({ ...s, locked: false, value: null }));
+      dockGroups = curPuzzle.dockGroups;
+    }
+
     wrongAttempts = 0;
     hintsUsed = 0;
     showSolution = false;
@@ -561,12 +655,24 @@
 
   function endMockChallenge() {
     mockCallback = null;
+    manualArrowMode = false;
+    userArrows = [];
+    selectedArrowId = null;
+    arrowConnectMode = false;
+    arrowConnectFrom = null;
+    portDrag = null;
     view = 'map';
     render();
   }
 
   function startLevel(level) {
     mockCallback = null;
+    manualArrowMode = false;
+    userArrows = [];
+    selectedArrowId = null;
+    arrowConnectMode = false;
+    arrowConnectFrom = null;
+    portDrag = null;
     if (level > campaign.unlockedLevel) {
       showMapToast(`第 ${level} 關尚未解鎖，請先通過第 ${campaign.unlockedLevel} 關！`);
       return;
@@ -628,7 +734,21 @@
     const emptyCount = editable.filter((s) => !s.value).length;
     const wrongSlots = editable.filter((s) => s.value && s.value !== s.expect);
 
-    if (emptyCount === 0 && wrongSlots.length === 0) {
+    let arrowsOk = true;
+    if (manualArrowMode) {
+      const exactCount = userArrows.length === B2C_EXPECTED_ARROWS.length;
+      const allMatched = B2C_EXPECTED_ARROWS.every((exp) =>
+        userArrows.some((a) =>
+          a.from === exp.from &&
+          a.to === exp.to &&
+          Number(a.stepNum) === exp.stepNum &&
+          a.action === exp.action
+        )
+      );
+      arrowsOk = exactCount && allMatched;
+    }
+
+    if (emptyCount === 0 && wrongSlots.length === 0 && arrowsOk) {
       if (mockCallback) {
         levelCleared = true;
         gradeResult = { type: 'success', text: '✓ 模擬訓練通過！' };
@@ -797,7 +917,7 @@
         stroke: '#0d9488', 'stroke-width': 2.6,
         'marker-start': 'url(#ecom-arrow-start)', 'marker-end': 'url(#ecom-arrow-end)'
       }));
-    } else if (activeBoard === 'b2c_flow') {
+    } else if (activeBoard === 'b2c_flow' && !manualArrowMode) {
       // 1. 消費者 → 網路商店（中橫線）
       g.appendChild(svgEl('line', {
         x1: 198, y1: 280, x2: 680, y2: 280,
@@ -823,6 +943,103 @@
         d: 'M 368 76 Q 190 92, 145 234',
         fill: 'none', stroke: '#0d9488', 'stroke-width': 2.6, 'marker-end': 'url(#ecom-arrow-end)'
       }));
+    } else if (activeBoard === 'b2c_flow' && manualArrowMode) {
+      // 模擬訓練模式：不預先畫任何箭頭，改繪製使用者自行拉出的有向箭頭與步驟標籤
+      userArrows.forEach((a) => {
+        const s1 = slots.find((s) => s.id === a.from);
+        const s2 = slots.find((s) => s.id === a.to);
+        if (!s1 || !s2) return;
+        const isSel = selectedArrowId === a.id;
+        const strokeCol = isSel ? '#2563eb' : '#0d9488';
+
+        // 課本標準 4 條外弧與 1 條橫線採用經典弧形，其餘任意組合自動微彎避免正反重疊
+        const pairKey = `${a.from}->${a.to}`;
+        const presetPaths = {
+          'r_consumer->r_store':     { d: 'M 196 280 Q 440 280, 682 280', lx: 440, ly: 256 },
+          'r_store->r_consumer':     { d: 'M 684 294 Q 440 322, 198 294', lx: 440, ly: 326 },
+          'r_store->r_logistics':    { d: 'M 735 324 Q 690 470, 512 490', lx: 645, ly: 422 },
+          'r_logistics->r_store':    { d: 'M 510 472 Q 645 430, 712 324', lx: 602, ly: 392 },
+          'r_logistics->r_consumer': { d: 'M 368 490 Q 190 470, 145 326', lx: 235, ly: 422 },
+          'r_consumer->r_logistics': { d: 'M 168 324 Q 235 430, 370 472', lx: 278, ly: 392 },
+          'r_store->r_bank':         { d: 'M 735 236 Q 690 92, 512 76',   lx: 645, ly: 142 },
+          'r_bank->r_store':         { d: 'M 510 94 Q 645 132, 712 236',  lx: 602, ly: 174 },
+          'r_bank->r_consumer':      { d: 'M 368 76 Q 190 92, 145 234',   lx: 235, ly: 142 },
+          'r_consumer->r_bank':      { d: 'M 168 236 Q 235 132, 370 94',  lx: 278, ly: 174 }
+        };
+
+        let pathD, lx, ly;
+        if (presetPaths[pairKey]) {
+          pathD = presetPaths[pairKey].d;
+          lx = presetPaths[pairKey].lx;
+          ly = presetPaths[pairKey].ly;
+        } else {
+          const dx = s2.x - s1.x;
+          const dy = s2.y - s1.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const nx = -dy / dist;
+          const ny = dx / dist;
+          const x1 = s1.x + (dx / dist) * (s1.w / 2 + 4);
+          const y1 = s1.y + (dy / dist) * (s1.h / 2 + 4);
+          const x2 = s2.x - (dx / dist) * (s2.w / 2 + 8);
+          const y2 = s2.y - (dy / dist) * (s2.h / 2 + 8);
+          const cx = (x1 + x2) / 2 + nx * 36;
+          const cy = (y1 + y2) / 2 + ny * 36;
+          pathD = `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          lx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+          ly = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+        }
+
+        const ag = svgEl('g', {
+          class: 'ecom-manual-arrow',
+          'data-arrow-id': a.id,
+          style: 'cursor:pointer;'
+        });
+        ag.appendChild(svgEl('path', {
+          d: pathD, fill: 'none', stroke: 'transparent', 'stroke-width': 18
+        }));
+        ag.appendChild(svgEl('path', {
+          d: pathD, fill: 'none', stroke: strokeCol,
+          'stroke-width': isSel ? 3.4 : 2.6,
+          'marker-end': isSel ? 'url(#ecom-arrow-sel)' : 'url(#ecom-arrow-end)'
+        }));
+
+        // 步驟編號 + 步驟內容標籤膠囊
+        const actLabel = a.action && TOKEN_DEFS[a.action] ? TOKEN_DEFS[a.action].label : '';
+        let badgeTxt = '點此設定步驟';
+        if (a.stepNum && actLabel) badgeTxt = `${a.stepNum}. ${actLabel}`;
+        else if (a.stepNum) badgeTxt = `${a.stepNum}. (未選動作)`;
+        else if (actLabel) badgeTxt = `?. ${actLabel}`;
+
+        const bw = Math.max(104, badgeTxt.length * 11 + 18);
+        const bh = 28;
+        const complete = Boolean(a.stepNum && actLabel);
+        ag.appendChild(svgEl('rect', {
+          x: lx - bw / 2, y: ly - bh / 2, width: bw, height: bh, rx: 7,
+          fill: isSel ? '#eff6ff' : (complete ? '#ffffff' : '#fffbeb'),
+          stroke: isSel ? '#2563eb' : (complete ? '#0d9488' : '#d97706'),
+          'stroke-width': isSel ? 2.2 : 1.5
+        }));
+        const bt = svgEl('text', {
+          x: lx, y: ly + 4.5,
+          'text-anchor': 'middle', 'font-size': 12, 'font-weight': 800,
+          fill: isSel ? '#1d4ed8' : (complete ? '#0f172a' : '#92400e')
+        });
+        bt.textContent = badgeTxt;
+        ag.appendChild(bt);
+        g.appendChild(ag);
+      });
+
+      // 即時拖曳拉箭頭預覽虛線
+      if (portDrag) {
+        const src = slots.find((s) => s.id === portDrag.fromId);
+        if (src) {
+          g.appendChild(svgEl('line', {
+            x1: src.x, y1: src.y, x2: portDrag.curX, y2: portDrag.curY,
+            stroke: '#2563eb', 'stroke-width': 2.4, 'stroke-dasharray': '5,4',
+            'marker-end': 'url(#ecom-arrow-sel)', style: 'pointer-events:none;'
+          }));
+        }
+      }
     } else if (activeBoard === 'case_match') {
       // 供給者 ⇄ 交易對象 雙向箭頭
       g.appendChild(svgEl('line', {
@@ -912,6 +1129,32 @@
       g.appendChild(at);
     }
 
+    // 模擬訓練 B2C 自拉箭頭模式：在每個角色外框四邊顯示藍點連接埠，方便直接拖曳拉箭頭
+    if (manualArrowMode && slot.cat === 'role') {
+      const isConnSrc = arrowConnectFrom === slot.id;
+      if (isConnSrc) {
+        g.appendChild(svgEl('rect', {
+          x: x - 4, y: y - 4, width: slot.w + 8, height: slot.h + 8, rx: 14,
+          fill: 'none', stroke: '#2563eb', 'stroke-width': 2.5, 'stroke-dasharray': '5,3'
+        }));
+      }
+      const ports = [
+        { px: slot.x, py: y },
+        { px: slot.x, py: y + slot.h },
+        { px: x, py: slot.y },
+        { px: x + slot.w, py: slot.y }
+      ];
+      ports.forEach((pt) => {
+        g.appendChild(svgEl('circle', {
+          cx: pt.px, cy: pt.py, r: 6,
+          fill: '#ffffff', stroke: '#2563eb', 'stroke-width': 2.2,
+          class: 'ecom-port',
+          'data-port-slot': slot.id,
+          style: 'cursor:crosshair;'
+        }));
+      });
+    }
+
     return g;
   }
 
@@ -926,6 +1169,12 @@
     });
     mEnd.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#0d9488' }));
 
+    const mSel = svgEl('marker', {
+      id: 'ecom-arrow-sel', viewBox: '0 0 10 10', refX: 8.5, refY: 5,
+      markerWidth: 7, markerHeight: 7, orient: 'auto'
+    });
+    mSel.appendChild(svgEl('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#2563eb' }));
+
     const mStart = svgEl('marker', {
       id: 'ecom-arrow-start', viewBox: '0 0 10 10', refX: 1.5, refY: 5,
       markerWidth: 7, markerHeight: 7, orient: 'auto'
@@ -936,6 +1185,7 @@
     pat.appendChild(svgEl('circle', { cx: 10, cy: 10, r: 1, fill: '#cbd5e1' }));
 
     defs.appendChild(mEnd);
+    defs.appendChild(mSel);
     defs.appendChild(mStart);
     defs.appendChild(pat);
     el.svg.appendChild(defs);
@@ -994,6 +1244,74 @@
 
       el.dock.appendChild(wrap);
     });
+
+    // 模擬訓練 B2C 自拉箭頭模式：提供「拉箭頭工具」「刪除選取箭頭」與「步驟編號(1~5) ＋ 步驟內容」快選面板
+    if (manualArrowMode) {
+      const toolWrap = document.createElement('div');
+      toolWrap.className = 'sec-dock-group';
+
+      const btnConn = document.createElement('button');
+      btnConn.type = 'button';
+      btnConn.id = 'btn-ecom-arrow-mode';
+      btnConn.className = 'btn' + (arrowConnectMode ? ' primary' : '');
+      btnConn.textContent = arrowConnectMode ? '拉箭頭中（點起點→點終點）' : '拉箭頭工具';
+      btnConn.addEventListener('click', () => {
+        arrowConnectMode = !arrowConnectMode;
+        arrowConnectFrom = null;
+        selectedToken = null;
+        render();
+      });
+
+      const btnDelA = document.createElement('button');
+      btnDelA.type = 'button';
+      btnDelA.id = 'btn-ecom-delete-arrow';
+      btnDelA.className = 'btn danger';
+      btnDelA.disabled = !selectedArrowId;
+      btnDelA.textContent = '刪除選取箭頭';
+      btnDelA.addEventListener('click', () => deleteManualArrow(selectedArrowId));
+
+      toolWrap.appendChild(btnConn);
+      toolWrap.appendChild(btnDelA);
+      el.dock.appendChild(toolWrap);
+
+      const selArrow = userArrows.find((a) => a.id === selectedArrowId);
+      if (selArrow) {
+        // 1. 步驟編號快選列（1~5）
+        const numWrap = document.createElement('div');
+        numWrap.className = 'sec-dock-group';
+        const numLbl = document.createElement('span');
+        numLbl.className = 'sec-dock-group-label';
+        numLbl.textContent = '選取箭頭・步驟編號';
+        numWrap.appendChild(numLbl);
+        [1, 2, 3, 4, 5].forEach((n) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn' + (Number(selArrow.stepNum) === n ? ' primary' : '');
+          b.textContent = `步驟 ${n}`;
+          b.addEventListener('click', () => updateSelectedArrow({ stepNum: n }));
+          numWrap.appendChild(b);
+        });
+        el.dock.appendChild(numWrap);
+
+        // 2. 步驟內容快選列
+        const actWrap = document.createElement('div');
+        actWrap.className = 'sec-dock-group';
+        const actLbl = document.createElement('span');
+        actLbl.className = 'sec-dock-group-label';
+        actLbl.textContent = '選取箭頭・步驟動作';
+        actWrap.appendChild(actLbl);
+        ['s1_raw', 's2_raw', 's3_raw', 's4_raw', 's5_raw'].forEach((k) => {
+          const def = TOKEN_DEFS[k];
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn' + (selArrow.action === k ? ' primary' : '');
+          b.textContent = def.label;
+          b.addEventListener('click', () => updateSelectedArrow({ action: k }));
+          actWrap.appendChild(b);
+        });
+        el.dock.appendChild(actWrap);
+      }
+    }
   }
 
   function renderMap() {
@@ -1066,7 +1384,7 @@
       el.feedbackText.textContent = '';
     }
 
-    const hasAnyFilled = slots.some((s) => !s.locked && Boolean(s.value));
+    const hasAnyFilled = slots.some((s) => !s.locked && Boolean(s.value)) || userArrows.length > 0;
     el.btnCheck.disabled = !hasAnyFilled;
     el.btnUndo.disabled = undoStack.length === 0;
     el.btnReset.disabled = !hasAnyFilled;
@@ -1122,9 +1440,21 @@
       el.btnFreeClear.disabled = !slots.some((s) => !s.locked && Boolean(s.value));
     }
 
-    el.stepHint.textContent = selectedToken
-      ? `已選取「${TOKEN_DEFS[selectedToken]?.label || ''}」，請點擊畫布中發亮的藍色虛線空格填入`
-      : '拖曳上方卡片放入畫布虛線空格（或先點卡片再點空格）；點擊已填入空格可清除';
+    if (manualArrowMode) {
+      if (arrowConnectMode) {
+        el.stepHint.textContent = arrowConnectFrom
+          ? '已選起點角色，請點擊終點角色建立流程箭頭'
+          : '拉箭頭模式：請依序點擊起點角色 → 終點角色建立箭頭';
+      } else if (selectedArrowId) {
+        el.stepHint.textContent = '已選取箭頭：請在上方為此箭頭選擇「步驟編號（1～5）」與「步驟動作」';
+      } else {
+        el.stepHint.textContent = '請先填入 4 個角色，並從角色邊緣藍點拖曳（或開拉箭頭工具）拉出 5 條箭頭，點箭頭設定步驟編號與動作';
+      }
+    } else {
+      el.stepHint.textContent = selectedToken
+        ? `已選取「${TOKEN_DEFS[selectedToken]?.label || ''}」，請點擊畫布中發亮的藍色虛線空格填入`
+        : '拖曳上方卡片放入畫布虛線空格（或先點卡片再點空格）；點擊已填入空格可清除';
+    }
 
     renderDock();
     renderSvg();
@@ -1212,19 +1542,60 @@
     el.btnFreeClear.addEventListener('click', clearSlots);
     el.btnFreeExport.addEventListener('click', exportPng);
 
-    // 畫布槽位點擊互動
+    // 畫布槽位、連接埠與自拉箭頭點擊互動
     el.svg.addEventListener('pointerdown', (e) => {
       if (e.button === 2) return;
+
+      // 1. 模擬訓練自拉箭頭模式：點擊角色邊緣藍點開始拖曳拉箭頭
+      if (manualArrowMode) {
+        const portEl = e.target.closest('.ecom-port');
+        if (portEl) {
+          e.preventDefault();
+          const fromId = portEl.getAttribute('data-port-slot');
+          const pt = getClientToSvg(e.clientX, e.clientY);
+          portDrag = { fromId, curX: pt.x, curY: pt.y };
+          selectedArrowId = null;
+          renderSvg();
+          return;
+        }
+        const arrowEl = e.target.closest('.ecom-manual-arrow');
+        if (arrowEl) {
+          e.preventDefault();
+          selectedArrowId = arrowEl.getAttribute('data-arrow-id');
+          selectedToken = null;
+          render();
+          return;
+        }
+      }
+
       const slotEl = e.target.closest('.ecom-slot');
       if (!slotEl) {
         selectedToken = null;
+        selectedArrowId = null;
+        arrowConnectFrom = null;
         render();
         return;
       }
       const sid = slotEl.getAttribute('data-slot-id');
       const slot = slots.find((s) => s.id === sid);
-      if (!slot || slot.locked) return;
+      if (!slot) return;
 
+      // 拉箭頭工具開啟時：依序點擊起點角色與終點角色
+      if (manualArrowMode && arrowConnectMode && slot.cat === 'role') {
+        e.preventDefault();
+        if (!arrowConnectFrom) {
+          arrowConnectFrom = sid;
+        } else if (arrowConnectFrom === sid) {
+          arrowConnectFrom = null;
+        } else {
+          addManualArrow(arrowConnectFrom, sid);
+          arrowConnectFrom = null;
+        }
+        render();
+        return;
+      }
+
+      if (slot.locked) return;
       if (selectedToken) {
         setSlotValue(sid, selectedToken);
         selectedToken = null;
@@ -1235,6 +1606,12 @@
     });
 
     el.svg.addEventListener('contextmenu', (e) => {
+      const arrowEl = e.target.closest('.ecom-manual-arrow');
+      if (manualArrowMode && arrowEl) {
+        e.preventDefault();
+        deleteManualArrow(arrowEl.getAttribute('data-arrow-id'));
+        return;
+      }
       const slotEl = e.target.closest('.ecom-slot');
       if (slotEl) {
         e.preventDefault();
@@ -1243,6 +1620,13 @@
     });
 
     window.addEventListener('pointermove', (e) => {
+      if (portDrag) {
+        const pt = getClientToSvg(e.clientX, e.clientY);
+        portDrag.curX = pt.x;
+        portDrag.curY = pt.y;
+        renderSvg();
+        return;
+      }
       if (!dragState) return;
       if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) {
         dragState.moved = true;
@@ -1254,6 +1638,21 @@
     });
 
     window.addEventListener('pointerup', (e) => {
+      if (portDrag) {
+        const pd = portDrag;
+        portDrag = null;
+        const rect = el.svg.getBoundingClientRect();
+        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          const pt = getClientToSvg(e.clientX, e.clientY);
+          const hit = findSlotAtSvg(pt.x, pt.y);
+          if (hit && hit.cat === 'role' && hit.id !== pd.fromId) {
+            addManualArrow(pd.fromId, hit.id);
+            return;
+          }
+        }
+        renderSvg();
+        return;
+      }
       if (!dragState) return;
       const st = dragState;
       dragState = null;
@@ -1284,8 +1683,14 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         restoreUndo();
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && manualArrowMode && selectedArrowId) {
+        e.preventDefault();
+        deleteManualArrow(selectedArrowId);
       } else if (e.key === 'Escape') {
         selectedToken = null;
+        selectedArrowId = null;
+        arrowConnectMode = false;
+        arrowConnectFrom = null;
         render();
       }
     });
